@@ -1,3 +1,5 @@
+import { RiVideoOnLine } from '@remixicon/react';
+import { ButtonLink } from '@/components/base/buttons/button';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   ArrowLeft,
@@ -425,6 +427,15 @@ export function InboxPage() {
                 </span>
               </button>
               <div className="wa-head-actions">
+                <ButtonLink
+                  href={`/meet?leadId=${encodeURIComponent(selected.id)}`}
+                  size="small"
+                  variant="secondary"
+                  iconOnly
+                  title="Shotlin Meet"
+                  aria-label="Shotlin Meet"
+                  leadingIcon={RiVideoOnLine}
+                />
                 {inPipeline ? (
                   <span className="wa-stage">
                     <StatusPill status={selected.status} />

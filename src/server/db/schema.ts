@@ -844,3 +844,35 @@ export const documentSignatures = pgTable(
   },
   (table) => [index('document_signatures_doc_idx').on(table.documentId)],
 );
+
+export const meetings = pgTable('meetings', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+  leadId: text('lead_id').references(() => leads.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  providerId: text('provider_id').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  state: text('state', { enum: ['open', 'ending', 'ended'] }).notNull().default('open'),
+  inviteExpiresAt: timestamp('invite_expires_at', { withTimezone: true }).notNull(),
+  inviteRevokedAt: timestamp('invite_revoked_at', { withTimezone: true }),
+  createdAt: createdAt(),
+}, (table) => [index('meetings_workspace_lead_idx').on(table.workspaceId, table.leadId, table.createdAt)]);
+
+export const meetingGuests = pgTable('meeting_guests', {
+  secretHash: text('secret_hash').primaryKey(),
+  meetingId: text('meeting_id').notNull().references(() => meetings.id, { onDelete: 'cascade' }),
+  id: text('id').notNull().unique(),
+  name: text('name').notNull(),
+  state: text('state', { enum: ['waiting', 'admitted', 'denied', 'redeemed'] }).notNull().default('waiting'),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: createdAt(),
+}, (table) => [index('meeting_guests_lobby_idx').on(table.meetingId, table.state, table.expiresAt)]);
+
+export const meetingRecordings = pgTable('meeting_recordings', {
+  id: text('id').primaryKey(),
+  meetingId: text('meeting_id').notNull().references(() => meetings.id, { onDelete: 'cascade' }),
+  state: text('state', { enum: ['starting', 'recording', 'processing', 'ready', 'failed'] }).notNull(),
+  objectKey: text('object_key'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (table) => [index('meeting_recordings_meeting_idx').on(table.meetingId, table.createdAt)]);

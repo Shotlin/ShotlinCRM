@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { DirectionProvider } from '@/components/foundations/direction/direction';
 import '../styles.css';
 import '../styles-settings.css';
 import '../styles-meta.css';
@@ -18,8 +19,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en-IN" dir="ltr">
+      <body><DirectionProvider locale="en-IN">{children}</DirectionProvider></body>
     </html>
   );
 }

@@ -253,3 +253,12 @@ describe('moving from local disk to the bucket', () => {
     await expect(storage.getPrivateMedia(key)).rejects.toThrow();
   });
 });
+
+
+it('signs MP4 links for inline playback even when R2 stores them as attachments', async () => {
+  const storage = await load();
+  const url = new URL(await storage.signObjectDownload(bucket(), 'recordings/call.mp4', 60));
+  expect(url.searchParams.get('response-content-type')).toBe('video/mp4');
+  expect(url.searchParams.get('response-content-disposition')).toBe('inline');
+  expect(url.searchParams.get('X-Amz-Signature')).toBeTruthy();
+});

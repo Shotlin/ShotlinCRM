@@ -6,6 +6,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -126,6 +127,14 @@ export async function headObjectInBucket(config: BucketConfig, objectKey: string
     if (isMissing(error)) return null;
     throw error;
   }
+}
+
+export function signObjectDownload(config: BucketConfig, objectKey: string, expiresIn: number) {
+  checkKey(objectKey);
+  return getSignedUrl(clientFor(config), new GetObjectCommand({
+    Bucket: config.bucket, Key: objectKey, ResponseContentType: 'video/mp4',
+    ResponseContentDisposition: 'inline',
+  }), { expiresIn });
 }
 
 export async function deleteObjectFromBucket(config: BucketConfig, objectKey: string) {

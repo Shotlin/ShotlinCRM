@@ -46,6 +46,17 @@ Encrypted auth keys survive worker restarts. A second worker cannot own the same
 4. In Meta App Dashboard → Webhooks, subscribe the Page to the `leadgen` field with URL `https://your-domain/api/webhooks/meta` and the same verify token.
 5. Submit a test lead. It arrives as a **Meta** lead with the original form enquiry and available campaign/ad attribution.
 
+### Shotlin Meet
+
+An authenticated workspace owner opens **Shotlin Meet** from a WhatsApp Inbox conversation, creates a room, and chooses **Send link on WhatsApp**. The generated password is shown once and shared separately. Guests enter it in desktop Chrome and request admission. The host opens the call, waits for **Recording**, and admits each guest. After **End for everyone**, the MP4 appears under **Recordings** when its R2 object is verified. The CRM issues an expiring playback URL to the workspace owner.
+
+1. Create a RealtimeKit app, give the server API token Realtime Admin access, and fill in the `REALTIMEKIT_*` settings on the web service. Use distinct Group Call presets with microphone, camera and screen sharing enabled. Set both presets to skip the provider waiting room because ShotlinCRM approves guests before issuing a token. Grant the host mute and remove permissions. Turn off moderation permissions for guests. Turn off client-controlled recording, livestream and transcription in both presets. Use the Shotlin host page's **End for everyone** to close the room and its invite.
+2. Create a private R2 bucket in the same Cloudflare account. In **RealtimeKit → Recordings → Setup Storage**, set the R2 destination to this bucket and set the folder to `recordings`. Scope the export credential to this bucket. Set the web service's `MEET_R2_*` values using a bucket-scoped read credential for verification and playback. Give the recording bucket its own retention policy as required by your team.
+3. Register `https://<crm-host>/api/webhooks/realtimekit` for `recording.statusUpdate` and `meeting.ended`. Set `REALTIMEKIT_WEBHOOK_PUBLIC_KEY` to `data.publicKey` from [Cloudflare's key endpoint](https://api.realtime.cloudflare.com/.well-known/webhooks.json). The environment variable accepts a PEM with literal `\n` in place of newlines. Use the correct key for each environment and update it when rotated. See the [RealtimeKit webhook guide](https://developers.cloudflare.com/realtime/realtimekit/webhooks/).
+4. Run `npm run db:migrate` and serve the CRM over HTTPS. Test with two Chrome profiles and the real RealtimeKit app. Check wrong passwords and denial, then admit a second request, share a screen, mute audio, end the call and verify camera, audio and screen share in the MP4. Check that your invite is closed after ending and that a signed-out browser cannot fetch the CRM playback URL.
+
+Cloudflare handles the browser media and the recording. The persistent Node worker continues delivering WhatsApp invites through the standard outbound queue. Use separate RealtimeKit apps and R2 buckets for staging and production.
+
 ### AI assistant
 
 The AI assistant is optional. Open **Settings → AI** and choose Claude (Anthropic official API), OpenAI, or OpenRouter. Paste an API key, choose a model, enable analysis, and save. The provider is tested separately through **Test connection**.

@@ -1,3 +1,5 @@
+import { RiVideoOnLine } from '@remixicon/react';
+import { ButtonLink } from '@/components/base/buttons/button';
 import { useMemo, useState } from 'react';
 import { ArrowRight, CalendarClock, CircleDollarSign, Plus, Sparkles, UsersRound } from 'lucide-react';
 import { Link, useNavigate } from '../../lib/router';
@@ -107,10 +109,13 @@ export function OverviewPage() {
         title="Good morning, Sayan"
         description={`${formatDate(DEMO_NOW, 'EEEE, d MMMM')} · A clear view of what needs your attention.`}
         actions={
+          <>
+          <ButtonLink href="/meet" variant="secondary" leadingIcon={RiVideoOnLine}>Create meeting link</ButtonLink>
           <button type="button" className="btn btn-primary" onClick={() => setLeadOpen(true)}>
             <Plus size={16} />
             New lead
           </button>
+          </>
         }
       />
 

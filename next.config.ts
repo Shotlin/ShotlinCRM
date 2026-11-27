@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/meet/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
+        ],
+      },
+      {
         // Client links: never indexed, never cached, and the secret in the address is never passed on.
         source: '/s/:path*',
         headers: [
