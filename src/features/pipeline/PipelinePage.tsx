@@ -71,7 +71,7 @@ function LeadCard({ lead }: { lead: Lead }) {
     >
       <div className="pipeline-card-head">
         <Link to={`/leads/${lead.id}`} className="pipeline-card-name">
-          <Avatar name={lead.name} size="sm" />
+          <Avatar name={lead.name} leadId={lead.id} size="sm" />
           <span>
             <strong>{lead.name}</strong>
             <small>{lead.company}</small>
@@ -311,7 +311,7 @@ export function PipelinePage() {
                   <tr key={lead.id}>
                     <td>
                       <Link to={`/leads/${lead.id}`} className="table-person">
-                        <Avatar name={lead.name} size="sm" />
+                        <Avatar name={lead.name} leadId={lead.id} size="sm" />
                         <span>
                           <strong>{lead.name}</strong>
                           <small>{lead.company}</small>

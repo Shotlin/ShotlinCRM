@@ -1,0 +1,9 @@
+# CRM and signing experience
+
+Use only an authorised CRM connection when requested. Reuse the correct client record. Confirm the matched workspace and signatory before writing. Preserve signed versions and avoid duplicate projects or invitations. Keep an accepted proposal distinct from a signed agreement and a received payment. Create a new version for material changes and explain any change to existing links.
+
+Upload the final PDF privately, verify the stored file matches and use the generated field map. Coordinates are fractions from the top left on one-based pages. Review them visually. Use only client fields if the provider signature is already embedded. Confirm target, expiry and correct PDF before returning the exact generated link. Never put access keys, private links, client uploads or signatures in this skill or its examples.
+
+Where supported, link the client, agreement, project, payment milestones and subscription. Leave unpaid amounts pending. Record go-live only when confirmed. Show renewals from the actual start date. For a buyout, verify cleared payment and separate signed transfer before recording ownership. Distinguish manual tracking from automatic collection. A software handover is separate from a CRM status update.
+
+For a signing page use the original logo, private generic share card, auto-opening PDF, page progress and one tap to open the client signature panel. Use a large touch-friendly pad, clear action, full name, phone, explicit consent and a concise disclosure of captured details. Link the current Shotlin terms and privacy pages. Keep the submit control visible and support small screens, keyboards and reduced motion. After signing offer the completed PDF and an optional WhatsApp draft with the private link for the authorised recipient. Test against a dummy record. Do not submit on behalf of a client.

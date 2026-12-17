@@ -14,8 +14,24 @@ describe('normalizeWhatsAppMessage', () => {
     expect(result).toMatchObject({ phone: '919876543210', fromMe: false, body: 'hello', kind: 'text' });
   });
 
-  it('never uses an opaque @lid id as a phone number', () => {
-    expect(normalizeWhatsAppMessage(message({ remoteJid: '85401733705851@lid' }))).toBeNull();
+  it('ignores Meta bot and channel chats', () => {
+    expect(normalizeWhatsAppMessage(message({ remoteJid: '1807055946647698@bot' }))).toBeNull();
+    expect(normalizeWhatsAppMessage(message({ remoteJid: '1203@newsletter' }))).toBeNull();
+  });
+
+  it('never uses an opaque @lid id as a phone number, but keeps the message', () => {
+    const result = normalizeWhatsAppMessage(message({ remoteJid: '85401733705851@lid' }));
+    expect(result).toMatchObject({ phone: '', remoteJid: '85401733705851@lid', body: 'hello' });
+  });
+
+  it('keeps stickers and template replies as readable text', () => {
+    const sticker: WAMessage = { ...message({ remoteJid: '919876543210@s.whatsapp.net' }), message: { stickerMessage: {} } };
+    expect(normalizeWhatsAppMessage(sticker)).toMatchObject({ body: '[Sticker]', kind: 'text' });
+    const reply: WAMessage = {
+      ...message({ remoteJid: '919876543210@s.whatsapp.net' }),
+      message: { buttonsResponseMessage: { selectedDisplayText: 'Yes, interested' } },
+    };
+    expect(normalizeWhatsAppMessage(reply)).toMatchObject({ body: 'Yes, interested' });
   });
 
   it('uses the resolved phone number for an @lid chat', () => {

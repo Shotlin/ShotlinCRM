@@ -1,0 +1,52 @@
+{
+  "kind": "proposal",
+  "sample": false,
+  "reference": "SHT-PR-2612-NEXORA-01",
+  "issued": "17 December 2026",
+  "validUntil": "1 January 2027",
+  "project": "Nexora SalonOS",
+  "summary": "Upgrade the existing SalonOS platform, redesign nexorasalon.online and launch a complete booking journey for customers, salon owners and their teams. Each salon can publish its own website and run appointments, deposits, WhatsApp updates and customer records in a separate workspace.",
+  "client": ["Nexora SalonOS", "Product and operations team", "nexorasalon.online"],
+  "provider": ["Shotlin Digital Product Studio", "Sayan Mondal · Founder and Proprietor", "Habra, West Bengal, India", "GSTIN 19HATPM4170H1Z1", "hello@shotlin.in · +91 97758 45587 · shotlin.in"],
+  "mode": "fixed",
+  "fee": 78000,
+  "tax": 18,
+  "advance": 39000,
+  "buyout": null,
+  "basis": "calendar",
+  "target": 45,
+  "maximum": 60,
+  "reviewDays": 7,
+  "retention": 0,
+  "modules": [
+    ["Redesign the existing Nexora website","Refresh the public homepage, product and pricing pages, template previews, onboarding and demo enquiry flow. Improve mobile navigation, scannability and page performance. Align plan wording and calls to action with the actual signup and checkout paths.","A mobile visitor can understand the plans, preview a design and reach the correct signup or enquiry page."],
+    ["Branded websites for each salon","Upgrade the existing website publishing workflow for service menus and prices, gallery, stylist profiles, hours, contact, WhatsApp and booking. Give owners preview and publishing controls using the existing templates and domain setup.","Two pilot salons publish distinct sites. Each site shows its own services, staff, contact and booking availability."],
+    ["Separate salon workspaces","Support multiple independent salon businesses, with per-salon branding, services, team roles, operating hours, booking rules and business records. Give Nexora’s platform admins the controls needed to onboard and support salon accounts.","Two pilot owners can independently configure their workspaces. Each salon’s staff can view only records permitted by its assigned role."],
+    ["Appointments and staff calendars","Enable 24/7 web booking by service and available stylist. Respect service duration, shifts, breaks and blocked time. Support walk-ins, owner bookings, rescheduling, cancellations, no-show status and appointment history.","Two customers cannot confirm the same slot. A salon can move a booking and the updated slot appears in the customer view."],
+    ["Deposits and checkout","Set fixed or percentage deposits by service. Show price, deposit, amount remaining and cancellation terms before payment. Check gateway confirmation before confirming payment, handle failed and expired checkouts, and record refunds and the outstanding balance.","Test a paid, failed and cancelled booking. Reconcile the deposit and remaining payable amount against the booking and gateway reference."],
+    ["WhatsApp booking automation","Configure booking confirmations, reminders and updates for reschedules and cancellations through the approved provider. Use salon-specific details, log delivery and failures, suppress duplicate notifications and respect customer messaging preferences.","An approved test booking triggers one confirmation and one configured reminder. Rescheduling updates the reminder time."],
+    ["Salon CRM and daily operations","Give owners and staff one place for customer profiles, visit history, appointments, notes, deposit and balance status. Add filters, daily schedules and basic booking, no-show and collection reports. Preserve access to existing billing workflows and connect them to booking records where supported.","Staff can find a returning customer, review prior visits and reconcile the day’s appointment deposits and collections."],
+    ["Custom CRM workflows","Configure the agreed owner and receptionist workflows around enquiries, booking follow-up, service history and customer rebooking. Keep website, booking, payments and support records connected to the same customer profile.","Trace an enquiry through confirmed booking, completion and follow-up without duplicating the customer record."],
+    ["Structured data for future AI workflows","Organise service details, durations, prices, stylist availability, deposit rules and booking status into consistent records so future approved integrations can present accurate information. Use the live booking system as the source for slot and payment status.","A pilot catalogue exposes consistent service, availability, deposit and confirmation information across the website and dashboard."]
+  ],
+  "extraPages": [
+    {"label":"Existing system and launch","title":"Release plan", "sections":[
+      ["1. Review and design","Review the current codebase, database, booking and billing flows, domain, environments, provider setup and active templates. Test the current experience on phone and desktop. Agree the pilot salons, access roles and launch checklist, then present the revised website and booking flow for approval."],
+      ["2. Build on staging","Implement the website and workspace upgrades in a staging environment. Preserve existing salon records and booking history. Back up production data before any migration and test the migration on a copy before applying it."],
+      ["3. Pilot and acceptance","Run the agreed checks with Nexora and two pilot salon workspaces. Cover tenant access, availability, duplicate booking prevention, payment and refunds, notification delivery and the full mobile journey. Fix launch-blocking issues before release."],
+      ["4. Production launch","Deploy to the agreed environment, update domains as needed, verify payments and messages in the approved live setup and check key journeys after cutover. Hand over admin controls, deployment notes, a backup and rollback checklist, and a team walkthrough."]
+    ]},
+    {"label":"Integrations and launch conditions","title":"What Nexora provides", "sections":[
+      ["Platform access and content","Provide authorised access to the existing repository, hosting, staging, database, domains and provider accounts. Share approved brand assets, product copy, service and pricing rules, and nominate one decision-maker and pilot team."],
+      ["Payment and messaging accounts","Nexora supplies an approved payment gateway and WhatsApp Business provider. Confirm who receives deposits, who handles refunds, and which WhatsApp number and templates each pilot salon will use. Provider onboarding, template approval and live verification affect cutover timing."],
+      ["Customer payments and plan checkout","Customer deposits are tied to salon appointments. The public pricing and plan-selection experience will be aligned with Nexora’s agreed activation workflow. If an existing subscription checkout is active, verify its route and payment status through the current gateway."],
+      ["Operating policies and external costs","Nexora approves deposit, cancellation, refund and customer messaging rules before launch. Hosting, domains, gateway charges and WhatsApp usage fees are paid to the applicable providers."]
+    ]}
+  ],
+  "inputs": "Kickoff follows scope confirmation, the first payment and access to the existing platform and pilot accounts. Review the deployment plan with Nexora before committing the production date.",
+  "support": "Includes launch verification, one team walkthrough and 30 calendar days of correction for reproducible defects in the delivered scope after production launch.",
+  "limits": "The fixed fee covers the workflows and release steps described in this proposal. Confirm new modules or provider integrations through a written scope update before implementation.",
+  "fixedRights": "Shotlin provides deployment notes, configuration guidance and the agreed changes through Nexora’s authorised project repository.",
+  "general": [],
+  "nextStep": "Confirm the proposal and nominate the person who can show the current owner dashboard, booking flow and payment setup. We will agree the pilot checklist and kickoff date, then begin after approval and the first instalment."
+}

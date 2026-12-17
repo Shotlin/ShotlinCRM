@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shotlin Agreement"
+  short_description: "Build branded client agreements and signing PDFs"
+  default_prompt: "Use $shotlin-agreement to prepare a Shotlin agreement from the client brief and return a reviewed PDF."

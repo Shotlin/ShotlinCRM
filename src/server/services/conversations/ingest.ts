@@ -10,6 +10,7 @@ import {
 import { publishChange } from '../../realtime';
 import type { StoredMedia } from '../../storage';
 import { enqueueAnalysisForMessage } from '../ai/runs';
+import { shouldUpgrade, type OutboundState } from './status';
 
 export type InboundEnvelope = {
   workspaceId: string;
@@ -23,6 +24,10 @@ export type InboundEnvelope = {
   media?: StoredMedia & { filename?: string };
   // 'outbound' = typed on the linked phone itself, not sent from the CRM.
   direction?: 'inbound' | 'outbound';
+  // For a message we sent: the delivery state WhatsApp reports (sent, delivered or read).
+  state?: OutboundState;
+  // Messages from the official API keep the chat id the linked phone already uses.
+  keepRemoteJid?: boolean;
   // Backfilled history: no unread count, no AI analysis, no per-message realtime event.
   historical?: boolean;
 };
@@ -36,7 +41,7 @@ export async function ingestInboundMessage(envelope: InboundEnvelope) {
   const outbound = envelope.direction === 'outbound';
   const historical = envelope.historical === true;
   const existingMessage = await db
-    .select({ id: messages.id })
+    .select({ id: messages.id, state: messages.state, direction: messages.direction })
     .from(messages)
     .where(
       and(
@@ -45,7 +50,14 @@ export async function ingestInboundMessage(envelope: InboundEnvelope) {
       ),
     )
     .limit(1);
-  if (existingMessage.length) return { duplicate: true, leadId: null, messageId: null };
+  if (existingMessage.length) {
+    // Already stored: if WhatsApp now reports a later tick for our own message, keep it.
+    const known = existingMessage[0];
+    if (outbound && envelope.state && known.direction === 'outbound' && shouldUpgrade(known.state, envelope.state)) {
+      await db.update(messages).set({ state: envelope.state }).where(eq(messages.id, known.id));
+    }
+    return { duplicate: true, leadId: null, messageId: null };
+  }
 
   const result = await db.transaction(async (tx) => {
     const candidateLeads = await tx
@@ -53,7 +65,21 @@ export async function ingestInboundMessage(envelope: InboundEnvelope) {
       .from(leads)
       .where(eq(leads.workspaceId, envelope.workspaceId));
     const wantedPhone = normalizePhone(envelope.phone);
-    const existingLead = candidateLeads.find((lead) => normalizePhone(lead.phone) === wantedPhone);
+    // A chat id (remote_jid) is unique per workspace. If it already belongs to a conversation,
+    // that conversation's lead wins, even when the phone number was resolved differently this time.
+    const [jidConversation] = await tx
+      .select({ leadId: conversations.leadId })
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.workspaceId, envelope.workspaceId),
+          eq(conversations.remoteJid, envelope.remoteJid),
+        ),
+      )
+      .limit(1);
+    const existingLead =
+      candidateLeads.find((lead) => lead.id === jidConversation?.leadId) ??
+      (wantedPhone ? candidateLeads.find((lead) => normalizePhone(lead.phone) === wantedPhone) : undefined);
 
     const leadId = existingLead?.id ?? randomUUID();
     const timestamp = envelope.sentAt;
@@ -62,9 +88,9 @@ export async function ingestInboundMessage(envelope: InboundEnvelope) {
         id: leadId,
         workspaceId: envelope.workspaceId,
         // For phone-typed messages pushName is our own display name, not the contact's.
-        name: (!outbound && envelope.pushName?.trim()) || `+${wantedPhone}`,
+        name: (!outbound && envelope.pushName?.trim()) || (wantedPhone ? `+${wantedPhone}` : 'WhatsApp contact'),
         company: '',
-        phone: `+${wantedPhone}`,
+        phone: wantedPhone ? `+${wantedPhone}` : '',
         email: '',
         city: '',
         source: 'whatsapp',
@@ -85,13 +111,17 @@ export async function ingestInboundMessage(envelope: InboundEnvelope) {
         .update(leads)
         .set({
           lastActivityAt: sql`GREATEST(${leads.lastActivityAt}, ${timestamp.toISOString()}::timestamptz)`,
-          ...(realName && isPlaceholderName(existingLead.name) ? { name: realName } : {}),
+          ...(realName && (isPlaceholderName(existingLead.name) || existingLead.name === 'WhatsApp contact')
+            ? { name: realName }
+            : {}),
+          // The number of a chat that arrived by @lid id is filled in once WhatsApp reveals it.
+          ...(wantedPhone && !normalizePhone(existingLead.phone) ? { phone: `+${wantedPhone}` } : {}),
         })
         .where(and(eq(leads.id, leadId), eq(leads.workspaceId, envelope.workspaceId)));
     }
 
     const [existingConversation] = await tx
-      .select({ id: conversations.id })
+      .select({ id: conversations.id, remoteJid: conversations.remoteJid })
       .from(conversations)
       .where(
         and(
@@ -107,7 +137,7 @@ export async function ingestInboundMessage(envelope: InboundEnvelope) {
       await tx
         .update(conversations)
         .set({
-          remoteJid: envelope.remoteJid,
+          ...(envelope.keepRemoteJid && existingConversation.remoteJid ? {} : { remoteJid: envelope.remoteJid }),
           lastMessageAt: sql`GREATEST(${conversations.lastMessageAt}, ${stamp}::timestamptz)`,
           ...(outbound
             ? { lastOutboundAt: sql`GREATEST(${conversations.lastOutboundAt}, ${stamp}::timestamptz)` }
@@ -143,7 +173,7 @@ export async function ingestInboundMessage(envelope: InboundEnvelope) {
         body: envelope.body,
         providerMessageId: envelope.providerMessageId,
         source: 'whatsapp',
-        state: outbound ? 'sent' : 'read',
+        state: outbound ? (envelope.state ?? 'sent') : 'read',
         sentAt: timestamp,
       })
       .onConflictDoNothing()
@@ -214,4 +244,43 @@ export async function applyContactNames(
   }
   if (updated) await publishChange(workspaceId, 'contacts.updated');
   return updated;
+}
+
+// True when the message already has a saved file, so history never downloads it twice.
+export async function messageHasMedia(workspaceId: string, providerMessageId: string) {
+  const [row] = await db
+    .select({ id: messageMedia.id })
+    .from(messageMedia)
+    .innerJoin(messages, eq(messages.id, messageMedia.messageId))
+    .where(and(eq(messages.workspaceId, workspaceId), eq(messages.providerMessageId, providerMessageId)))
+    .limit(1);
+  return Boolean(row);
+}
+
+// A message saved earlier as text only (for example "[document]") gets its file once WhatsApp sends it again.
+export async function attachMediaToStoredMessage(
+  workspaceId: string,
+  providerMessageId: string,
+  kind: InboundEnvelope['kind'],
+  media: StoredMedia & { filename?: string },
+) {
+  const [row] = await db
+    .select({ id: messages.id })
+    .from(messages)
+    .where(and(eq(messages.workspaceId, workspaceId), eq(messages.providerMessageId, providerMessageId)))
+    .limit(1);
+  if (!row || (await messageHasMedia(workspaceId, providerMessageId))) return false;
+  await db.insert(messageMedia).values({
+    id: randomUUID(),
+    workspaceId,
+    messageId: row.id,
+    objectKey: media.objectKey,
+    mimeType: media.mimeType,
+    mediaKind: kind,
+    filename: media.filename,
+    sizeBytes: media.sizeBytes,
+    checksum: media.checksum,
+    state: 'ready',
+  });
+  return true;
 }

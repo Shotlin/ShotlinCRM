@@ -13,7 +13,6 @@ import {
   YAxis,
 } from 'recharts';
 import type { Currency } from '../../data/types';
-import { DEMO_NOW } from '../../data/demo';
 import { CURRENCY_SYMBOLS, formatMoney, formatMoneyCompact, SAMPLE_RATES } from '../../data/currencies';
 import { formatDate, formatFollowUp, LEAD_STATUS_LABELS } from '../../lib/format';
 import { useCrmStore } from '../../store/crmStore';
@@ -27,6 +26,9 @@ import { MetricCard } from '../../components/ui/MetricCard';
 import { StatusPill, SourceBadge } from '../../components/ui/Badges';
 import { Avatar } from '../../components/ui/Avatar';
 import { LeadDialog } from '../leads/LeadDialog';
+import { CallsCard } from './CallsCard';
+import { LeadCharts } from './LeadCharts';
+import { MeetingsCard } from './MeetingsCard';
 
 const chartTooltip = ({
   active,
@@ -51,6 +53,10 @@ const chartTooltip = ({
 export function OverviewPage() {
   const [leadOpen, setLeadOpen] = useState(false);
   const navigate = useNavigate();
+  const [now] = useState(() => new Date());
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23' }).format(now));
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const todayLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long' }).format(now);
   const leads = useCrmStore((state) => state.leads);
   const invoices = useCrmStore((state) => state.invoices);
   const payments = useCrmStore((state) => state.payments);
@@ -67,13 +73,13 @@ export function OverviewPage() {
         payments,
         reportingCurrency,
         rates: SAMPLE_RATES,
-        now: DEMO_NOW,
+        now,
       }),
-    [invoices, payments, reportingCurrency],
+    [invoices, payments, reportingCurrency, now],
   );
   const chartData = useMemo(
-    () => monthlyRevenueSeries(payments, reportingCurrency, SAMPLE_RATES, DEMO_NOW),
-    [payments, reportingCurrency],
+    () => monthlyRevenueSeries(payments, reportingCurrency, SAMPLE_RATES, now),
+    [payments, reportingCurrency, now],
   );
   const recentLeads = useMemo(
     () =>
@@ -106,8 +112,8 @@ export function OverviewPage() {
     <div className="page dashboard-page">
       <PageHeader
         eyebrow="01 / Overview"
-        title="Good morning, Sayan"
-        description={`${formatDate(DEMO_NOW, 'EEEE, d MMMM')} · A clear view of what needs your attention.`}
+        title={`${greeting}, Sayan`}
+        description={`${todayLabel} · A clear view of what needs your attention.`}
         actions={
           <>
           <ButtonLink href="/meet" variant="secondary" leadingIcon={RiVideoOnLine}>Create meeting link</ButtonLink>
@@ -118,6 +124,9 @@ export function OverviewPage() {
           </>
         }
       />
+
+      <MeetingsCard />
+      <CallsCard />
 
       <section className="metric-grid" aria-label="Key performance indicators">
         <MetricCard
@@ -153,6 +162,8 @@ export function OverviewPage() {
           icon={CalendarClock}
         />
       </section>
+
+      <LeadCharts now={now} />
 
       <section className="dashboard-main-grid">
         <article className="card section-card pipeline-snapshot">
@@ -255,7 +266,7 @@ export function OverviewPage() {
                 key={lead.id}
                 onClick={() => navigate(`/leads/${lead.id}`)}
               >
-                <Avatar name={lead.name} />
+                <Avatar name={lead.name} leadId={lead.id} />
                 <span className="recent-lead-main">
                   <strong>{lead.name}</strong>
                   <small>{lead.initialMessage}</small>

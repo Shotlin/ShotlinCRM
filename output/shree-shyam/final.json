@@ -1,0 +1,160 @@
+{
+  "sample": false,
+  "draft": false,
+  "reference": "SHT-AGR-2612-04-F1",
+  "proposal": "SHT-PR-2612-04-R2",
+  "issued": "17 December 2026",
+  "signedOn": "17 December 2026",
+  "project": "Cyber King · FullMart",
+  "client": [
+    "Shree Shyam Telecom (Cyber King)",
+    "Pawan Goenka · Client signatory",
+    "Subhas Road, Bankura, West Bengal, India",
+    "GSTIN 19ASXPG6739K1ZR (as supplied in the proposal)"
+  ],
+  "provider": [
+    "Shotlin Digital Product Studio",
+    "Sayan Mondal · Founder and Proprietor",
+    "Ground Floor, Old No. 39374, Holding 379/N, Banipur Palpara Ward 13, S.N. Dey Road, Habra, North 24 Parganas, West Bengal 743233",
+    "GSTIN 19HATPM4170H1Z1",
+    "hello@shotlin.in · +91 97758 45587"
+  ],
+  "summary": "One branded FullMart Shop for online retail, counter sales and device repairs, with a shared catalogue, inventory and customer rewards wallet.",
+  "mode": "subscription",
+  "fee": 3000,
+  "tax": 18,
+  "advance": 1500,
+  "buyout": null,
+  "target": 30,
+  "maximum": 45,
+  "basis": "calendar",
+  "reviewDays": 10,
+  "retention": 60,
+  "modules": [
+    [
+      "Customer app and website",
+      "Branded Android and iPhone builds and a website with shared product discovery, product variants, stock, cart, offers, payment options, store pickup, order tracking, rewards and repair booking. Enable UPI, card and cash on delivery according to approved rules and provider availability.",
+      "Place a test order on the website and view the same order and stock on mobile."
+    ],
+    [
+      "Shop app and admin dashboard",
+      "Handle incoming orders, packing, pickup and rider assignment. Manage categories, prices, inventory, coupons, service areas, charges, customers, rewards, staff and combined sales reports. Record cash, online payments and khata balances.",
+      "Receive a test order, assign it and reconcile its payment and stock movement against the report."
+    ],
+    [
+      "Rider application",
+      "Assign orders or repair pickups to the shop’s own staff, with delivery address, map, call controls, delivery stage, proof by code or photo and order-level COD tracking.",
+      "Assign a rider, record proof of delivery and reconcile COD against the order."
+    ],
+    [
+      "Counter POS",
+      "Install on the client’s Windows counter device. Use a USB scanner or search by item, brand or IMEI. Support phone-based customer lookup, held bills, cash, UPI, card and khata, rewards redemption, IMEI and warranty details, thermal printing and WhatsApp bill sharing. Configure GST invoicing against supplied details.",
+      "Scan an item, print the receipt and verify that stock, points and payment totals update in the shared records."
+    ],
+    [
+      "Rewards",
+      "One wallet per customer phone across the app, website and counter. Configure earn and redemption rates, eligible wallet cashback, expiry, tiers, birthday and referral rewards, order milestones and cart thresholds for delivery, gifts or discounts.",
+      "Earn points at the counter, redeem them online, and check limits and balances in the dashboard."
+    ],
+    [
+      "Repair service",
+      "Book at the counter or in the app, with store drop-off or rider pickup. Create a job card with device and IMEI, condition, photos, estimate, parts, notes and approval. Update status through diagnosis, repair and handover. Send app and supported WhatsApp updates, bill in POS and record warranty.",
+      "Book a job, approve the quote, change the status, issue the bill and verify the customer sees the correct progress."
+    ],
+    [
+      "Theme builder",
+      "Manage logo, brand colours, fonts from the offered list, banners, categories and home sections. Use festive presets, toggle or reorder sections, preview on a phone and publish to the app and website.",
+      "Preview a sale layout, publish it to both channels, then restore the standard theme."
+    ],
+    [
+      "Counter operations and reporting",
+      "See store pickups and repair requests at the counter. Separate owner and staff logins. Hold and recall sales, link returns and exchanges to the original bill, and review discounts and end-of-day cash, UPI, card and khata reporting.",
+      "Return a test bill, verify the stock and rewards adjustments and reconcile the day-end report."
+    ],
+    [
+      "Release and training",
+      "Set up the approved release accounts, complete agreed store submission steps, install the counter software, test the supplied scanner and printer and train the nominated staff. Establish a production launch date once the required approvals and payments are in place.",
+      "Run the agreed scenarios on the client’s supported devices and document acceptance and any retest items."
+    ]
+  ],
+  "inputs": "The client supplies logo, app name, product list and barcodes, photos, policy text, reward and repair rules, delivery zones, one decision-maker, timely approvals and authorised access to the domain, store, gateway and messaging accounts. The client provides a Windows counter computer, USB scanner and thermal printer.",
+  "limits": "The plan is for one merchant. Multi-vendor operation, ride-hailing, bulk data migration, Tally sync, catalogue entry, photography, marketing and additional integrations require a separate scope. The client pays direct provider and hardware costs.",
+  "support": "While paid, Shotlin includes managed hosting, monitoring, backups, app and POS updates and reproducible in-scope fixes. External approvals and uninterrupted uptime depend on factors outside the agreed service.",
+  "fixedRights": "",
+  "extraPages": [
+    {
+      "label": "Operations",
+      "title": "Store rules and responsibilities",
+      "sections": [
+        [
+          "Retail and payments",
+          "The client sets stock, prices, delivery fees, returns, warranty, khata limits and tax details. Gateway settlements go to the client’s provider account. At the counter, staff record the actual payment mode. The client remains responsible for seller obligations and customer support."
+        ],
+        [
+          "Repair custody",
+          "Record intake condition and accessories, approved estimate and any revised quote before additional work, parts used, handover and warranty. The client handles physical devices and secures any personal information obtained during servicing."
+        ],
+        [
+          "Promotion controls",
+          "The client approves point values, expiry, campaign dates, eligibility, exclusions and rules for reversing credits after returns. Example rewards and product prices in the proposal illustrate the workflow."
+        ],
+        [
+          "Provider dependencies",
+          "Client-paid store accounts, domain, payment gateway fees, SMS or WhatsApp charges and maps usage are outside the subscription price. Confirm current charges and approved channels before activation. WhatsApp bills and repair notifications depend on the client’s authorised setup and applicable provider rules."
+        ]
+      ]
+    },
+    {
+      "label": "Schedule and billing",
+      "title": "Milestones and launch",
+      "sections": [
+        [
+          "Kickoff and design",
+          "Kickoff requires the executed agreement, cleared advance and required brand and catalogue materials. The proposal targets branded design in days 1–5, build in days 6–22 and acceptance testing in days 23–30. Dates are measured from kickoff and depend on timely client inputs."
+        ],
+        [
+          "Testing and delivery",
+          "Target 30 calendar days, with a maximum of 45 from kickoff for the testing build, subject to documented delays in client inputs, approvals or third-party dependencies. Shotlin will flag delays promptly. Store approval and go-live follow separately."
+        ],
+        [
+          "GST and collections",
+          "INR 3,000 per month plus INR 540 GST at the stated 18% rate. Where both supplier and place of supply are in West Bengal, the quoted tax is INR 270 CGST plus INR 270 SGST per full month. Payment is by UPI or bank transfer using the issued invoice. No minimum term applies."
+        ],
+        [
+          "Overdue payment",
+          "After an invoice remains unpaid 10 days beyond its due date and written notice is given, Shotlin may pause work or service until payment is made. Work paused for late payment extends the schedule by the affected time."
+        ]
+      ]
+    }
+  ],
+  "general": [
+    [
+      "Confidentiality and security",
+      "Both parties protect non-public information. Shotlin uses client information to provide the service, applies reasonable safeguards and promptly informs the client of material incidents. The client supplies appropriate policies, notices and permissions."
+    ],
+    [
+      "Refunds and cure",
+      "The advance funds design and setup and is non-refundable once work starts, subject to applicable law and this clause. Paid months are not refunded solely for non-use. If Shotlin fails to deliver for reasons within its control and does not cure within 15 working days of written notice, the undelivered part is eligible for a proportionate refund."
+    ],
+    [
+      "Termination",
+      "Either party may terminate a material breach that remains uncured after 10 working days of written notice. The client pays for services used through termination. The data export and confidentiality provisions continue as applicable."
+    ],
+    [
+      "Liability",
+      "Where lawful, Shotlin’s aggregate liability is limited to fees paid in the preceding six months. Indirect and consequential losses are excluded where permitted. Mandatory liability and statutory rights are preserved. Business results and uninterrupted service are not guaranteed."
+    ],
+    [
+      "Delay outside reasonable control",
+      "A party affected by an event outside its reasonable control must give prompt notice and take reasonable steps to reduce the delay. Relief applies to the performance affected by the event."
+    ],
+    [
+      "Law and priority",
+      "Indian law governs. The parties first try to resolve disputes in writing for 15 working days. Unresolved disputes go to a mutually appointed sole arbitrator seated in Kolkata, West Bengal, in English. The executed agreement and later signed amendments govern over the proposal and general website terms."
+    ],
+    [
+      "Signing authority and notices",
+      "Each signer confirms authority to bind the party named in this agreement. Use the contact details recorded by the parties for written notices. The client may provide complete billing particulars separately for invoice issuance."
+    ]
+  ]
+}

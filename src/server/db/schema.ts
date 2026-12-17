@@ -5,10 +5,12 @@ import {
   integer,
   jsonb,
   pgTable,
+  serial,
   primaryKey,
   text,
   timestamp,
   uniqueIndex,
+  numeric,
 } from 'drizzle-orm/pg-core';
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
@@ -122,6 +124,12 @@ export const messages = pgTable(
     clientIdempotencyKey: text('client_idempotency_key'),
     source: text('source').notNull().default('whatsapp'),
     state: text('state').notNull().default('sent'),
+    // Why WhatsApp refused a message, in plain words.
+    failureReason: text('failure_reason'),
+    // An approved Meta template to send instead of free text.
+    waTemplate: jsonb('wa_template').$type<{ name: string; language: string; variables: string[] }>(),
+    // Removed from the CRM's chat view by the team. The customer still has it on WhatsApp.
+    hiddenAt: timestamp('hidden_at', { withTimezone: true }),
     sentAt: timestamp('sent_at', { withTimezone: true }).notNull(),
     createdAt: createdAt(),
   },
@@ -876,3 +884,125 @@ export const meetingRecordings = pgTable('meeting_recordings', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (table) => [index('meeting_recordings_meeting_idx').on(table.meetingId, table.createdAt)]);
+
+// Small WhatsApp profile photos, kept as 96px WebP so the CRM stays light.
+export const leadAvatars = pgTable(
+  'lead_avatars',
+  {
+    leadId: text('lead_id').primaryKey().references(() => leads.id, { onDelete: 'cascade' }),
+    workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+    // Null when the contact has no photo or hides it; checkedAt stops us asking again for days.
+    imageBase64: text('image_base64'),
+    checkedAt: timestamp('checked_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+);
+
+// WhatsApp Business labels (for example "Lead" or "Proposal sent") mirrored from the phone.
+export const whatsappLabels = pgTable(
+  'whatsapp_labels',
+  {
+    workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+    labelId: text('label_id').notNull(),
+    name: text('name').notNull(),
+    color: integer('color').notNull().default(0),
+    deleted: boolean('deleted').notNull().default(false),
+  },
+  (table) => [primaryKey({ columns: [table.workspaceId, table.labelId] })],
+);
+
+export const whatsappChatLabels = pgTable(
+  'whatsapp_chat_labels',
+  {
+    workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+    labelId: text('label_id').notNull(),
+    remoteJid: text('remote_jid').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.workspaceId, table.labelId, table.remoteJid] })],
+);
+
+// WhatsApp voice calls received (or placed) through the official API.
+export const whatsappCalls = pgTable(
+  'whatsapp_calls',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+    leadId: text('lead_id').references(() => leads.id, { onDelete: 'set null' }),
+    phone: text('phone').notNull().default(''),
+    name: text('name').notNull().default(''),
+    direction: text('direction').notNull().default('inbound'),
+    // ringing, answered, completed, missed, declined
+    status: text('status').notNull().default('ringing'),
+    sdpOffer: text('sdp_offer'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    durationSeconds: integer('duration_seconds'),
+    seen: boolean('seen').notNull().default(false),
+  },
+  (table) => [index('whatsapp_calls_workspace_started_idx').on(table.workspaceId, table.startedAt)],
+);
+
+// Phones and browsers that asked to be notified about new messages and calls.
+export const pushSubscriptions = pgTable('push_subscriptions', {
+  endpoint: text('endpoint').primaryKey(),
+  workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+  userId: text('user_id'),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  userAgent: text('user_agent').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Every question the WhatsApp agent handled and what it answered.
+export const agentRuns = pgTable(
+  'agent_runs',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+    leadId: text('lead_id').notNull().references(() => leads.id, { onDelete: 'cascade' }),
+    messageId: text('message_id').notNull(),
+    mode: text('mode').notNull(),
+    status: text('status').notNull(),
+    question: text('question').notNull().default(''),
+    reply: text('reply').notNull().default(''),
+    leadGroup: text('lead_group'),
+    handover: boolean('handover').notNull().default(false),
+    reason: text('reason').notNull().default(''),
+    // 'cache' and 'skip' cost nothing; 'ai' is a paid call.
+    source: text('source').notNull().default('ai'),
+    costUsd: numeric('cost_usd', { precision: 10, scale: 6 }).notNull().default('0'),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex('agent_runs_message_uidx').on(table.workspaceId, table.messageId),
+    index('agent_runs_lead_idx').on(table.leadId, table.createdAt),
+  ],
+);
+
+// A call the customer agreed to. The founders are rung shortly before it.
+export const agentMeetings = pgTable('agent_meetings', {
+  leadId: text('lead_id').primaryKey().references(() => leads.id, { onDelete: 'cascade' }),
+  workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+  at: timestamp('at', { withTimezone: true }).notNull(),
+  brief: text('brief').notNull().default(''),
+  remindedAt: timestamp('reminded_at', { withTimezone: true }),
+  // What the founder recorded after the call: 'talked' or 'no_answer'. A new time clears it.
+  outcome: text('outcome'),
+  outcomeNote: text('outcome_note').notNull().default(''),
+  outcomeAt: timestamp('outcome_at', { withTimezone: true }),
+  // Marked by hand: 'wanted' or 'sent'. The founder writes and sends proposals.
+  proposal: text('proposal'),
+});
+
+// A custom price the founders are asked for, and what they answered.
+export const agentPriceRequests = pgTable('agent_price_requests', {
+  id: serial('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+  leadId: text('lead_id').notNull().references(() => leads.id, { onDelete: 'cascade' }),
+  requirement: text('requirement').notNull(),
+  answer: text('answer'),
+  // What the customer was actually told. The founder's own words may hold private notes.
+  sent: text('sent'),
+  createdAt: createdAt(),
+  answeredAt: timestamp('answered_at', { withTimezone: true }),
+});

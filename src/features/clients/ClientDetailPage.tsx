@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { PlanPanel } from '@/features/deals/PlanPanel';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -28,6 +29,7 @@ import { StatusPill } from '../../components/ui/Badges';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { ClientDialog } from './ClientDialog';
+import { FullMartHistory } from './FullMartHistory';
 
 type ClientTab = 'overview' | 'proposals' | 'invoices' | 'activity';
 
@@ -42,6 +44,12 @@ export function ClientDetailPage() {
   const { clientId } = useParams();
   const navigate = useNavigate();
   const [tab, setTab] = useState<ClientTab>('overview');
+  const [fullmartEstimate, setFullmartEstimate] = useState<string | null>(null);
+  useEffect(() => {
+    const quote = new URLSearchParams(window.location.search).get('fullmart');
+    setFullmartEstimate(quote);
+    if (quote) setTab('activity');
+  }, [clientId]);
   const [editOpen, setEditOpen] = useState(false);
   const clients = useCrmStore((state) => state.clients);
   const leads = useCrmStore((state) => state.leads);
@@ -175,9 +183,10 @@ export function ClientDetailPage() {
         }
       />
 
+      <PlanPanel client={client.id} key={client.id}/>
       <section className="client-identity-card card">
         <div className="client-identity-main">
-          <Avatar name={client.company} size="lg" />
+          <Avatar name={client.company || client.name} phone={client.phone} size="lg" />
           <div>
             <h2>{client.name}</h2>
             <p>Primary contact</p>
@@ -460,6 +469,8 @@ export function ClientDetailPage() {
       ) : null}
 
       {tab === 'activity' ? (
+        <>
+        <FullMartHistory clientId={client.id} selected={fullmartEstimate} key={client.id} />
         <section className="card section-card">
           <div className="section-head">
             <div>
@@ -485,6 +496,7 @@ export function ClientDetailPage() {
             ) : null}
           </div>
         </section>
+        </>
       ) : null}
 
       <ClientDialog open={editOpen} onOpenChange={setEditOpen} client={client} />

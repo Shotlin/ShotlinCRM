@@ -1,10 +1,14 @@
 import { redirect } from 'next/navigation';
 import { auth } from '@/server/auth/config';
+import { fullmartLoginTarget } from '@/server/fullmart/login-target';
 import { LoginForm } from './LoginForm';
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: {
+  searchParams: Promise<{ client?: string; fullmart?: string }>;
+}) {
+  const { client, fullmart } = await searchParams;
   const session = await auth();
-  if (session?.user) redirect('/');
+  if (session?.user) redirect(fullmartLoginTarget(client, fullmart));
 
   return (
     <main className="login-page">
@@ -29,7 +33,7 @@ export default async function LoginPage() {
           <p className="eyebrow">Welcome back</p>
           <h2>Sign in to your workspace</h2>
           <p className="login-subtitle">Your CRM data is private to this account.</p>
-          <LoginForm />
+          <LoginForm client={client} estimate={fullmart} />
           <p className="login-note">
             This application uses an unofficial WhatsApp linked-device connection. Your phone
             keeps its existing WhatsApp account and can unlink this device at any time.

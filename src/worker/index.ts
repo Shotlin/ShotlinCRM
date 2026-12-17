@@ -6,6 +6,16 @@ try {
   // Deployment environments provide variables directly.
 }
 
+// libsignal prints whole session objects (including private keys) to the log when it rotates a
+// session. Drop those lines so key material never reaches the journal.
+for (const level of ['info', 'warn', 'log'] as const) {
+  const original = console[level].bind(console);
+  console[level] = (...args: unknown[]) => {
+    if (typeof args[0] === 'string' && /^(Closing (open )?session|Opening session|Removing old closed session|Session already)/.test(args[0])) return;
+    original(...args);
+  };
+}
+
 const start = async () => {
   const [
     { Worker },
@@ -53,13 +63,25 @@ const start = async () => {
     async (job) => {
       const { workspaceId, messageId } = job.data as { workspaceId: string; messageId: string };
       const payload = await loadOutboundPayload(workspaceId, messageId);
-      const providerMessageId = payload.media
-        ? await whatsappManager.sendMedia(
-            workspaceId,
-            payload.lead.phone,
-            payload.media,
-          )
-        : await whatsappManager.sendText(workspaceId, payload.lead.phone, payload.message.body);
+      const { cloudSendMedia, cloudSendTemplate, cloudSendText, usesCloudTransport, CloudSendError } = await import('../server/integrations/whatsapp/send');
+      const { UnrecoverableError } = await import('bullmq');
+      // Through Meta's official API when WHATSAPP_TRANSPORT_MODE=cloud, otherwise through the linked phone.
+      let providerMessageId: string;
+      try {
+        providerMessageId = usesCloudTransport()
+          ? payload.message.waTemplate
+            ? await cloudSendTemplate(payload.lead.phone, payload.message.waTemplate.name, payload.message.waTemplate.language, payload.message.waTemplate.variables)
+            : payload.media
+              ? await cloudSendMedia(payload.lead.phone, payload.media)
+              : await cloudSendText(payload.lead.phone, payload.message.body)
+          : payload.media
+            ? await whatsappManager.sendMedia(workspaceId, payload.lead.phone, payload.media)
+            : await whatsappManager.sendText(workspaceId, payload.lead.phone, payload.message.body);
+      } catch (error) {
+        // Meta's refusals (window closed, bad number, ...) will not change on a retry.
+        if (error instanceof CloudSendError) throw new UnrecoverableError(error.message);
+        throw error;
+      }
 
       await db
         .update(messages)
@@ -101,9 +123,13 @@ const start = async () => {
   outboundWorker.on('failed', (job, error) => {
     if (!job) return;
     const { workspaceId, messageId } = job.data as { workspaceId: string; messageId: string };
-    if ((job.attemptsMade ?? 0) < (job.opts.attempts ?? 1)) return;
+    const final = error.name === 'UnrecoverableError' || (job.attemptsMade ?? 0) >= (job.opts.attempts ?? 1);
+    if (!final) return;
     void Promise.all([
-      db.update(messages).set({ state: 'failed' }).where(eq(messages.id, messageId)),
+      db
+        .update(messages)
+        .set({ state: 'failed', failureReason: (error.message || 'The message could not be sent.').slice(0, 400) })
+        .where(eq(messages.id, messageId)),
       db
         .update(outboundJobs)
         .set({ state: 'failed', lastErrorCode: error.name.slice(0, 80), updatedAt: new Date() })
@@ -156,6 +182,41 @@ const start = async () => {
       console.error('Failed to record AI analysis failure', failure),
     );
   });
+
+  // Answers WhatsApp chats with the Claude CLI. AGENT_MODE decides whether anything is sent.
+  const { runAgent } = await import('../server/agent/run');
+  const agentWorker = new Worker('shotlin-agent', async (job) => runAgent(job.data), { connection, concurrency: 1, lockDuration: 180_000 });
+  agentWorker.on('failed', (job, error) => console.error('[agent] reply failed', job?.data?.leadId, error.message));
+  // Catches anything the queue missed: a pause that ended, a restart, a lost webhook job.
+  const { sweepUnanswered } = await import('../server/agent/sweep');
+  const { followUpSilent } = await import('../server/agent/followup');
+  const { remindMeetings } = await import('../server/agent/meetings');
+  const { nudgeSilent } = await import('../server/agent/nudge');
+  let nudging = false;
+  const nudgeTimer = setInterval(() => {
+    if (nudging) return;
+    nudging = true;
+    void nudgeSilent()
+      .catch((error) => console.error('[agent] nudge failed', error))
+      .finally(() => { nudging = false; });
+  }, 30_000);
+  let reminding = false;
+  const reminderTimer = setInterval(() => {
+    if (reminding) return;
+    reminding = true;
+    void remindMeetings()
+      .catch((error) => console.error('[agent] meeting reminder failed', error))
+      .finally(() => { reminding = false; });
+  }, 30_000);
+  let sweeping = false;
+  const sweepTimer = setInterval(() => {
+    if (sweeping) return;
+    sweeping = true;
+    void sweepUnanswered()
+      .then(() => followUpSilent())
+      .catch((error) => console.error('[agent] sweep failed', error))
+      .finally(() => { sweeping = false; });
+  }, 120_000);
 
   await reconcileQueuedRuns().catch(() => 0);
   const reconcileTimer = setInterval(() => {
@@ -238,6 +299,8 @@ const start = async () => {
   const shutdown = async () => {
     clearInterval(heartbeatTimer);
     clearInterval(reconcileTimer);
+    clearInterval(sweepTimer);
+    clearInterval(reminderTimer); clearInterval(nudgeTimer);
     if (driveTimer) clearInterval(driveTimer);
     clearInterval(storageTimer);
     clearInterval(migrationTimer);
@@ -246,6 +309,7 @@ const start = async () => {
     await outboundWorker.close();
     await metaWorker.close();
     await aiWorker.close();
+    await agentWorker.close();
     await control.quit();
     await heartbeat.quit();
     await connection.quit();

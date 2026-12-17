@@ -1,0 +1,86 @@
+{
+  "sample": false,
+  "reference": "ORKUT-2026-12-17",
+  "issued": "17 December 2026",
+  "project": "Orkut Mobile Accessories",
+  "client": [
+    "ORKUT MOBILE ACCESSORIES",
+    "Sumeet Kumar \u00b7 Owner (as supplied)",
+    "Shop no. 3, KV Complex back side, Handiay Bazaar, Barnala, Punjab 148101",
+    "+91 98764 15082 \u00b7 sumitgoyal98764@gmail.com",
+    "Udyam UDYAM-PB-02-0025814 \u00b7 GSTIN to confirm"
+  ],
+  "provider": [
+    "Shotlin Digital Product Studio",
+    "Sayan Mondal \u00b7 Proprietor",
+    "Ground Floor, Old No. 39374, Holding 379/N, Banipur Palpara Ward 13, S.N. Dey Road, Habra, North 24 Parganas, West Bengal 743233",
+    "GSTIN 19HATPM4170H1Z1",
+    "sayan@opslin.com \u00b7 +91 97758 45587"
+  ],
+  "summary": "A single-vendor mobile and electrical shop system for product sales, repairs, store operations and customer orders.",
+  "mode": "subscription",
+  "fee": 3000,
+  "tax": 18,
+  "advance": 1500,
+  "buyout": null,
+  "target": 20,
+  "maximum": 30,
+  "basis": "calendar",
+  "reviewDays": 10,
+  "retention": 60,
+  "modules": [
+    [
+      "Customer application",
+      "Browse approved product and service categories, view prices, request mobile repairs, place orders and view order or repair status.",
+      "Place a test order and repair request and confirm their status in the customer account."
+    ],
+    [
+      "Vendor application",
+      "Manage the single shop catalogue, product availability, incoming orders, repair requests and customer status updates.",
+      "Accept a test order and update a repair status."
+    ],
+    [
+      "Admin dashboard",
+      "Manage the shop account, categories, products, repair jobs, orders, staff access and reports.",
+      "Create a category and confirm the related order and repair appear in reports."
+    ],
+    [
+      "Electrical shop POS",
+      "Create counter bills for mobile and electrical items, record payment method, maintain product stock and view sales history. Hardware and statutory invoice configuration depend on client-provided details.",
+      "Create a test counter bill and check stock and sales history."
+    ]
+  ],
+  "inputs": "The client supplies shop branding, product categories, prices, repair workflows, payment and delivery rules, policies and access to any required accounts.",
+  "limits": "A rider application is optional and will be supplied only if the client requests it and both parties agree its scope, fee and timeline in writing. Store accounts, maps, OTP and third-party usage charges are separate unless agreed otherwise.",
+  "support": "Shotlin provides managed hosting, ordinary storage, backups, monitoring and in-scope defect fixes during paid service. The parties agree capacity and backup settings before launch. Critical issues have a one-working-day acknowledgement target and other defects two working days.",
+  "fixedRights": "",
+  "extraPages": [],
+  "general": [
+    [
+      "Confidentiality and security",
+      "Both parties restrict access to non-public information. Shotlin uses business data only to provide the agreed service, applies reasonable safeguards and promptly informs the client of material incidents. The client supplies lawful instructions and required notices and consents. Confidentiality survives termination."
+    ],
+    [
+      "Responsibilities",
+      "The client manages operating licences, service accuracy, refunds, customer support, tax information and vendor payments. Shotlin delivers the agreed software and corrects reproducible in-scope defects. Commercial results and uninterrupted uptime are not guaranteed."
+    ],
+    [
+      "Breach and fees",
+      "Either party may terminate for material breach that remains uncured ten working days after written notice. Non-use alone does not entitle the client to a refund for delivered services. Materially undelivered services due to an uncured Shotlin breach are subject to proportionate credit or refund and applicable law."
+    ],
+    [
+      "Liability",
+      "Each party is responsible for proven direct loss caused by its breach. Where lawful, Shotlin\u2019s total contractual liability is capped at fees paid in the preceding six billing months or since commencement if shorter. Indirect and consequential losses are excluded where permitted. Fraud, wilful misconduct and non-excludable liability remain outside these limits."
+    ],
+    [
+      "Disputes and delay",
+      "Indian law governs. The parties first seek written resolution for 15 working days. Unresolved disputes may go to a mutually appointed sole arbitrator seated in Kolkata, West Bengal, with proceedings in English. Events beyond reasonable control excuse the affected delay subject to notice and mitigation."
+    ],
+    [
+      "Document priority",
+      "Signed amendments take priority over this agreement, followed by approved operational schedules. Invalid provisions are severable. Both parties will address applicable execution and stamping requirements."
+    ]
+  ],
+  "draft": true,
+  "signedOn": "17 December 2026"
+}

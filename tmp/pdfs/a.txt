@@ -1,0 +1,911 @@
+                        SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+SOFTWARE DEVELOPMENT / FIXED-PRICE AGREEMENT
+
+
+
+AcadHire
+Faculty recruitment marketplace
+Development, deployment, intellectual property assignment and six-month post-launch
+maintenance agreement
+
+ SERVICE PROVIDER                                             CLIENT
+
+                                                              Project / brand: AcadHire
+ Shotlin Digital Product Studio
+                                                              Legal entity: _______________________
+ Proprietor: Sayan Mondal
+                                                              Authorized signatory: _______________
+ GSTIN: 19HATPM4170H1Z1
+                                                              Designation: _______________________
+ Ground Floor, Old No. 39374, Holding 379/N,
+                                                              Registered / billing address: __________
+ Banipur Palpara Ward 13, S.N. Dey Road, Habra,
+                                                              _________________________________
+ North 24 Parganas, West Bengal - 743233
+                                                              GSTIN (if applicable): ________________
+ Website: shotlin.com
+                                                              Email / mobile: _____________________
+
+
+ Commercial term                                Agreed draft value
+
+ Development fee (one time)                     INR 65,000
+
+ GST at 18%                                     INR 11,700
+
+ Total project consideration                    INR 76,700
+
+ Payment structure                              33% advance / 32% staging / 35% go-live
+
+ Indicative delivery                            18 weeks from effective kickoff, subject to clause 4
+
+ Post-launch maintenance                        Six calendar months at no additional routine maintenance fee
+
+                                                Complete project-specific source code and documentation
+ Ownership
+                                                after full payment
+
+
+Document date: 17 December 2026 | Version 1.0 | Effective date: date of last signature.
+Draft for review: party particulars and execution dates must be completed and verified by both parties before signature.
+The Shotlin specimen signature/seal is reproduced for review, not as execution of this agreement.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                                             PAGE 1
+                    SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE    /   SECTION 02
+
+
+Parties, definitions & contractual scope
+1.1 Parties and authority
+This Software Development, Deployment and Maintenance Agreement (Agreement) is made
+between Shotlin Digital Product Studio, a sole proprietorship acting through its proprietor Sayan
+Mondal (Developer or Shotlin), and the legal person operating the AcadHire project identified on
+the cover and execution page (Client). Each party warrants that its signatory is duly authorised
+and has capacity to contract.
+1.2 Purpose
+Shotlin will design, build, integrate, test, deploy and hand over the branded AcadHire
+management-education faculty recruitment marketplace. The Client will supply the required
+business rules, content, accounts and approvals and pay the agreed consideration in three
+milestones.
+1.3 Key definitions
+Platform means the public website, faculty and institution web portals, Faculty App and
+Recruiter App for Android and iOS, web-only Super-Admin Dashboard and shared backend
+described in Annexure A. Staging means a restricted test deployment. Go-live means the
+accepted production deployment under clause 5.4. Deliverable means a work product expressly
+included in Annexure A. Business Day means a working day in West Bengal excluding Sundays
+and public holidays. Defect means a reproducible material failure of an accepted in-scope
+function against the written requirements, not a request for a new or altered function.
+1.4 Contract documents and precedence
+This Agreement, including Annexures A–D, and any later written change order signed or
+expressly approved by both authorised representatives constitute the agreement. The AcadHire
+proposal of 84 pages is incorporated as an illustrative scope and design reference, only to the
+extent consistent with this Agreement. In a conflict, the later approved change order prevails for
+its specified subject, then this Agreement and annexures, then the proposal. The 33/32/35 split
+in this Agreement supersedes the proposal payment split. Illustrative figures, sample jobs,
+analytics and mockups are not production data or separate unpriced commitments.
+1.5 Independent contractor
+Shotlin performs as an independent contractor, not employee, agent, partner, recruitment
+intermediary or fiduciary of Client. The Client operates the marketplace, sets its recruitment and
+commercial policies, approves users and makes all hiring and administrative decisions. Neither
+party may bind the other without prior written authority.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                       PAGE 2
+                        SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE       /   SECTION 03
+
+
+Annexure A — platform scope
+A.1 Faculty app for Android and iOS, plus linked faculty web portal.
+
+ Feature group                    Included functionality
+
+                                  Role selection, mobile OTP/email and Google sign-in as supported;
+ Account and onboarding           consent, terms and privacy notice; status tracking and account/settings
+                                  management.
+
+                                  Guided profile builder and autosave; cadre, qualifications, specialisations,
+ Academic profile                 experience, publications/research and research profile links (ORCID,
+                                  Scopus, Google Scholar); profile completion and shareable profile.
+
+                                  Multiple CV uploads, basic resume parser/autofill with faculty confirmation,
+ CV and document vault            certificate capture/upload and approved document attachments; validation
+                                  and access controls.
+
+                                  Personalised home feed, role-fit explanation using agreed rule-based
+ Discovery and alerting           scoring, leadership roles, advanced job search/filtering, saved searches,
+                                  saved jobs and alerts; posting and expiry cues.
+
+                                  Job detail with institution verification and requirements, follow institution,
+ Applications                     select CV, screening answers, attach credentials, submit and prevent
+                                  duplicate application where configured.
+
+                                  Application timeline and permitted view/status signals; invite response,
+ Hiring progress                  rescheduling, interview slot/panel information, joining links and reminders;
+                                  calendar integration subject to provider.
+
+                                  Job/application-linked recruiter messaging, relevant attachments, interview
+ Communication                    cards and notification centre; push, email, approved WhatsApp/SMS
+                                  notifications.
+
+                                  Verification badge display; searchable visibility preferences, employer-hide
+ Trust and privacy                rules, masked contacts, profile sharing controls, data
+                                  access/export/deletion requests and help/support.
+
+
+A.1.1 Boundary
+Faculty access is free by default under the agreed business model. Optional faculty premium
+paid features are future scope unless approved in writing. Match suggestions support discovery
+and do not make or guarantee hiring decisions.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                                      PAGE 3
+                         SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE       /   SECTION 04
+
+
+Annexure A — recruiter products
+A.2 Institution Recruiter App for Android and iOS (tablet-responsive layouts), plus institution web portal.
+
+ Feature group                     Included functionality
+
+                                   Organisation profile, official domain/email checks, authorised recruiter
+ Institution registration          details, approval/accreditation evidence upload and verification status;
+                                   hiring restricted until approval as configured.
+
+                                   Open roles, applicants, stage funnel, hiring activity, plan usage and
+ Recruitment overview
+                                   renewal alerts; quick actions to post vacancies and search talent.
+
+                                   Draft, preview, create, edit, publish, pause, close, duplicate and boost
+ Job and vacancy
+                                   roles; cadre, programme, skills, location, qualifications, salary band,
+ management
+                                   deadlines and screening questions.
+
+                                   Candidate list, rule-based fit score, verified signals, filters, bulk
+ Applicant review                  shortlist/actions, detailed academic profile, CV and permitted documents,
+                                   research profile data, comparison and private team notes.
+
+                                   Kanban/list stage management; applied, screened, shortlisted,
+ Hiring pipeline                   interviewed, evaluated, offer, joined, closed; rejection, withdrawal and hold;
+                                   days-in-stage and stage history.
+
+                                   Schedule panels, slots, calendar and meeting links; invitation, feedback,
+ Interview and messaging           teaching demo rounds; candidate messages and approved templates;
+                                   controlled document requests.
+
+                                   Academic search/facets, profile/verification filters, talent lists, invite
+ Faculty directory
+                                   candidates and masked contact unlock through plan/credits.
+
+                                   Confidential Director, Dean and HOD job/lead workflow; anonymised
+ Leadership search                 shortlist and consent-based reveal; assisted-search request routing.
+                                   Human search service is Client-operated.
+
+                                   Multiple recruiter seats/roles, HR and panel permissions, activity log,
+ Team and billing                  visibility controls, subscription entitlements, plan limits, credits, invoices
+                                   and upgrades.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                                               PAGE 4
+                        SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE       /   SECTION 05
+
+
+Annexure A — website & web portals
+A.3 Responsive, custom-designed public website, institution portal and faculty portal.
+
+ Deliverable                      In-scope experience
+
+                                  AcadHire brand and design system, faculty/recruiter entry paths,
+ Public homepage                  role/specialisation/city search, verified institution sections and calls to
+                                  action.
+
+                                  Public, SEO-friendly searchable listings; filters, pagination, details, apply
+ Job board & detail               call-to-action, schema, similar roles and alerts; no guarantee of search-
+                                  engine ranking.
+
+                                  Branded employer profiles, campus/programme information, open roles,
+ Institution career pages
+                                  employer follow and approved public content.
+
+                                  Searchable approved public/preview profiles, masked contact data and
+ Faculty directory preview        badges; signed-in access depends on entitlements and privacy
+                                  preferences.
+
+                                  Director/Dean/HOD confidential request form routed to admin; institution
+ Leadership hiring & plans
+                                  pricing, comparison, checkout or enquiry and plan limits.
+
+                                  Responsive faculty and institution onboarding, profile builder, verification
+ Registration
+                                  workflow, consent and secure document upload.
+
+                                  Desktop-oriented dashboard, job and pipeline operations, candidate
+ Institution portal               review/comparison, team collaboration and billing/invoice/download
+                                  functions.
+
+                                  Profile, document vault, applications and status, interview/alerts and
+ Faculty portal
+                                  account controls; shared backend with Faculty App.
+
+                                  Responsive navigation, CMS-managed public pages/blog, titles/meta,
+ Content and SEO                  canonical/sitemap and job structured data where applicable; client-
+                                  supplied copy and legal notices.
+
+
+A.3.1 UI and branding
+Shotlin will create an original, customised AcadHire visual identity, logo/app-icon family, shared
+scholarly editorial theme and design system with agreed layouts. Approved proposal mockups
+are directional references; final layouts are adapted for functional, accessibility and platform
+requirements.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                                       PAGE 5
+                       SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE      /   SECTION 06
+
+
+Annexure A — super-admin dashboard
+A.4 Web-only administration console with granular access control.
+
+ Module                          Operational functions
+
+                                 Faculty and institutions, active jobs, applications, hiring conversion,
+ Executive overview
+                                 revenue/renewals, queues, alerts and geography/cohort views.
+
+                                 Review organisation/domain/accreditation evidence,
+ Institution verification
+                                 approve/reject/suspend, audit reviewer actions and communicate status.
+
+                                 Search and manage accounts, credentials, PhD/NET/experience badges,
+ Faculty management
+                                 duplicate flags, bulk moderation and status controls.
+
+                                 Review content/flags, report queue, publish/pause/remove inappropriate
+ Job moderation
+                                 jobs, rule-based suspicious listings and investigation history.
+
+                                 Create/edit plans, pricing, limits, job credits, contact unlocks, seat
+ Subscriptions & plans
+                                 allocations, trials/coupons, subscribers and renewals.
+
+                                 Razorpay transaction and webhook state, payment reconciliation,
+ Payments & refunds
+                                 receipts/GST invoices, refund approval/record and error handling.
+
+                                 Growth, MRR/renewals, conversion, geography, retention, job
+ Analytics & reports             performance and demand; scheduled/on-demand configurable
+                                 CSV/Excel/PDF exports as applicable.
+
+                                 Email, push, SMS and approved WhatsApp templates; eligible audience
+ Notifications
+                                 segments, schedules, trigger rules and delivery logs.
+
+                                 Pages, blog, landing pages, metadata and schema; academic
+ CMS, SEO & masters              designations, specialisations, qualifications, cities and synonyms; CSV
+                                 taxonomy import.
+
+                                 Admin 2FA, least-privilege roles, audit history, support tickets,
+ Roles, audit & support
+                                 report/moderation queue, document access and retention controls.
+
+
+A.4.1 Operational safeguards
+Only authorised staff can access sensitive modules; the Client supplies verification rules,
+approves administrators and makes final moderation/refund decisions. Platform verification
+records an administrative decision; it is not independent credential certification.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                                     PAGE 6
+                        SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE      /   SECTION 07
+
+
+Annexure A — backend & integrations
+A.5 One shared modular architecture; provider selections subject to discovery.
+
+ Layer                           Planned implementation
+
+                                 Next.js responsive website/portals and React administration; Flutter cross-
+ Presentation
+                                 platform Faculty and Recruiter apps (Android/iOS).
+
+                                 NestJS/Node.js modular backend, REST APIs, OTP/email/Google identity,
+ API and identity                session/token management, role and institution isolation, validation and
+                                 rate limiting.
+
+                                 Users, institutions, academic profiles, jobs, applications, interviews,
+ Business modules                messaging, subscriptions/credits, payments, notifications, CMS, analytics
+                                 and support.
+
+                                 PostgreSQL relational storage; agreed OpenSearch or Meilisearch for
+ Data & search                   jobs/faculty, facets and synonyms; Redis cache/queues; S3-compatible
+                                 document/media storage.
+
+                                 Backend state machine for hiring stages with audit events; rule-based fit
+ Workflow                        scoring; queue workers for alerts, CV parsing, reports and updates;
+                                 realtime chat/status where appropriate.
+
+                                 Cloud deployment with Docker/CI-CD, staging, production, HTTPS,
+ Infrastructure                  CDN/WAF where supported, backup and restore configuration, logging
+                                 and monitoring.
+
+                                 Razorpay hosted checkout, signed and idempotent webhooks; email/SMS
+ Payment & messaging
+                                 OTP and alerts, WhatsApp Business approved templates, FCM push.
+
+                                 Google/Microsoft calendar and meeting links, selected resume parser and
+ Calendar & documents            malware scanning, permissions and signed document links; third-party
+                                 accounts/approval required.
+
+
+A.5.1 Architecture boundaries
+The launch uses a modular monolith with clear service boundaries; independent microservices,
+separate search clusters, read replicas, multi-region high availability and capacity upgrades are
+scale options, not fixed-price launch commitments. Equivalent components may be substituted
+by mutual approval without reducing agreed functionality.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                                 PAGE 7
+                       SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE      /   SECTION 08
+
+
+Annexure A — inclusions & scope boundaries
+A.6 Commercial and operational features.
+
+• Included revenue tooling — Faculty free registration, institution plans and limits, job-post
+  credits, contact unlocks, seat quotas, renewal reminders, configurable boosts/featured jobs
+  and leadership-search enquiry. Prices, eligibility, taxes, trials and refund policy are set by
+  Client and recorded at discovery.
+• Included handover — Complete project-specific mobile, web, dashboard and backend
+  source repositories; migrations/schema, API and deployment documentation, build
+  instructions, relevant design assets, dependency/license register, configuration guide and one
+  operating/training session.
+• Included quality assurance — Functional tests, role/tenant tests, payment-state and
+  workflow tests, security baseline review, dependency scan, targeted penetration checks,
+  deployment runbook, backups/restore verification and UAT evidence. Scope does not include
+  a formal third-party security certification or compliance audit.
+• Excluded unless separately agreed — AI semantic/vector matching, generative CV/profile
+  or job-description copilot, conversational recruiter assistant, advanced automated fraud or
+  salary benchmarking, student products, ERP/ATS extensions, research-scholar marketplace,
+  extra languages/verticals, independent native codebases, large migration, premium faculty
+  products, automated regulator databases and external certification.
+• External charges — Cloud compute/storage, domain/DNS, search capacity, app-store
+  accounts, gateways/transaction fees, SMS/DLT, email, WhatsApp, calendar services,
+  parsing/malware services, paid assets and other subscriptions/usage fees are charged by
+  providers to Client; not part of INR 65,000. Shotlin configures the agreed integrations; provider
+  pricing, approval and policy may change.
+• No business-result guarantee — The platform enables monetisation and operational
+  analytics, but Shotlin does not warrant particular recruitment outcomes, job listings, traffic,
+  revenue, SEO position, hiring decisions, regulatory approval or return on investment.
+A.6.1 Discovery record
+Both parties shall approve the configuration of design, role matrices, subscription/credit rules,
+verification criteria, allowed data fields, privacy settings, retention, notification templates,
+calendar/gateway providers, hosting profile and baseline acceptance journeys during discovery.
+Any enlargement of Annexure A requires clause 7.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                         PAGE 8
+                    SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE    /   SECTION 09
+
+
+Commercial terms & three milestones
+2.1 Fixed consideration
+The fixed project fee for Annexure A is INR 65,000 (Rupees Sixty-Five Thousand only), plus
+GST currently quoted at 18% (INR 11,700), total INR 76,700 (Rupees Seventy-Six Thousand
+Seven Hundred only). GST is additional, separately shown on tax invoices and subject to
+statutorily applicable treatment. Any statutory withholding must be supported by timely
+certificates; the parties shall lawfully reconcile tax differences.
+
+Milestone                          %        Base (INR)            GST (INR)   Total (INR)
+
+M1 — Advance / kickoff             33%      21,450                3,861       25,311
+
+M2 — Working staging delivery      32%      20,800                3,744       24,544
+
+M3 — Production go-live            35%      22,750                4,095       26,845
+
+TOTAL                              100%     65,000                11,700      76,700
+
+
+2.2 M1 — advance payment: week 0
+Due on execution before kickoff. It reserves project capacity and initiates discovery, design,
+architecture and engineering. No development obligation starts until signed agreement, cleared
+advance and essential kickoff inputs are available.
+2.3 M2 — staging delivery: target week 15
+Due after Shotlin demonstrates a working integrated staging release: public website and portals,
+both mobile app families, administrative modules and shared backend, with representative
+registration, verification, jobs, applications, search, pipeline and test billing journeys. Deliver
+evidence and test access; Client reviews under clause 5. The remaining final validation,
+integrations, remediation and production release proceed after payment.
+2.4 M3 — go-live: target week 18
+Due after accepted production deployment as defined in clause 5.4 and a valid milestone
+invoice. Shotlin provides a live demonstration and readiness evidence, then receives final
+payment. On clearance of the complete consideration, Shotlin releases the full
+repository/source and handover package and ownership assignment under clause 10. The final
+payment is not a recurring maintenance fee.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                        PAGE 9
+                    SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE    /   SECTION 10
+
+
+Delivery timeline & payment discipline
+3.1 Invoice and payment window
+M1 is payable before kickoff. M2 and M3 are payable no later than seven calendar days after
+the milestone acceptance (express or deemed under clause 5) and receipt of the valid invoice.
+Payments shall be made only to the officially confirmed Shotlin account by the agreed traceable
+method; an invoice and receipt record each transaction.
+3.2 Payment default and work suspension
+If an undisputed invoice remains unpaid beyond seven calendar days, Shotlin may issue a
+written notice and pause subsequent development, release, handover or non-essential
+managed support until the amount clears. The suspension is reversible; the team resumes on
+clearance and resource availability, with revised dates notified. No hidden kill switch, deletion of
+Client data, unilateral seizure of Client accounts or disruption of already client-owned
+independent production systems is permitted. Critical security/data protection duties continue as
+legally required.
+3.3 Disputed invoice
+A genuine substantive invoice or milestone dispute must be raised promptly in writing with
+specific evidence. Client shall pay the undisputed amount on time; the parties shall resolve the
+disputed portion under clauses 5 and 14. No suspension solely for an amount subject to a good-
+faith documented dispute pending resolution.
+4.1 Delivery baseline
+The proposal indicates a parallel 18-week delivery plan from Effective Kickoff. Effective Kickoff
+is the first working day after execution, cleared M1 and receipt of essential agreed inputs. This
+is an indicative planned schedule, to be confirmed at discovery; it is not an unconditional app-
+store approval deadline.
+
+Target weeks            Work and evidence
+
+Wk 1–2                  Discovery, requirements, business rules and project plan.
+
+Wk 2–5                  Brand and UI/UX system; agreed designs and review.
+
+Wk 4–12                 Backend, identity, database, admin and core hiring modules.
+
+Wk 6–15                 Website/portals, both mobile apps, integrations; M2 staging demonstration.
+
+Wk 15–18                QA, security review, UAT, production deployment and M3.
+
+
+4.2 Weekly visibility & extensions
+Shotlin shares weekly demos/progress and decision requests. Client-caused delays (late inputs,
+payments, approvals, provider access), material changes, external outages or force majeure
+extend affected dates fairly, including reasonable remobilisation time. Shotlin will explain impact
+and provide a revised plan.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                          PAGE 10
+                    SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE    /   SECTION 11
+
+
+Acceptance, quality & production release
+5.1 Milestone submission
+Shotlin sends written readiness notice with the milestone deliverable list and evidence
+(staging/production URLs or builds, demo/test results and known limitations). Client nominates
+one authorised approval owner to consolidate review and feedback.
+5.2 Seven-day review
+Within seven calendar days of receiving accessible delivery evidence, Client shall accept in
+writing or identify material reproducible non-conformities against Annexure A/D with steps,
+screenshots or expected behaviour. Shotlin acknowledges and fixes material scope defects and
+resubmits the affected items for a fresh seven-day review. Minor cosmetic items that do not
+materially prevent intended use may be listed for remediation without holding up acceptance.
+5.3 Deemed acceptance
+Where a complete and accessible milestone submission has been made, Client does not
+respond within seven calendar days after written reminder, and no material blocker is known,
+the submitted milestone is treated as accepted for invoicing/scheduling purposes. An
+unresolved material blocker, inaccessible evidence or statutory rights are not waived.
+Unauthorised production use after notice is evidence of acceptance of the portion used, not a
+waiver of latent defects.
+5.4 Production go-live definition
+Go-live requires deployed production website/portals, admin and backend, accepted supported
+Android/iOS release builds for both apps, agreed core UAT journeys passing, security baseline
+checks, backup configuration, working configured production integrations or expressly accepted
+external-dependency exceptions, and a signed or written client release approval. Shotlin
+submits mobile releases through Client-owned developer accounts where credentials, approved
+listings and provider requirements are ready. Store publication timing is outside Shotlin control.
+An exception for pending store review or deficient Client/provider inputs must be agreed in
+writing before treating the release as Go-live; Shotlin shall continue agreed in-scope submission
+assistance.
+5.5 Final evidence and defects
+A release checklist, test evidence, known minor issue log and deployment confirmation
+document the launch. Critical blockers materially preventing registration, payment, recruitment
+or admin security must be resolved before acceptance unless Client expressly chooses a
+limited release. Acceptance does not extinguish the six-month maintenance obligations.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                     PAGE 11
+                    SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE    /   SECTION 12
+
+
+Responsibilities, changes & third-party costs
+6.1 Shotlin responsibilities
+Assign qualified personnel and use reasonable professional skill and care; design and engineer
+the agreed scope; keep Client updated; implement agreed access, security and workflow
+controls; test and correct material defects; deploy using Client-authorised accounts; provide
+handover and maintenance. Shotlin shall not intentionally insert malicious code, unauthorised
+access mechanisms or intentionally destructive functionality.
+6.2 Client responsibilities
+Provide correct legal details, authorised contacts, brand assets/content, legal/privacy/refund
+terms, pricing, recruitment rules and sample test cases; supply timely approvals and
+acceptance testing; own and fund domain, hosting, app-store, provider and gateway accounts;
+furnish necessary access and compliant credentials; ensure the lawful sourcing and use of jobs,
+candidate data, documents and messages. The Client handles marketplace operations, support
+for end users, hiring, verification, payment/refund decisions and regulatory obligations.
+6.3 Third-party services
+The Client contracts directly with cloud, gateway, messaging, app-store and other providers and
+pays their charges. Shotlin configures the agreed interfaces using available credentials and
+supported APIs. Account approval, outages, limits, pricing, SDK changes, policy requirements,
+KYC and provider rejections are outside Shotlin control. Shotlin will reasonably assist with
+agreed launch submissions, not guarantee approval or external services.
+7.1 Change control
+Any change to approved features, new integration, additional product surface, business rule
+requiring substantial engineering, migration, or redesign after sign-off is a change request.
+Shotlin provides the requested change, scope difference, estimated cost/GST and timeline
+impact in writing. No additional paid work is undertaken without written approval. Approved
+scope clarification and in-scope defect correction are not chargeable changes.
+7.2 Feedback and approvals
+Client will provide one consolidated set of feedback at each design or functional review, ideally
+within seven days. Approval locks the relevant design/workflow baseline for estimation, without
+preventing correction of deviations. A later change to an approved baseline follows clause 7.1.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                     PAGE 12
+                     SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE     /   SECTION 13
+
+
+Six-month maintenance & operational support
+8.1 Included maintenance period
+Six calendar months of routine post-launch maintenance begins on accepted Go-live (recorded
+in the release note), at no additional maintenance fee. This period covers the delivered,
+accepted scope and supported operating environments. It does not include provider/hosting
+fees or paid feature expansion.
+
+Priority             Example                                             Initial response target
+
+                     Production core function broadly unavailable or
+P1 — critical                                                            Within 1 business day
+                     suspected severe security issue
+
+                     Material in-scope function impaired; workaround
+P2 — major                                                               Within 2 business days
+                     possible
+
+P3 — normal          Minor defect, visual issue or routine guidance      Within 3 business days
+
+
+8.2 Included services
+Reproduce and correct in-scope software defects; compatible security/dependency patches for
+the delivered stack; reasonable performance troubleshooting and tuning within existing
+infrastructure; monitoring/log review and backup troubleshooting where access and provider
+configuration allow; supported mobile/web compatibility fixes where feasible without major
+redevelopment; deployment of approved fixes and routine technical guidance.
+8.3 Support process
+Client reports issues via the nominated written support channel with context, steps and
+evidence. Targets are initial response targets during normal working hours (not guaranteed
+resolution times). Shotlin prioritises by impact, communicates estimated remediation and
+undertakes reasonable corrective effort. Client remains responsible for business operations and
+first-line end-user service.
+8.4 Exclusions and extension
+New modules/features, redesign, customer content entry, operations staffing, device
+replacements, provider suspension or charges, abuse, unauthorised code/database edits, major
+OS/API migrations, enhanced capacity and new compliance implementation outside the agreed
+baseline are excluded. After six months, optional ongoing maintenance may be separately
+agreed; Client retains ownership and can appoint any maintainer.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                       PAGE 13
+                    SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE    /   SECTION 14
+
+
+Confidentiality, data protection & security
+9.1 Mutual confidentiality
+Each party shall hold the other’s confidential technical, commercial, financial, identity and
+operational information in confidence; use it only for this project; limit access to authorised
+staff/subcontractors bound by equivalent duties; and protect it with reasonable care. Exceptions:
+lawfully public, previously known, independently developed, lawfully received or required by law
+(with notice where lawful). Duties survive termination for three years; trade secrets and personal
+data remain protected for as long as required by law.
+9.2 Data roles and instructions
+Client determines marketplace processing purposes, lawful basis, notices, consent, access
+permissions, retention, grievance handling and recruitment operations. Where Shotlin
+processes personal data on Client’s behalf, it acts on documented lawful instructions for
+development/maintenance, restricts staff access, does not use it for unrelated purposes, assists
+with reasonable requests and shall ensure engaged processors are subject to appropriate
+protection obligations.
+9.3 Security measures
+Implement scoped controls suited to the agreed environment: TLS, protected storage, access
+and role checks, institution isolation, admin 2FA, signed short-lived document links, file
+validation/scanning, password/secret hygiene, logging and rate limits, backup/restore
+configuration, secure gateway callbacks, dependency and targeted security checks. No system
+is immune to vulnerabilities; production security also depends on Client operations,
+infrastructure and provider configuration.
+9.4 Incident and rights handling
+On becoming aware of a suspected or actual relevant personal-data breach, Shotlin shall notify
+Client without undue delay, share known facts, contain and reasonably assist remediation and
+required notifications. Client controls notices and legal responses, except where Shotlin has its
+own legal duty. Client may request access/export, correction or deletion support consistent with
+law and system capabilities; retained backups expire under agreed policy.
+9.5 Legal compliance and data return
+Both parties shall comply with applicable Indian data protection, IT and other laws, including the
+Digital Personal Data Protection Act and Rules as provisions become effective. Client supplies
+approved privacy/terms and lawful recruiting, message and retention rules. On termination or
+handover, Shotlin returns/export Client data in a reasonably usable format, revokes its access
+and deletes residual copies subject to lawful retention and secure backup cycles. No live
+candidate data shall be used for public demonstrations.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                     PAGE 14
+                    SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE    /   SECTION 15
+
+
+Ownership, source code & handover
+10.1 Assignment of Project Work
+Subject to receipt of the full agreed project fee and GST (including any approved changes
+relating to those deliverables), Shotlin hereby assigns to Client, effective upon such payment
+and creation of the relevant works, all transferable copyright in the bespoke project-specific
+source code, UI/design deliverables, scripts, database schema/migrations and project
+documentation created specifically for AcadHire under this Agreement (Project Work).
+Assignment includes rights to reproduce, adapt, modify, distribute, communicate, commercially
+exploit, host, sublicense and transfer the Project Work worldwide for the entire legal duration of
+copyright, including renewals/extensions, without further royalty or consideration beyond the
+agreed fee. Non-exercise does not cause contractual lapse to the extent permitted by law.
+10.2 Background technology and licenses
+Shotlin retains pre-existing general-purpose libraries, frameworks, tools, methods, know-how
+and reusable components not developed exclusively for Client. For any such embedded
+component needed to use or modify the Project Work, Shotlin grants Client a perpetual,
+worldwide, royalty-free, irrevocable, transferable and sublicensable license to use, modify and
+maintain it as part of the Platform, subject to third-party licenses. Open-source and third-party
+components remain under their own terms; no proprietary third-party rights are purportedly
+assigned.
+10.3 Client materials and data
+Client retains rights in its supplied brand, materials and business data from the outset and
+grants Shotlin a limited project-use license. Client controls platform data, subject to individuals’
+legal rights. No sale, unrelated reuse or portfolio publication of confidential Client assets or
+candidate data without written permission.
+10.4 Handover after full cleared payment
+Shotlin provides agreed repository access and complete project-specific code, editable agreed
+design assets, dependency/license register, schema/migrations, build/release instructions,
+environment variable template, API and architecture documentation, deployment/runbook and
+training. Client credentials are transferred through secure channels; passwords/secrets are not
+embedded in repositories. Client can operate or appoint another developer without a separate
+source-code buyout. No inaccessible essential runtime component may be withheld.
+10.5 Before full payment
+Client receives staging and authorised production access for verification and approved launch.
+Until full payment, no ownership transfer of Project Work occurs; Client may use it only for
+evaluation and authorised operation. Shotlin may withhold unreleased repositories and non-
+essential handover items, not Client-owned data or already transferred independent accounts.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                        PAGE 15
+                     SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE    /    SECTION 16
+
+
+Risk allocation, termination & remedies
+11.1 Warranties
+Shotlin warrants professional performance and material conformity of accepted deliverables to
+Annexure A, subject to maintenance terms and lawful third-party dependencies; it warrants
+authority to assign the bespoke work it creates. Client warrants lawful materials/data and
+authority to use supplied assets and accounts. Except for express terms and non-excludable
+rights, no further warranty is given, including uninterrupted operation or commercial success.
+11.2 Liability
+To the extent permitted by law, neither party is liable for indirect, special, consequential or
+punitive loss, lost profits, opportunity or goodwill. Each party’s aggregate liability arising from
+this Agreement is capped at the base project fee actually paid or payable (INR 65,000), except
+the Client’s payment obligations and liabilities that cannot lawfully be limited, including fraud or
+wilful misconduct. Confidentiality, IP and personal-data violations caused by gross negligence
+or wilful misconduct are not protected by this cap to the extent applicable law permits.
+11.3 Third-party claims
+Each party shall indemnify the other for reasonable direct losses and third-party claims to the
+extent caused by its own material breach, unlawful conduct or infringement in materials it
+supplied (subject to clause 11.2, where lawful). The indemnitee shall promptly notify, reasonably
+cooperate and permit defence control; no adverse admission/settlement without consent.
+Shotlin may replace or modify infringing bespoke components at its cost where appropriate.
+12.1 Termination and cure
+Either party may terminate for material breach not cured within 14 calendar days of written
+notice, or as legally permitted in cases of insolvency or unlawful performance. Either party may
+additionally terminate by mutual written agreement. Client may terminate for convenience on 14
+days’ notice, subject to accrued amounts and reconciliation under clause 12.2.
+12.2 Termination reconciliation
+Amounts earned for completed accepted milestones, reasonable documented work performed
+for incomplete phases and non-cancellable approved costs remain due, limited to agreed
+consideration and approved changes; no automatic penalty or blanket forfeiture. Any unearned
+advance, net of lawful accrued charges, is returned within 30 days after agreement of accounts.
+Paid completed bespoke deliverables are handed over under an appropriate rights assignment
+for the paid work. Client data and credentials are returned regardless of fee disputes, subject to
+lawful retention. Accrued rights and clauses 9–14 survive where applicable.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                        PAGE 16
+                        SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE       /   SECTION 17
+
+
+General provisions & dispute resolution
+13.1 Force majeure
+Neither party is in breach to the extent performance is prevented by events beyond reasonable
+control, including natural disasters, government action, widespread outages or civil disruption.
+The affected party shall promptly notify, mitigate and resume when practicable. Accrued
+payment obligations are not excused. If substantial performance is prevented for over 30
+consecutive days, either party may seek a revised plan or terminate affected work with fair
+reconciliation.
+13.2 Notice and communications
+Official notices shall be sent to the email or postal address stated in the completed party
+particulars or later notified in writing. Operational approvals may be recorded through agreed
+email/project channel by authorised representatives. Confirm receipt for material notices;
+maintain written project, change, invoice and release records.
+13.3 Personnel, assignment and confidentiality
+Shotlin may use qualified staff or subcontractors under its responsibility and
+confidentiality/security duties. No transfer of performance obligations without the other party’s
+written consent except by lawful succession; Client’s right to assign/exploit transferred Project
+Work is unaffected.
+13.4 Entire agreement; amendments
+This Agreement and accepted annexures/change orders supersede earlier contradictory
+communications for the project. No oral modification; amendments require mutual written
+approval. Any unenforceable provision shall be limited to the lawful extent, with remaining terms
+preserved. Delay in enforcing a right is not waiver. Counterparts and legally valid electronic
+execution are permitted, subject to applicable stamping/registration and evidentiary
+requirements.
+14.1 Good-faith dispute escalation
+The parties shall first attempt in good faith to resolve disputes through authorised
+representatives within 15 calendar days of written notice, with reasonable opportunity for
+informal settlement. Undisputed payment obligations and feasible ongoing obligations remain
+enforceable.
+14.2 Governing law and arbitration
+Indian law governs. Unresolved disputes shall be referred to a sole independent arbitrator
+mutually appointed in accordance with the Arbitration and Conciliation Act, 1996; failing
+consensual appointment, the statutory appointment mechanism applies. Seat and venue:
+Kolkata, West Bengal; proceedings in English. Courts of competent jurisdiction at the seat shall
+hear arbitration-related matters, subject to mandatory jurisdiction and statutory rights. Either
+party may seek legally available urgent interim relief.
+Execution note: Confirm applicable stamp duty, authorised signatory and statutory details with qualified Indian counsel
+before execution; this agreement is a commercial draft, not an executed legal instrument.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                                           PAGE 17
+                        SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE       /   SECTION 18
+
+
+Annexure B–D — acceptance & handover
+Annexure B: payment and schedule are clauses 2–4. Annexure C: six-month maintenance is clause 8. Annexure D: the
+following baseline test checklist documents completion; Client and Shotlin may confirm finer business rules at discovery
+without expanding Annexure A.
+
+ Test journey                        Minimum acceptance result
+
+                                     Valid faculty or recruiter logs in; verification state and role restriction
+ Identity / access
+                                     enforced; one institution cannot access another’s restricted records.
+
+                                     Build and update profile, upload CV, browse/search/filter jobs, save,
+ Faculty journey
+                                     apply, review status and respond to interview invitation.
+
+                                     Register verified institution, post/publish job with required fields,
+ Recruiter journey                   applicants appear, shortlist/interview/update pipeline, manage private
+                                     notes.
+
+                                     Agreed academic facets/synonyms return authorised jobs/profiles;
+ Search and matching                 masked contact and unlock/visibility rules enforced; score labelled as
+                                     guidance.
+
+                                     Test and production configuration for plan/credit entitlement, signed
+ Subscriptions/payment               event handling, transaction state, invoice and refund records; duplicate
+                                     events do not duplicate entitlement.
+
+                                     Approved admin verifies accounts, moderates jobs, manages
+ Admin and content                   plans/taxonomy/CMS, reviews transactions, exports reports and audit
+                                     entries.
+
+                                     Configured channel alerts, role-based chat and document access;
+ Messaging / privacy                 account visibility and request workflow validated; approved provider
+                                     limitations documented.
+
+                                     Production URL, accepted Android/iOS builds, deployment readiness
+ Release & security                  and store submission/exception, targeted security checks,
+                                     backup/restore check, release notes.
+
+
+D.1 Final handover evidence
+Repository inventory and versions, build and release instructions, credentials/account
+ownership confirmation, database migration/export and backup notes, architecture/API
+documentation, design files and license register, support contact and maintenance start date;
+training session and acknowledgement after full payment.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                                           PAGE 18
+                         SHOTLIN DIGITAL PRODUCT STUDIO / ACADHIRE SOFTWARE AGREEMENT
+ACADHIRE       /   SECTION 19
+
+
+Acceptance & signature page
+By signing, the parties confirm that they read, understood and agreed to the defined
+deliverables, INR 76,700 inclusive of quoted GST, 33% / 32% / 35% milestone structure, seven-
+day review/payment process, ownership assignment, external-service costs and six months of
+included maintenance. This draft becomes effective only once duly executed by both parties.
+
+ FOR THE CLIENT — ACADHIRE                                       FOR SHOTLIN DIGITAL PRODUCT STUDIO
+
+ Legal / company name: ___________________                       Name: Sayan Mondal
+ Authorized signatory: _____________________                     Designation: Proprietor
+ Designation: ___________________________                        GSTIN: 19HATPM4170H1Z1
+ GSTIN (if applicable): _____________________                    Ground Floor, Old No. 39374, Holding 379/N,
+ Address: ______________________________                         Banipur Palpara Ward 13, S.N. Dey Road, Habra,
+ _____________________________________                           North 24 Parganas, West Bengal - 743233
+ Email / phone: __________________________                       Website: shotlin.com
+
+
+ CLIENT SIGNATURE / SEAL                                         SHOTLIN SIGNATURE / SEAL
+
+
+
+
+ _____________________________                                   _____________________________
+ Execution date: ___________________                             Execution date: ___________________
+
+
+Shotlin signature/seal specimen (reference only; does not constitute execution):
+
+
+
+
+Agreement ID: SHOTLIN / ACADHIRE / DEVELOPMENT / V1.0. Effective date: last signature date. Each party may retain
+an identical signed counterpart.
+Draft for review. Client identity and billing details must be verified and populated before signing. Both actual
+signature/execution fields remain open.
+
+
+
+
+CONFIDENTIAL | DRAFT FOR REVIEW | SHOTLIN GSTIN 19HATPM4170H1Z1                                               PAGE 19
+

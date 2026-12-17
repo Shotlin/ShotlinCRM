@@ -1,4 +1,4 @@
-import { BufferJSON, initAuthCreds, type AuthenticationState, type SignalDataTypeMap } from '@whiskeysockets/baileys';
+import { BufferJSON, initAuthCreds, proto, type AuthenticationState, type SignalDataTypeMap } from '@whiskeysockets/baileys';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../../server/db/client';
 import { whatsappAuthState } from '../../server/db/schema';
@@ -96,7 +96,12 @@ export async function createBaileysAuthState(connectionId: string): Promise<{
           const result: { [id: string]: SignalDataTypeMap[T] } = {};
           for (const row of rows) {
             try {
-              result[row.keyId] = deserialize<SignalDataTypeMap[T]>(decryptSecret(row.encryptedValue));
+              let value = deserialize<SignalDataTypeMap[T]>(decryptSecret(row.encryptedValue));
+              // App-state keys must be real protobuf objects or WhatsApp labels and chat flags never sync.
+              if (type === 'app-state-sync-key' && value) {
+                value = proto.Message.AppStateSyncKeyData.fromObject(value as object) as unknown as SignalDataTypeMap[T];
+              }
+              result[row.keyId] = value;
             } catch {
               // Corrupt individual keys force a fresh session for that key instead of leaking data.
             }

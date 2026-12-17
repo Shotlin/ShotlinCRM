@@ -10,6 +10,8 @@ import {
   outboundJobs,
   whatsappConnections,
 } from '../../db/schema';
+import { cloudConfigured, usesCloudTransport } from '../../integrations/whatsapp/send';
+import { isWindowOpen } from '../conversations/window';
 import { queueOutboundJob } from '../../queues';
 import { publishChange } from '../../realtime';
 import { getPrivateMedia } from '../../storage';
@@ -24,6 +26,8 @@ export type SendMessageInput = {
   templateId?: string;
   clientIdempotencyKey: string;
   mediaId?: string;
+  // An approved Meta template. Its rendered text goes in `body`.
+  waTemplate?: { name: string; language: string; variables: string[] };
 };
 
 export async function sendManualMessage(input: SendMessageInput) {
@@ -41,7 +45,19 @@ export async function sendManualMessage(input: SendMessageInput) {
     .from(whatsappConnections)
     .where(eq(whatsappConnections.workspaceId, input.workspaceId))
     .limit(1);
-  if (connection?.state !== 'connected') {
+  if (usesCloudTransport()) {
+    if (!cloudConfigured()) throw new Error('The WhatsApp API is not fully set up on the server yet');
+    if (!input.waTemplate) {
+      const [conversation] = await db
+        .select({ lastInboundAt: conversations.lastInboundAt })
+        .from(conversations)
+        .where(and(eq(conversations.workspaceId, input.workspaceId), eq(conversations.leadId, lead.id)))
+        .limit(1);
+      if (!isWindowOpen(conversation?.lastInboundAt)) {
+        throw new Error('The 24-hour chat window is closed. Send an approved template first.');
+      }
+    }
+  } else if (connection?.state !== 'connected') {
     throw new Error('Connect your WhatsApp linked device before sending messages');
   }
 
@@ -127,6 +143,7 @@ export async function sendManualMessage(input: SendMessageInput) {
       kind: outboundMedia?.kind ?? 'text',
       body,
       clientIdempotencyKey: input.clientIdempotencyKey,
+      waTemplate: input.waTemplate,
       source: 'whatsapp',
       state: 'queued',
       sentAt: new Date(),
@@ -141,7 +158,12 @@ export async function sendManualMessage(input: SendMessageInput) {
       workspaceId: input.workspaceId,
       messageId,
     });
-    await tx.update(leads).set({ lastActivityAt: new Date() }).where(eq(leads.id, lead.id));
+    // A reply from the team (not the agent or a bulk template) takes the chat off "Needs you".
+    const byTeam = !/^(agent|template):/.test(input.clientIdempotencyKey);
+    await tx
+      .update(leads)
+      .set({ lastActivityAt: new Date(), ...(byTeam ? { tags: lead.tags.filter((tag) => tag !== 'ai:handover' && tag !== 'ai:ready') } : {}) })
+      .where(eq(leads.id, lead.id));
   });
 
   try {

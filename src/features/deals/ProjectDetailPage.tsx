@@ -1,5 +1,6 @@
 'use client';
 
+import { PlanPanel } from '@/features/deals/PlanPanel';
 import { ArrowLeft, CalendarClock, Check, FileCheck2, FilePlus2, FileSignature, FileText, LoaderCircle, Plus, Trash2 } from 'lucide-react';
 import { RiFileCheckLine } from '@remixicon/react';
 import { useCallback, useEffect, useState } from 'react';
@@ -171,7 +172,7 @@ export function ProjectDetailPage() {
       <PageHeader
         eyebrow="14 / Project"
         title={data.title}
-        description={`${data.client.company || data.client.name}${data.startsOn ? ` · kickoff ${day(data.startsOn)}` : ''} · due ${day(data.dueOn)}`}
+        description={`${data.client.company || data.client.name}${data.startsOn ? ` · kickoff ${day(data.startsOn)}` : ''} · ${data.startsOn ? "due" : "provisional due date"} ${day(data.dueOn)}`}
         actions={
           <label className="bk-select">
             Status
@@ -185,6 +186,7 @@ export function ProjectDetailPage() {
       {error ? <p className="bk-error" role="alert">{error}</p> : null}
       {note ? <p className="bk-ok">{note}</p> : null}
 
+      <PlanPanel project={data.id} key={data.id}/>
       <section className="metric-grid">
         <MetricCard icon={FileSignature} label="Project value" value={inr(total)} detail={additionalTotal > 0 ? `Agreed, plus ${inr(additionalTotal)} additional` : 'Before GST, across all milestones'} />
         <MetricCard icon={FileText} label="Invoiced so far" value={inr(invoicedMinor)} detail={`${data.milestones.filter((m) => m.invoice && !m.invoice.cancelled).length} of ${data.milestones.length} invoices raised`} />

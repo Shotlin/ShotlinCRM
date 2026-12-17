@@ -93,3 +93,17 @@ export async function queueAiRun(runId: string, workspaceId: string) {
 export async function signalWhatsAppControl(workspaceId: string, action: 'start' | 'disconnect' | 'logout') {
   await redisConnection().publish('shotlin:whatsapp:control', JSON.stringify({ workspaceId, action }));
 }
+
+// The agent waits a little so several short messages get one answer.
+export async function queueAgentJob(workspaceId: string, leadId: string, messageId: string, voiceMediaId?: string) {
+  let queue = queues.get('agent');
+  if (!queue) {
+    queue = new Queue('shotlin-agent', { connection: redisConnection() });
+    queues.set('agent', queue);
+  }
+  return queue.add(
+    'reply',
+    { workspaceId, leadId, messageId, voiceMediaId },
+    { jobId: messageId, delay: Number(process.env.AGENT_DELAY_MS ?? 6_000), attempts: 2, backoff: { type: 'fixed', delay: 30_000 }, removeOnComplete: 500, removeOnFail: 500 },
+  );
+}

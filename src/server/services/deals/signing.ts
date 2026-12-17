@@ -159,7 +159,7 @@ async function swapFile(workspaceId: string, documentId: string, oldKey: string 
   return { stored, cleanup: async () => (oldKey ? deletePrivateMedia(oldKey).catch(() => undefined) : undefined), undo: async () => deletePrivateMedia(stored.objectKey).catch(() => undefined), documentId };
 }
 
-export type ClientSignatureInput = { name: string; title: string; signatureDataUrl: string; consent: boolean; ip: string; userAgent: string };
+export type ClientSignatureInput = { phone: string; digest: string; name: string; title: string; signatureDataUrl: string; consent: boolean; ip: string; userAgent: string };
 
 export async function submitClientSignature(link: { workspaceId: string; targetId: string }, input: ClientSignatureInput) {
   const name = input.name.trim();
@@ -174,12 +174,13 @@ export async function submitClientSignature(link: { workspaceId: string; targetI
   }
   const original = await getPrivateMedia(doc.fileKey);
   const fingerprint = sha256(original);
+  if (input.digest !== fingerprint) throw new Error('The document changed. Reload and review it before signing.');
   const signedAt = new Date();
   const page = await renderAcceptancePage({
     documentTitle: doc.title,
     reference: doc.reference,
     sha256: fingerprint,
-    entry: { heading: 'Client acceptance', name, title: input.title.trim(), signedAt, ip: input.ip, png },
+    entry: { heading: 'Client acceptance', name, title: 'Phone ' + input.phone, signedAt, ip: input.ip, png },
     statement: `I, ${name}${input.title.trim() ? `, ${input.title.trim()}` : ''}, have read this document in full, understood it, and agree to be bound by it. I confirm I am authorised to sign it on behalf of the client named in it. I adopt the signature drawn below as my own signature.`,
   });
   const placed = (doc.signFields ?? []).filter((field) => field.role === 'client');
@@ -191,7 +192,7 @@ export async function submitClientSignature(link: { workspaceId: string; targetI
   const updated = await db
     .update(dealDocuments)
     .set({ fileKey: swap.stored.objectKey, fileName: `Signed_${slug(doc.title)}.pdf`, fileSize: swap.stored.sizeBytes, status: 'client_signed', reviewNote: '', updatedAt: new Date() })
-    .where(and(eq(dealDocuments.id, doc.id), inArray(dealDocuments.status, ['sent', 'changes_requested'])))
+    .where(and(eq(dealDocuments.id, doc.id), eq(dealDocuments.fileKey, doc.fileKey), inArray(dealDocuments.status, ['sent', 'changes_requested'])))
     .returning({ id: dealDocuments.id });
   if (updated.length === 0) {
     // Someone signed at the same moment. Throw away what was just made.

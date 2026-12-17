@@ -4,11 +4,12 @@ import { getAuthContext } from '@/server/auth/config';
 import { db } from '@/server/db/client';
 import { messageMedia } from '@/server/db/schema';
 import { getPrivateMedia } from '@/server/storage';
+import { byteRange } from '@/server/storage/range';
 
 export const runtime = 'nodejs';
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ mediaId: string }> },
 ) {
   const context = await getAuthContext();
@@ -26,10 +27,16 @@ export async function GET(
 
   try {
     const buffer = await getPrivateMedia(media.objectKey);
-    return new NextResponse(new Uint8Array(buffer), {
+    const range = byteRange(request.headers.get('range'), buffer.length);
+    if (range === 'invalid') return new NextResponse(null, { status: 416, headers: { 'Content-Range': `bytes */${buffer.length}` } });
+    const part = range ? buffer.subarray(range.start, range.end + 1) : buffer;
+    return new NextResponse(new Uint8Array(part), {
+      status: range ? 206 : 200,
       headers: {
         'Content-Type': media.mimeType,
-        'Content-Length': String(buffer.length),
+        'Content-Length': String(part.length),
+        'Accept-Ranges': 'bytes',
+        ...(range ? { 'Content-Range': `bytes ${range.start}-${range.end}/${buffer.length}` } : {}),
         'Content-Disposition': `inline; filename="${(media.filename ?? 'attachment').replace(/["\\]/g, '')}"`,
         'Cache-Control': 'private, max-age=300',
         'X-Content-Type-Options': 'nosniff',

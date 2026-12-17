@@ -169,7 +169,7 @@ export function ClientsPage() {
                 <tr key={row.client.id}>
                   <td>
                     <Link to={`/clients/${row.client.id}`} className="table-person">
-                      <Avatar name={row.client.company} />
+                      <Avatar name={row.client.company || row.client.name} phone={row.client.phone} />
                       <span>
                         <strong>{row.client.company}</strong>
                         <small>{row.client.name}</small>

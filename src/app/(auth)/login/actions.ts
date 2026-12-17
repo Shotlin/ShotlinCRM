@@ -1,6 +1,7 @@
 'use server';
 
 import { AuthError } from 'next-auth';
+import { fullmartLoginTarget } from '@/server/fullmart/login-target';
 import { signIn } from '@/server/auth/config';
 
 export async function loginAction(_: string | null, formData: FormData): Promise<string | null> {
@@ -8,7 +9,7 @@ export async function loginAction(_: string | null, formData: FormData): Promise
     await signIn('credentials', {
       email: String(formData.get('email') ?? ''),
       password: String(formData.get('password') ?? ''),
-      redirectTo: '/',
+      redirectTo: fullmartLoginTarget(formData.get('fullmartClient'), formData.get('fullmartEstimate')),
     });
     return null;
   } catch (error) {

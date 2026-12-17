@@ -6,6 +6,7 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react';
 
 type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   to: string;
+  replace?: boolean;
   children: ReactNode;
 };
 

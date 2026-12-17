@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 const gone = () => new NextResponse('This link is no longer available.', { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
-export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   if (!(await rateLimit(`share-file:${ip}`, 40, 60))) return new NextResponse('Too many requests.', { status: 429 });
@@ -33,7 +33,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Length': String(bytes.length),
-        'Content-Disposition': `inline; filename="${file.name.replace(/["\\]/g, '')}"`,
+        'Content-Disposition': `${new URL(request.url).searchParams.get('download') === '1' ? 'attachment' : 'inline'}; filename="${file.name.replace(/["\\]/g, '')}"`,
         'X-Frame-Options': 'SAMEORIGIN',
         'Cache-Control': 'private, no-store',
         'X-Robots-Tag': 'noindex, nofollow',

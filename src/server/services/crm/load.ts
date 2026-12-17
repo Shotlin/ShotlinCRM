@@ -1,4 +1,4 @@
-import { asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import type {
   CalendarEvent,
   Client,
@@ -12,12 +12,14 @@ import type {
 } from '../../../data/types';
 import { db } from '../../db/client';
 import { gstModelFromRows } from '../invoicing/model';
+import { windowEndsAt } from '../conversations/window';
 import {
   calendarEvents,
   clients,
   conversations,
   invoiceItems,
   invoices,
+  leadAvatars,
   leadNotes,
   leads,
   messageMedia,
@@ -25,6 +27,8 @@ import {
   payments,
   proposalItems,
   proposals,
+  whatsappChatLabels,
+  whatsappLabels,
   workspaces,
 } from '../../db/schema';
 
@@ -50,10 +54,12 @@ export async function loadCrmSnapshot(workspaceId: string): Promise<CrmSnapshot>
     eventRows,
     workspaceRows,
     conversationRows,
+    avatarRows,
+    labelRows,
   ] = await Promise.all([
     db.select().from(leads).where(eq(leads.workspaceId, workspaceId)).orderBy(desc(leads.createdAt)),
     db.select().from(clients).where(eq(clients.workspaceId, workspaceId)).orderBy(desc(clients.createdAt)),
-    db.select().from(messages).where(eq(messages.workspaceId, workspaceId)).orderBy(asc(messages.sentAt)),
+    db.select().from(messages).where(and(eq(messages.workspaceId, workspaceId), isNull(messages.hiddenAt))).orderBy(asc(messages.sentAt)),
     db.select().from(messageMedia).where(eq(messageMedia.workspaceId, workspaceId)),
     db.select().from(proposals).where(eq(proposals.workspaceId, workspaceId)).orderBy(desc(proposals.updatedAt)),
     db
@@ -74,11 +80,42 @@ export async function loadCrmSnapshot(workspaceId: string): Promise<CrmSnapshot>
     db.select().from(calendarEvents).where(eq(calendarEvents.workspaceId, workspaceId)).orderBy(asc(calendarEvents.startsAt)),
     db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).limit(1),
     db
-      .select({ leadId: conversations.leadId, unreadCount: conversations.unreadCount })
+      .select({
+        leadId: conversations.leadId,
+        unreadCount: conversations.unreadCount,
+        remoteJid: conversations.remoteJid,
+        lastInboundAt: conversations.lastInboundAt,
+      })
       .from(conversations)
       .where(eq(conversations.workspaceId, workspaceId)),
+    db
+      .select({ leadId: leadAvatars.leadId })
+      .from(leadAvatars)
+      .where(and(eq(leadAvatars.workspaceId, workspaceId), isNotNull(leadAvatars.imageBase64))),
+    db
+      .select({ jid: whatsappChatLabels.remoteJid, name: whatsappLabels.name, color: whatsappLabels.color })
+      .from(whatsappChatLabels)
+      .innerJoin(
+        whatsappLabels,
+        and(
+          eq(whatsappLabels.workspaceId, whatsappChatLabels.workspaceId),
+          eq(whatsappLabels.labelId, whatsappChatLabels.labelId),
+        ),
+      )
+      .where(and(eq(whatsappChatLabels.workspaceId, workspaceId), eq(whatsappLabels.deleted, false))),
   ]);
+  const avatarLeadIds = new Set(avatarRows.map((row) => row.leadId));
+  const labelsByJid = new Map<string, { name: string; color: number }[]>();
+  for (const row of labelRows) {
+    labelsByJid.set(row.jid, [...(labelsByJid.get(row.jid) ?? []), { name: row.name, color: row.color }]);
+  }
+  const labelsByLead = new Map<string, { name: string; color: number }[]>();
+  for (const row of conversationRows) {
+    const found = row.remoteJid ? labelsByJid.get(row.remoteJid) : undefined;
+    if (found) labelsByLead.set(row.leadId, found);
+  }
   const unreadByLead = new Map(conversationRows.map((row) => [row.leadId, row.unreadCount]));
+  const windowByLead = new Map(conversationRows.map((row) => [row.leadId, windowEndsAt(row.lastInboundAt)]));
 
   const proposalItemsByProposal = new Map<string, Proposal['lineItems']>();
   for (const { item } of proposalItemRows) {
@@ -148,6 +185,9 @@ export async function loadCrmSnapshot(workspaceId: string): Promise<CrmSnapshot>
     clientId: lead.clientId ?? undefined,
     tags: lead.tags,
     unread: unreadByLead.get(lead.id) ?? 0,
+    hasAvatar: avatarLeadIds.has(lead.id),
+    windowEndsAt: windowByLead.get(lead.id)?.toISOString(),
+    labels: labelsByLead.get(lead.id) ?? [],
   });
 
   return {
@@ -178,6 +218,7 @@ export async function loadCrmSnapshot(workspaceId: string): Promise<CrmSnapshot>
           sentAt: message.sentAt.toISOString(),
           source: message.source as Message['source'],
           state: message.state as Message['state'],
+          failureReason: message.failureReason ?? undefined,
           kind: message.kind as Message['kind'],
           media: media
             ? {

@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const bodySchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('sign'), name: z.string().max(120), title: z.string().max(120).default(''), signature: z.string().max(600_000), consent: z.boolean() }),
+  z.object({ action: z.literal('sign'), digest: z.string().regex(/^[a-f0-9]{64}$/), phone: z.string().max(20).transform(v => v.replace(/[ ()-]/g,'')).pipe(z.string().regex(/^\+?\d{7,15}$/)), name: z.string().max(120), title: z.string().max(120).default(''), signature: z.string().max(600_000), consent: z.boolean() }),
   z.object({ action: z.literal('changes'), name: z.string().max(120).default(''), message: z.string().max(2000) }),
 ]);
 
@@ -29,7 +29,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     if (parsed.data.action === 'sign') {
       await submitClientSignature(link, {
         name: parsed.data.name,
-        title: parsed.data.title,
+        title: parsed.data.title, phone: parsed.data.phone, digest: parsed.data.digest,
         signatureDataUrl: parsed.data.signature,
         consent: parsed.data.consent,
         ip,

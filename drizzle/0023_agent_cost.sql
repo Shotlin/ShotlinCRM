@@ -1,0 +1,2 @@
+ALTER TABLE "agent_runs" ADD COLUMN IF NOT EXISTS "source" text NOT NULL DEFAULT 'ai';
+ALTER TABLE "agent_runs" ADD COLUMN IF NOT EXISTS "cost_usd" numeric(10,6) NOT NULL DEFAULT 0;

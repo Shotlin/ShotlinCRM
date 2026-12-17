@@ -17,7 +17,8 @@ const loginThrottle = createLoginThrottle();
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.AUTH_SECRET,
   trustHost: true,
-  session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
+  // Stay signed in for 30 days; every visit after a day renews the 30 days, so an active user is never logged out.
+  session: { strategy: 'jwt', maxAge: 30 * 24 * 60 * 60, updateAge: 24 * 60 * 60 },
   pages: { signIn: '/login' },
   providers: [
     Credentials({

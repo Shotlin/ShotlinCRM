@@ -1,32 +1,27 @@
-// Creates a harmless, time-limited preview of the exact client signing interface.
-// It is deliberately not linked to any project or invoice.
-import { eq, ilike } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { db, pool } from '../src/server/db/client';
-import { clients, dealDocuments } from '../src/server/db/schema';
-import { createDeal } from '../src/server/services/deals/store';
+import { clients } from '../src/server/db/schema';
+import { createDeal, dealInputSchema, attachDealFile, saveSignFields } from '../src/server/services/deals/store';
 import { createShareLink } from '../src/server/services/share/store';
 
 async function main() {
-  const [client] = await db.select().from(clients).where(ilike(clients.company, '%Bakaloo%')).limit(1);
-  if (!client) throw new Error('Demo client not found');
-  const title = 'DEMO ONLY — Final Delivery Acceptance Signing Experience';
-  const [existing] = await db.select({ id: dealDocuments.id }).from(dealDocuments).where(eq(dealDocuments.title, title)).limit(1);
-  const id = existing?.id ?? await createDeal(client.workspaceId, {
-    kind: 'agreement', clientId: client.id, title, reference: 'UI preview only — not a commercial or legal document', status: 'draft',
-    baseRupees: 1, gstRatePct: 0, issuedOn: '2026-11-03', durationDays: null,
-    brief: 'A safe preview of the private delivery-signing page. Do not use this document for any real client acceptance.',
-    milestones: [],
-    content: [
-      { id: 'demo-1', type: 'h1', text: 'DEMO ONLY — Client signing page preview' },
-      { id: 'demo-2', type: 'p', text: 'This is a safe test document. It has no commercial, contractual or delivery effect. It exists only to show how a client receives, reads and signs a final delivery agreement.' },
-      { id: 'demo-3', type: 'h1', text: 'What a real client sees' },
-      { id: 'demo-4', type: 'bullets', text: 'Your branded private signing page\nThe delivery agreement PDF embedded on the page\nFull name and role fields\nSignature pad and consent checkbox\nApprove and sign button\nOption to request a change instead' },
-      { id: 'demo-5', type: 'h1', text: 'Test mode' },
-      { id: 'demo-6', type: 'p', text: 'You may draw and submit a test signature on this demo. The normal system will record it, but it does not affect a real project, invoice or client agreement.' },
-    ],
-  });
-  const link = await createShareLink(client.workspaceId, 'agreement', id, '24-hour UI demo only', 1);
-  console.log(JSON.stringify({ documentId: id, url: `https://crm.shotlin.in/s/${link.token}`, expiresAt: link.expiresAt.toISOString() }));
+  const workspaceId = '675988c3-1967-4531-ac99-6186410e84c4';
+  const clientId = `client-demo-${randomUUID()}`;
+  await db.insert(clients).values({id: clientId, workspaceId, name: 'Demo Client', company: 'Example Business (Demo)', notes: 'Test only. No real client or contract.'});
+  for (const label of ['verification', 'share']) {
+    const pdf = await PDFDocument.create();
+    const page = pdf.addPage([595, 842]);
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+    page.drawText('DEMO AGREEMENT - TEST ONLY', {x: 50, y: 770, size: 22, font: bold, color: rgb(.7, .1, .1)});
+    ['Shotlin Digital Product Studio and Example Business (Demo)', 'This sample document is for testing the electronic signing experience.', 'It does not represent a real project, price or agreement.', 'Draw your signature below to test the signing workflow.', 'Client signature'].forEach((line, i) => page.drawText(line, {x: 50, y: 710 - i * 40, size: 13, font}));
+    page.drawRectangle({x: 50, y: 390, width: 260, height: 110, borderWidth: 1, borderColor: rgb(.5,.5,.5)});
+    const id = await createDeal(workspaceId, dealInputSchema.parse({clientId, kind: 'agreement', title: 'DEMO - Test signing agreement', reference: `DEMO-${label}-${Date.now()}`, baseRupees: 1, gstRatePct: 0, brief: 'Demo only', milestones: []}));
+    await attachDealFile(workspaceId, id, Buffer.from(await pdf.save()), 'DEMO-test-only.pdf');
+    await saveSignFields(workspaceId, id, [{id:'demo-client',role:'client',page:1,x:50/595,y:(842-500)/842,w:260/595,h:110/842}]);
+    const link = await createShareLink(workspaceId, 'agreement', id, 'Demo - test only', 7);
+    console.log(JSON.stringify({label, url:`https://crm.shotlin.in/s/${link.token}?demo-preview=1`,expires:link.expiresAt}));
+  }
 }
-
-try { await main(); } finally { await pool.end(); }
+main().catch(e => { console.error(e.message); process.exitCode = 1; }).finally(() => pool.end());

@@ -128,7 +128,7 @@ export default function IntegrationsPage() {
           </div>
 
           <div className="qr-panel" aria-live="polite">
-            {status?.connectedAt ? (
+            {status?.state === 'connected' ? (
               <div className="qr-success">
                 <span><Check size={22} /></span>
                 <h3>Device connected</h3>

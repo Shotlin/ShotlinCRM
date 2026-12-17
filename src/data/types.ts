@@ -43,6 +43,12 @@ export type Lead = {
   tags: string[];
   // Unread WhatsApp messages in this chat.
   unread?: number;
+  // A small WhatsApp profile photo is stored for this contact.
+  hasAvatar?: boolean;
+  // When the customer's 24-hour reply window closes. Free text works only until then.
+  windowEndsAt?: string;
+  // WhatsApp Business labels set on the phone, e.g. "Proposal sent".
+  labels?: { name: string; color: number }[];
 };
 
 export type Message = {
@@ -53,6 +59,8 @@ export type Message = {
   sentAt: string;
   source: LeadSource;
   state: 'sample' | 'queued' | 'sent' | 'delivered' | 'read' | 'failed';
+  // Plain-words reason when WhatsApp refused the message.
+  failureReason?: string;
   kind?: 'text' | 'image' | 'video' | 'audio' | 'document';
   media?: {
     id: string;

@@ -1,3 +1,9 @@
+import { phoneCountry } from '@/utils/country';
+import { labelColor } from './labelColors';
+import { LabelPicker } from './LabelPicker';
+import { WaTemplatePanel, type WaTemplate } from './WaTemplatePanel';
+import { VoiceNote } from './VoiceNote';
+import { CALL_START_EVENT } from '../../components/layout/CallManager';
 import { RiVideoOnLine } from '@remixicon/react';
 import { ButtonLink } from '@/components/base/buttons/button';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
@@ -9,8 +15,14 @@ import {
   Clock,
   FileText,
   Info,
+  Moon,
+  Phone,
+  Sun,
+  Trash2,
   Mic,
   Paperclip,
+  Image as ImageIcon,
+  Music,
   Search,
   SendHorizontal,
   Sparkles,
@@ -21,6 +33,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { isToday, isYesterday, parseISO, differenceInCalendarDays } from 'date-fns';
+import { useBackClose } from '../../lib/useBackClose';
 import { Link } from '../../lib/router';
 import { formatMoney } from '../../data/currencies';
 import type { Lead, Message } from '../../data/types';
@@ -37,7 +50,12 @@ type LoadedDraft = {
   triggeringMessageId: string | null;
   generatedAt: string;
 };
-type Filter = 'all' | 'unread' | 'pipeline' | 'meta';
+const NO_LABEL = '\u0000none';
+
+type Filter = 'all' | 'needs' | 'unread' | 'pipeline' | 'meta';
+
+// Set by the WhatsApp agent when a person has to take over; cleared when someone on the team replies.
+const NEEDS_YOU = 'ai:handover';
 
 function renderPreview(template: MessageTemplate, name: string, company: string, followUpAt?: string) {
   return template.body
@@ -85,18 +103,30 @@ function Ticks({ state, className = '' }: { state: Message['state']; className?:
   );
 }
 
-function WaAvatar({ size = 49 }: { size?: number }) {
+function WaAvatar({ size = 49, lead }: { size?: number; lead?: { id: string; hasAvatar?: boolean } }) {
   return (
     <span className="wa-avatar" style={{ width: size, height: size }} aria-hidden="true">
-      <User size={Math.round(size * 0.62)} strokeWidth={0} fill="currentColor" />
+      {lead?.hasAvatar ? (
+        <img src={`/api/leads/${encodeURIComponent(lead.id)}/avatar`} alt="" width={size} height={size} loading="lazy" decoding="async" />
+      ) : (
+        <User size={Math.round(size * 0.62)} strokeWidth={0} fill="currentColor" />
+      )}
     </span>
   );
 }
+
 
 export function InboxPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [waMode, setWaMode] = useState<'cloud' | 'linked' | null>(null);
+  const [waTemplates, setWaTemplates] = useState<WaTemplate[]>([]);
+  const [showWaTemplates, setShowWaTemplates] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [labelFilter, setLabelFilter] = useState<string[]>([]);
+  const [countryFilter, setCountryFilter] = useState<string | null>(null);
   const [reply, setReply] = useState('');
   const [templateId, setTemplateId] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -115,6 +145,10 @@ export function InboxPage() {
   const { notify } = useToast();
   const threadEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const docInputRef = useRef<HTMLInputElement>(null);
+  const audioInputRef = useRef<HTMLInputElement>(null);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const markedReadRef = useRef(new Set<string>());
 
   useEffect(() => {
@@ -175,6 +209,48 @@ export function InboxPage() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  // WhatsApp-style dark mode, remembered per browser. It is set on <html> so the slim side rail follows it too.
+  useEffect(() => {
+    const saved = window.localStorage.getItem('wa-theme');
+    if (saved === 'light' || saved === 'dark') setTheme(saved);
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.waTheme = theme;
+    window.localStorage.setItem('wa-theme', theme);
+    return () => {
+      delete document.documentElement.dataset.waTheme;
+    };
+  }, [theme]);
+
+  // Does this CRM send through the official API, and which templates are approved?
+  useEffect(() => {
+    void fetch('/api/whatsapp/templates')
+      .then((response) => response.json())
+      .then((payload: { mode: 'cloud' | 'linked'; templates: WaTemplate[] }) => {
+        setWaMode(payload.mode);
+        setWaTemplates(payload.templates);
+      })
+      .catch(() => undefined);
+  }, []);
+  // Keeps the "time left in the chat window" fresh without reloading.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // On a phone, back goes from the chat to the chat list (and from contact info to the chat).
+  const phone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 780px)').matches;
+  useBackClose(mobilePane === 'thread' && phone(), () => setMobilePane('list'));
+  useBackClose(infoOpen && phone(), () => setInfoOpen(false));
+
+  // On a phone an open chat is full screen, like WhatsApp: hide the bottom menu while it is open.
+  useEffect(() => {
+    document.documentElement.dataset.waThread = mobilePane === 'thread' ? '1' : '0';
+    return () => {
+      delete document.documentElement.dataset.waThread;
+    };
+  }, [mobilePane]);
+
   const pipelineIds = useMemo(() => new Set(leads.map((lead) => lead.id)), [leads]);
 
   const byLead = useMemo(() => {
@@ -200,12 +276,48 @@ export function InboxPage() {
     [leads, chats, byLead],
   );
 
+  // Countries ordered by how many chats each has, so your busiest market is always first.
+  const countries = useMemo(() => {
+    const tally = new Map<string, { code: string; name: string; flag: string; count: number }>();
+    for (const lead of conversations) {
+      const country = phoneCountry(lead.phone);
+      if (!country) continue;
+      const entry = tally.get(country.code) ?? { ...country, count: 0 };
+      entry.count += 1;
+      tally.set(country.code, entry);
+    }
+    return [...tally.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [conversations]);
+
+  const toggleLabelFilter = (name: string) =>
+    setLabelFilter((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
+
+  const allLabels = useMemo(() => {
+    const seen = new Map<string, { name: string; color: number; count: number }>();
+    for (const lead of conversations) {
+      for (const label of lead.labels ?? []) {
+        const entry = seen.get(label.name) ?? { ...label, count: 0 };
+        entry.count += 1;
+        seen.set(label.name, entry);
+      }
+    }
+    return [...seen.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [conversations]);
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return conversations.filter((lead) => {
+      if (filter === 'needs' && !lead.tags?.includes(NEEDS_YOU)) return false;
       if (filter === 'unread' && !(lead.unread && lead.unread > 0)) return false;
       if (filter === 'pipeline' && !pipelineIds.has(lead.id)) return false;
       if (filter === 'meta' && lead.source !== 'meta') return false;
+      if (labelFilter.length) {
+        const mine = lead.labels ?? [];
+        const wantsNone = labelFilter.includes(NO_LABEL);
+        const matches = mine.some((label) => labelFilter.includes(label.name)) || (wantsNone && mine.length === 0);
+        if (!matches) return false;
+      }
+      if (countryFilter && phoneCountry(lead.phone)?.code !== countryFilter) return false;
       return (
         !needle ||
         lead.name.toLowerCase().includes(needle) ||
@@ -213,12 +325,17 @@ export function InboxPage() {
         lead.phone.replace(/\D/g, '').includes(needle.replace(/\D/g, '') || '\u0000')
       );
     });
-  }, [conversations, query, filter, pipelineIds]);
+  }, [conversations, query, filter, labelFilter, countryFilter, pipelineIds]);
 
   // Like WhatsApp Web, nothing is open until a chat is chosen.
   const selected: Lead | null = conversations.find((lead) => lead.id === selectedId) ?? null;
   const thread = useMemo(() => (selected ? byLead.get(selected.id) ?? [] : []), [byLead, selected]);
   const inPipeline = selected ? pipelineIds.has(selected.id) : false;
+  const windowMs = selected?.windowEndsAt ? new Date(selected.windowEndsAt).getTime() - now : 0;
+  const windowOpen = windowMs > 0;
+  const windowLabel = windowOpen
+    ? `${Math.floor(windowMs / 3_600_000)}h ${Math.floor((windowMs % 3_600_000) / 60_000)}m left to reply freely`
+    : 'Chat window closed · send a template';
   const selectedTemplate = templates.find((template) => template.id === templateId);
   const preview =
     selectedTemplate && selected
@@ -267,6 +384,23 @@ export function InboxPage() {
     }
     setLoadedDraft(null);
     setFile(next);
+    setAttachOpen(false);
+    // Lets the same file be picked again after it was removed.
+    event.target.value = '';
+  };
+
+  const deleteMessage = async (id: string) => {
+    try {
+      const response = await fetch(`/api/messages/${id}`, { method: 'DELETE' });
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? 'Could not delete the message');
+      await refresh();
+      notify('Deleted from your CRM');
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Could not delete the message');
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const addToPipeline = async () => {
@@ -316,7 +450,7 @@ export function InboxPage() {
       setReply('');
       setTemplateId('');
       setFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      for (const input of [fileInputRef, docInputRef, audioInputRef]) if (input.current) input.current.value = '';
       if (sentViaAi) await refresh().catch(() => undefined);
     } catch (error) {
       notify(error instanceof Error ? error.message : 'Message could not be queued');
@@ -332,6 +466,15 @@ export function InboxPage() {
       <section className="wa-list" aria-label="Chats">
         <header className="wa-list-head">
           <h1>Chats</h1>
+          <button
+            type="button"
+            className="wa-icon-btn wa-theme-toggle"
+            onClick={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
         </header>
         <div className="wa-search-wrap">
           <label className="wa-search">
@@ -348,6 +491,7 @@ export function InboxPage() {
           {(
             [
               ['all', 'All'],
+              ['needs', `Needs you ${conversations.filter((lead) => lead.tags?.includes(NEEDS_YOU)).length || ''}`.trim()],
               ['unread', 'Unread'],
               ['pipeline', 'Pipeline'],
               ['meta', 'Meta'],
@@ -364,6 +508,46 @@ export function InboxPage() {
           ))}
         </div>
 
+        {countries.length ? (
+          <div className="wa-country-filters" role="group" aria-label="Filter by country">
+            {countries.map((country) => (
+              <button
+                key={country.code}
+                type="button"
+                className={countryFilter === country.code ? 'active' : ''}
+                title={country.name}
+                onClick={() => setCountryFilter(countryFilter === country.code ? null : country.code)}
+              >
+                <span aria-hidden="true">{country.flag}</span> {country.name} <small>{country.count}</small>
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {allLabels.length ? (
+          <div className="wa-label-filters" role="group" aria-label="Filter by label">
+            <button
+              type="button"
+              className={labelFilter.includes(NO_LABEL) ? 'active' : ''}
+              style={{ ['--label' as string]: '#7f9aa8' }}
+              onClick={() => toggleLabelFilter(NO_LABEL)}
+            >
+              No label
+            </button>
+            {allLabels.map((label) => (
+              <button
+                key={label.name}
+                type="button"
+                className={labelFilter.includes(label.name) ? 'active' : ''}
+                style={{ ['--label' as string]: labelColor(label.color) }}
+                onClick={() => toggleLabelFilter(label.name)}
+              >
+                {label.name} <small>{label.count}</small>
+              </button>
+            ))}
+          </div>
+        ) : null}
+
         <div className="wa-chat-list">
           {filtered.map((lead) => {
             const list = byLead.get(lead.id) ?? [];
@@ -376,14 +560,27 @@ export function InboxPage() {
                 className={`wa-chat-row${selected?.id === lead.id ? ' active' : ''}`}
                 onClick={() => chooseConversation(lead.id)}
               >
-                <WaAvatar />
+                <WaAvatar lead={lead} />
                 <span className="wa-chat-main">
                   <span className="wa-chat-top">
-                    <strong>{lead.name}</strong>
+                    <strong>
+                      {phoneCountry(lead.phone) ? <span className="wa-flag" title={phoneCountry(lead.phone)?.name}>{phoneCountry(lead.phone)?.flag}</span> : null}
+                      {lead.name}
+                    </strong>
                     <small className={unread ? 'unread' : ''}>
                       {listTime(last?.sentAt ?? lead.lastActivityAt)}
                     </small>
                   </span>
+                  {lead.tags?.includes(NEEDS_YOU) ? <span className="wa-needs">Needs you</span> : null}
+                  {lead.labels?.length ? (
+                    <span className="wa-label-row">
+                      {lead.labels.map((label) => (
+                        <span key={label.name} className="wa-label" style={{ ['--label' as string]: labelColor(label.color) }}>
+                          {label.name}
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
                   <span className="wa-chat-bottom">
                     <span className="wa-chat-preview">
                       {last?.direction === 'outbound' ? <Ticks state={last.state} /> : null}
@@ -414,19 +611,41 @@ export function InboxPage() {
               <button
                 type="button"
                 className="wa-icon-btn wa-back"
-                onClick={() => setMobilePane('list')}
+                onClick={() => (phone() ? window.history.back() : setMobilePane('list'))}
                 aria-label="Back to chats"
               >
                 <ArrowLeft size={20} />
               </button>
               <button type="button" className="wa-identity" onClick={() => setInfoOpen((open) => !open)}>
-                <WaAvatar size={40} />
+                <WaAvatar size={40} lead={selected} />
                 <span className="wa-identity-copy">
                   <strong>{selected.name}</strong>
-                  <small>{selected.phone || selected.email || selected.company}</small>
+                  <small>
+                    {phoneCountry(selected.phone) ? `${phoneCountry(selected.phone)?.flag} ${phoneCountry(selected.phone)?.name} · ` : ''}
+                    {selected.phone || selected.email || selected.company}
+                  </small>
+                  {waMode === 'cloud' ? (
+                    <small className={`wa-window${windowOpen ? ' open' : ''}`}>{windowLabel}</small>
+                  ) : null}
                 </span>
               </button>
               <div className="wa-head-actions">
+                {waMode === 'cloud' && selected.phone ? (
+                  <button
+                    type="button"
+                    className="wa-icon-btn"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent(CALL_START_EVENT, { detail: { leadId: selected.id, name: selected.name, phone: selected.phone } }),
+                      )
+                    }
+                    aria-label="Call on WhatsApp"
+                    title="Call on WhatsApp"
+                  >
+                    <Phone size={20} />
+                  </button>
+                ) : null}
+                <span className="wa-hide-mobile">
                 <ButtonLink
                   href={`/meet?leadId=${encodeURIComponent(selected.id)}`}
                   size="small"
@@ -436,15 +655,17 @@ export function InboxPage() {
                   aria-label="Shotlin Meet"
                   leadingIcon={RiVideoOnLine}
                 />
+                </span>
                 {inPipeline ? (
-                  <span className="wa-stage">
+                  <span className="wa-stage wa-hide-mobile">
                     <StatusPill status={selected.status} />
                   </span>
                 ) : (
-                  <button type="button" className="wa-pill-btn" onClick={addToPipeline}>
+                  <button type="button" className="wa-pill-btn wa-hide-mobile" onClick={addToPipeline}>
                     Add to pipeline
                   </button>
                 )}
+                <LabelPicker leadId={selected.id} current={selected.labels ?? []} />
                 <button
                   type="button"
                   className={`wa-icon-btn${infoOpen ? ' active' : ''}`}
@@ -473,8 +694,14 @@ export function InboxPage() {
                       <div className={`wa-row wa-${message.direction}${tail ? ' tail' : ''}`}>
                         <div className={`wa-bubble${message.media && !message.body ? ' media-only' : ''}`}>
                           <MessageAttachment message={message} />
-                          {message.body && !(message.media && /^\[\w+\]$/.test(message.body)) ? (
+                          {message.body && !/^\[(image|audio|video|document|sticker)\]$/.test(message.body) ? (
                             <p>{message.body}</p>
+                          ) : null}
+                          {!message.media && /^\[(image|audio|video|document|sticker)\]$/.test(message.body) ? (
+                            <p className="wa-unavailable">
+                              {message.kind === 'audio' ? 'Voice message' : message.kind === 'image' ? 'Photo' : message.kind === 'video' ? 'Video' : 'File'} was not saved.
+                              {message.direction === 'inbound' ? ' Ask them to send it again.' : ''}
+                            </p>
                           ) : null}
                           {!message.body && !message.media ? (
                             <p className="wa-unavailable">
@@ -484,7 +711,29 @@ export function InboxPage() {
                           <span className="wa-meta">
                             {formatDate(message.sentAt, 'h:mm a')}
                             {message.direction === 'outbound' ? <Ticks state={message.state} /> : null}
+                            {message.state !== 'queued' ? (
+                              <button type="button" className="wa-delete" onClick={() => setDeletingId(message.id)} aria-label="Delete message">
+                                <Trash2 size={13} />
+                              </button>
+                            ) : null}
                           </span>
+                          {deletingId === message.id ? (
+                            <span className="wa-delete-ask" role="alertdialog" aria-label="Delete message">
+                              <span>
+                                Delete from your CRM only?
+                                {message.direction === 'outbound' && message.state !== 'failed' ? ' The customer still has it on WhatsApp.' : ''}
+                              </span>
+                              <span className="wa-delete-actions">
+                                <button type="button" className="danger" onClick={() => void deleteMessage(message.id)}>Delete</button>
+                                <button type="button" onClick={() => setDeletingId(null)}>Cancel</button>
+                              </span>
+                            </span>
+                          ) : null}
+                          {message.state === 'failed' ? (
+                            <span className="wa-failed" role="alert">
+                              Not delivered{message.failureReason ? `: ${message.failureReason}` : '.'}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
                     </div>
@@ -524,23 +773,83 @@ export function InboxPage() {
               </div>
             ) : null}
 
+            {waMode === 'cloud' && !windowOpen ? (
+              <div className="wa-window-closed">
+                <p>
+                  The 24-hour chat window is closed. Send an approved template first. When {selected.name.split(' ')[0] || 'the customer'} replies,
+                  you can write freely again.
+                </p>
+                <WaTemplatePanel lead={selected} templates={waTemplates} />
+              </div>
+            ) : (
+              <>
+                {waMode === 'cloud' && showWaTemplates ? (
+                  <div className="wa-window-closed">
+                    <WaTemplatePanel lead={selected} templates={waTemplates} onSent={() => setShowWaTemplates(false)} />
+                  </div>
+                ) : null}
             <form className="wa-composer" onSubmit={handleSend}>
               <input
                 ref={fileInputRef}
                 className="sr-only"
                 type="file"
-                accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,audio/ogg,audio/mpeg,application/pdf"
+                accept="image/jpeg,image/png,image/webp,video/mp4,video/3gpp"
                 onChange={handleFile}
-                aria-label="Attach a file"
+                aria-label="Attach a photo or video"
               />
-              <button
-                type="button"
-                className="wa-icon-btn"
-                onClick={() => fileInputRef.current?.click()}
-                aria-label="Attach a file"
-              >
-                <Paperclip size={22} />
-              </button>
+              <input
+                ref={docInputRef}
+                className="sr-only"
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,application/pdf,application/msword,application/vnd.ms-excel,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain"
+                onChange={handleFile}
+                aria-label="Attach a document"
+              />
+              <input
+                ref={audioInputRef}
+                className="sr-only"
+                type="file"
+                accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.amr,.wav,.flac"
+                onChange={handleFile}
+                aria-label="Attach an audio file"
+              />
+              <div className="wa-attach-wrap">
+                <button
+                  type="button"
+                  className={`wa-icon-btn${attachOpen ? ' active' : ''}`}
+                  onClick={() => setAttachOpen((open) => !open)}
+                  aria-label="Attach a file"
+                  aria-expanded={attachOpen}
+                >
+                  <Paperclip size={22} />
+                </button>
+                {attachOpen ? (
+                  <div className="wa-attach-menu" role="menu">
+                    <button type="button" role="menuitem" onClick={() => fileInputRef.current?.click()}>
+                      <ImageIcon size={20} /> Photos and videos
+                    </button>
+                    <button type="button" role="menuitem" onClick={() => docInputRef.current?.click()}>
+                      <FileText size={20} /> Document
+                    </button>
+                    <button type="button" role="menuitem" onClick={() => audioInputRef.current?.click()}>
+                      <Music size={20} /> Audio file
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+              {waMode === 'cloud' ? (
+                <button
+                  type="button"
+                  className={`wa-pill-btn wa-tpl-toggle${showWaTemplates ? ' active' : ''}`}
+                  onClick={() => setShowWaTemplates((value) => !value)}
+                  aria-label="WhatsApp template"
+                  title="WhatsApp template"
+                >
+                  <FileText size={18} aria-hidden="true" />
+                  <span className="wa-tpl-label">Template</span>
+                </button>
+              ) : null}
+              {templates.length ? (
               <select
                 className="wa-template"
                 value={templateId}
@@ -551,13 +860,14 @@ export function InboxPage() {
                 }}
                 aria-label="Message template"
               >
-                <option value="">Templates</option>
+                <option value="">Quick replies</option>
                 {templates.map((template) => (
                   <option key={template.id} value={template.id}>
                     {template.name}
                   </option>
                 ))}
               </select>
+              ) : null}
               <label className="sr-only" htmlFor="reply-message">
                 Type a message
               </label>
@@ -570,15 +880,21 @@ export function InboxPage() {
                 readOnly={Boolean(selectedTemplate)}
                 autoComplete="off"
               />
-              <button
-                type="submit"
-                className={`wa-send${canSend ? ' ready' : ''}`}
-                disabled={!canSend}
-                aria-label="Send message"
-              >
-                <SendHorizontal size={22} />
-              </button>
+              {canSend || sending || waMode !== 'cloud' ? (
+                <button
+                  type="submit"
+                  className={`wa-send${canSend ? ' ready' : ''}`}
+                  disabled={!canSend}
+                  aria-label="Send message"
+                >
+                  <SendHorizontal size={22} />
+                </button>
+              ) : (
+                <VoiceNote leadId={selected.id} />
+              )}
             </form>
+              </>
+            )}
           </>
         ) : (
           <div className="wa-welcome">
@@ -606,7 +922,7 @@ export function InboxPage() {
           </header>
           <div className="wa-info-body">
             <div className="wa-info-card wa-info-identity">
-              <WaAvatar size={150} />
+              <WaAvatar size={150} lead={selected} />
               <h3>{selected.name}</h3>
               <p>{selected.phone}</p>
             </div>

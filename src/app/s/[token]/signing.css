@@ -1,0 +1,99 @@
+@font-face{font-family:SignDisplay;src:url(/signing/bricolage-grotesque-latin-wght-normal.woff2);font-display:swap}
+@font-face{font-family:SignBody;src:url(/signing/geist-latin-wght-normal.woff2);font-display:swap}
+@font-face{font-family:SignScript;src:url(/signing/instrument-serif-latin-400-italic.woff2);font-style:italic;font-display:swap}
+.sign-room {
+  --sign-paper:color-mix(in srgb,var(--color-background-secondary-default) 88%,var(--color-status-orange-background));
+  --sign-ink:var(--color-text-primary);
+  --sign-fire:color-mix(in srgb,var(--color-status-orange-background) 60%,var(--color-text-error-primary));
+  --sign-line:color-mix(in srgb,var(--sign-ink) 6%,transparent);
+  font-family:SignBody,system-ui,sans-serif;
+  background-color:var(--sign-paper);
+  background-image:linear-gradient(var(--sign-line) 1px,transparent 1px),linear-gradient(90deg,var(--sign-line) 1px,transparent 1px);
+  background-size:4rem 4rem;
+  min-height:100dvh;
+  padding-block-end:8rem;
+}
+.sign-room:has(.signature-sheet){padding-block-end: min(34rem,90dvh)}
+.sign-room h1{font-family:SignDisplay,sans-serif;letter-spacing:-.055em;line-height:1.02}
+.sign-room h1{max-width:26ch;overflow-wrap:anywhere}
+.sign-room h1 em{font-family:SignScript,serif;font-weight:400;letter-spacing:-.02em}
+.sign-wave{color:var(--sign-fire)}
+.sign-bar{background:var(--sign-paper);border-radius:1rem 1rem 0 0;border:1px solid var(--color-border-button-default)}
+.sign-pages canvas{scroll-margin-block-start:3.5rem;box-shadow:0 8px 28px var(--sign-line),0 0 0 1px var(--color-border-button-default)}
+.sign-dock,.signature-sheet{bottom:max(1rem,env(safe-area-inset-bottom));}
+.sign-dock,.sign-heading,.sign-room .sign-submit:not(:disabled){
+  background:var(--sign-ink);color:var(--color-background-primary-default);
+}
+.sign-room .sign-action,.sign-heading button{background:var(--color-background-primary-default);color:var(--sign-ink);border-radius:999px}
+.sign-room .sign-action,.sign-room .sign-submit{min-height:2.75rem;padding-inline:1.25rem;border-radius:999px}
+.sign-room .sign-submit:disabled{background:var(--color-background-tertiary-default);color:var(--color-text-secondary)}
+.sign-wave{width:1.75rem;height:1.75rem;transform-origin:50% 90%}
+.signature-sheet{
+  bottom:calc(var(--keyboard,0px) + max(.5rem,env(safe-area-inset-bottom)));
+  max-height:calc(var(--visible-height,100dvh) - 1.5rem - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  box-shadow:0 12px 56px color-mix(in srgb,var(--sign-ink) 30%,transparent);
+}
+.sign-fields>*{flex-shrink:0}
+.sign-fields input{min-width:0}
+.sign-fields canvas{height:clamp(9rem,25svh,16rem);background:var(--sign-paper);border-style:dashed}
+@media (prefers-reduced-motion:no-preference){
+ .sign-wave{animation:sign-wave 2.6s steps(5) 3}
+ .signature-sheet,.sign-dock{animation:sign-rise .32s ease-out}
+ .sign-dock:hover{transform:translateY(-3px)}
+ @keyframes sign-wave{0%,48%,100%{transform:rotate(0)}12%,36%{transform:rotate(-22deg)}24%{transform:rotate(18deg)}}
+ @keyframes sign-rise{from{transform:translateY(2rem);opacity:0}}
+}
+
+.sign-room{
+  --sign-red:color-mix(in srgb,var(--color-text-error-primary) 78%,var(--color-text-primary));
+  --color-accent-500:var(--sign-red);
+  --color-accent-600:var(--sign-red);
+  --color-border-focus-ring:var(--sign-red);
+}
+.sign-room .sign-action,.sign-room .sign-share{min-height:3rem}
+.sign-room .sign-action{background:var(--sign-ink);color:var(--color-background-primary-default)}
+.sign-room :is(.sign-action,.sign-submit,.sign-share){position:relative;isolation:isolate;overflow:hidden;transition:background-color .2s,color .2s}
+.sign-room :is(button,a.sign-submit):is(:hover,:focus-visible,:active):not(:disabled){
+  background:var(--sign-red)!important;color:var(--color-text-white)!important;
+  box-shadow:none;
+}
+.sign-room :is(.sign-action,.sign-submit,.sign-share)::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.38;
+  background:repeating-conic-gradient(var(--color-text-white) 0 25%,transparent 0 100%) 0 0/14px 14px;
+  mask-image:linear-gradient(115deg,transparent 34%,currentColor 50%,transparent 66%);
+  mask-size:320% 100%;
+}
+.sign-room .sign-action:hover .sign-wave{color:var(--color-text-white)}
+.sign-room.sign-receipt{padding-block-end:1rem}
+.studio-intro{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .sign-room .sign-wave{animation:sign-wave 2.6s steps(5) infinite}
+  .sign-room :is(.sign-action,.sign-submit,.sign-share)::after{animation:pixel-band 4s steps(42) infinite}
+  .studio-intro{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:fixed;inset:0;z-index:40;background:inherit;pointer-events:none;
+    animation:studio-exit 2.15s both;
+  }
+  .studio-intro svg{max-height:65dvh;overflow:visible}
+  .studio-window,.studio-paper,.studio-shadow{transform-box:fill-box;transform-origin:center}
+  .studio-window{animation:studio-build 1.55s cubic-bezier(.21,.8,.21,1) both}
+  .studio-shadow{animation:studio-build 1.4s ease-out both;filter:blur(5px)}
+  .studio-paper{animation:studio-file .7s .58s cubic-bezier(.22,.86,.18,1) both;filter:drop-shadow(0 7px 8px var(--sign-line))}
+  .studio-code,.studio-script{stroke-dasharray:220;animation:studio-write .65s .35s both}
+  .studio-script{animation-delay:1s}
+  .studio-front{animation:studio-breeze 2.2s ease-out both}
+  .studio-drift{animation:studio-breeze 2.2s ease-out reverse both}
+  @keyframes pixel-band{0%{mask-position:100% 0}70%,100%{mask-position:0 0}}
+  @keyframes studio-breeze{from{transform:translateX(-60px)}to{transform:translateX(30px)}}
+  @keyframes studio-write{from{stroke-dashoffset:220}to{stroke-dashoffset:0}}
+  @keyframes studio-build{from{opacity:0;transform:perspective(600px) rotateY(-68deg) translateY(45px) scale(.72)}to{transform:perspective(600px) rotateY(12deg) rotateX(5deg) rotateZ(-5deg)}}
+  @keyframes studio-file{from{opacity:0;transform:translate(42px,42px) rotate(25deg)}to{transform:rotate(9deg)}}
+  @keyframes studio-exit{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+}
+
+/* BoardUI draws the hover gradient on a separate layer. */
+.sign-room .bg-button-primary::before{display:none}
+.sign-room .studio-intro svg{max-width:clamp(42rem,46vw,120rem)}
+.sign-room .sign-logo{width:7.5rem;height:auto}
+.sign-room .studio-intro .sign-logo{width:clamp(9rem,14vw,18rem)}
+.dark .sign-room .sign-logo{filter:invert(1)}

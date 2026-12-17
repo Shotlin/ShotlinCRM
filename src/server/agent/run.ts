@@ -1,0 +1,224 @@
+import { randomUUID } from 'node:crypto';
+import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm';
+import { db } from '../db/client';
+import { agentMeetings, agentRuns, leads, messageMedia, messages, leadNotes } from '../db/schema';
+import { publishChange } from '../realtime';
+import { sendManualMessage } from '../services/messages/send';
+import { notifyWorkspace } from '../services/push';
+import { adminPhones, briefFounders, ringForLead } from './alert';
+import { stopChasing } from './chase';
+import { asksForShop, SHOWCASE } from './showcase';
+import { askClaude, type Decision, type Turn } from './brain';
+import { saveMeeting } from './save-meeting';
+import { runOwner } from './owner';
+import { askPrice, leadPrices } from './price';
+import { meetingDate } from './reminder-time';
+import { cacheableQuestion, cachedAnswer, rememberAnswer } from './cache';
+import { amountsIn, checkReply } from './guard';
+import { agentMode, isDeferral, readyToTalk, sendsTo, whyQuiet } from './policy';
+import { readyReply } from './ready';
+import { callDone, callRules, isClosed, readyTask, taskFor, toTurn, wantsAnotherCall } from './turns';
+import { transcribeVoiceNote } from './voice';
+import { welcomeFor } from './welcome';
+
+// Said when no good answer can be written, so nobody is left without a reply.
+const HOLDING = 'Ji sir, aapka message mil gaya 🙏 Main confirm karke aapko jaldi batata hu. Tab tak bataiye, aap kab se start karne ka soch rahe ho?';
+const STOPPED = 'Ji sir, ab hum aapko offer wale message nahi bhejenge. Kabhi zarurat ho to yahin likh dijiye.';
+
+export type AgentJob = { workspaceId: string; leadId: string; messageId: string; voiceMediaId?: string };
+
+const history = (leadId: string) =>
+  db
+    .select({ providerId: messages.providerMessageId, id: messages.id, direction: messages.direction, kind: messages.kind, body: messages.body, key: messages.clientIdempotencyKey, state: messages.state, sentAt: messages.sentAt, file: messageMedia.filename })
+    .from(messages)
+    .leftJoin(messageMedia, eq(messageMedia.messageId, messages.id))
+    .where(eq(messages.leadId, leadId))
+    .orderBy(desc(messages.sentAt), desc(messages.createdAt))
+    .limit(14);
+
+// Resolves when the message is no longer waiting in the queue, or after 15 seconds.
+async function left(messageId: string) {
+  for (let tries = 0; tries < 30; tries += 1) {
+    const [row] = await db.select({ state: messages.state }).from(messages).where(eq(messages.id, messageId)).limit(1);
+    if (row?.state !== 'queued') return;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+}
+
+async function quietReason(job: AgentJob) {
+  const [lead] = await db.select().from(leads).where(and(eq(leads.id, job.leadId), eq(leads.workspaceId, job.workspaceId))).limit(1);
+  if (!lead) return { lead: null, rows: [], reason: 'lead not found' };
+  const rows = await history(job.leadId);
+  const [{ count }] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(agentRuns)
+    .where(and(eq(agentRuns.leadId, job.leadId), eq(agentRuns.status, 'sent'), gte(agentRuns.createdAt, new Date(Date.now() - 3_600_000))));
+  const reason = whyQuiet({
+    tags: lead.tags,
+    isLatest: rows.find((row) => row.direction === 'inbound')?.id === job.messageId,
+    lastHumanReplyAt: rows.find((row) => row.direction === 'outbound' && !row.key?.startsWith('agent:') && row.state !== 'failed')?.sentAt ?? null,
+    repliesLastHour: count,
+    now: new Date(),
+    text: rows.find((row) => row.id === job.messageId)?.body ?? '',
+    // A test number is answered even right after the team wrote to it.
+    pauseHours: sendsTo('test', lead.phone) ? 0 : Number(process.env.AGENT_HUMAN_PAUSE_HOURS ?? 12),
+  });
+  return { lead, rows, reason };
+}
+
+export async function runAgent(job: AgentJob) {
+  const mode = agentMode();
+  if (mode === 'off') return;
+  const { lead, rows, reason } = await quietReason(job);
+  if (!lead) return;
+  // A founder's own number goes to the owner assistant, never to the sales agent.
+  if (adminPhones().includes(lead.phone)) {
+    const message = rows.find((row) => row.id === job.messageId);
+    // Only what WhatsApp itself delivered may command; anything written into the CRM another way may not.
+    if (!message || message.direction !== 'inbound' || !message.providerId?.startsWith('wamid.')) return;
+    const said = job.voiceMediaId ? await transcribeVoiceNote(job.voiceMediaId).catch(() => null) : null;
+    await runOwner(job, lead, said ?? (message.kind === 'text' ? message.body : `[${message.kind}]`), mode, sendsTo(mode, lead.phone));
+    return;
+  }
+  if (reason) return;
+  // In test mode other people are not sent to the AI at all, so they cost nothing.
+  if (mode === 'test' && !sendsTo(mode, lead.phone)) return;
+  const newest = rows.find((row) => row.id === job.messageId);
+  // The Stop button on a template, or the word itself: no more bulk messages. It is still confirmed once.
+  const stop = newest?.kind === 'text' && /^\s*(stop|unsubscribe|band karo|close enquiry)\s*$/i.test(newest.body);
+  if (stop) {
+    lead.tags = [...new Set([...lead.tags, 'opted-out'])];
+    await db.update(leads).set({ tags: lead.tags }).where(eq(leads.id, lead.id));
+  }
+
+  const spoken = job.voiceMediaId ? await transcribeVoiceNote(job.voiceMediaId).catch(() => null) : null;
+  const turns: Turn[] = [...rows].reverse().map((row) =>
+    toTurn(row.id === job.messageId && spoken ? { ...row, kind: 'text', body: `(voice note) ${spoken}` } : row),
+  );
+  const question = turns[turns.length - 1]?.text ?? '';
+  // "Yes" or "sure" after a confirmation ends the chat. Recorded so the safety net leaves it alone.
+  if (!stop && isClosed(turns)) {
+    await db.insert(agentRuns).values({ id: randomUUID(), workspaceId: job.workspaceId, leadId: lead.id, messageId: job.messageId, mode, status: 'closed', question, reason: 'customer closed with yes or ok', source: 'ready' }).onConflictDoNothing();
+    return;
+  }
+  // A common first message is answered from the cache. Its answer is written without the person's name.
+  // A client we have never written to gets the package first. A failed send does not count as written.
+  const welcome = !lead.clientId && !rows.some((row) => row.direction === 'outbound' && row.state !== 'failed') ? welcomeFor(turns.filter((turn) => turn.from === 'customer')) : null;
+  const ready: Decision | null = stop ? { reply: STOPPED, group: 'not_buyer', handover: false, reason: 'asked to stop' } : (welcome ?? readyReply(turns));
+  const shared = ready ? null : cacheableQuestion(turns);
+  const cached = shared ? await cachedAnswer(shared).catch(() => null) : null;
+  const name = shared ? 'Customer' : lead.name;
+  const holding = (reason: string): Decision => ({ reply: HOLDING, group: 'interested', handover: true, reason, model: 'none' });
+  // One quiet retry, then the holding line: an AI or credit problem must not leave people unanswered.
+  // What the customer wrote since our last reply.
+  const unanswered = turns.slice(turns.map((turn) => turn.from).lastIndexOf('shotlin') + 1).map((turn) => turn.text).join(' ');
+  const wantsTalk = readyToTalk(unanswered);
+  const base = wantsTalk ? readyTask : (taskFor(turns) ?? 'Write the next Shotlin reply to the newest customer messages.');
+  const [call] = await db.select().from(agentMeetings).where(eq(agentMeetings.leadId, lead.id)).limit(1);
+  const prices = await leadPrices(lead.id);
+  const open = prices.find((row) => !row.answeredAt);
+  const quoted = prices.filter((row) => row.sent);
+  const priceNote = `${quoted.length ? ` The founders' quote for this customer, which you may repeat: "${quoted[0].sent}".` : ''}${open ? ' The price for their request is being worked out now: do not set priceQuestion for the same thing, give no figure for it and do not ask them to wait again.' : ''}`;
+  const allowed = amountsIn(quoted.map((row) => row.sent).join(' '));
+  // Someone who asks for a shop app also gets the client showcase, once, just above the reply.
+  const showcase = !ready && asksForShop(unanswered) && !stopChasing(unanswered) && !turns.some((turn) => turn.text.includes('dealkr.com/home'));
+  const showNote = showcase ? ' The Dealkr showcase with its links and demo login is sent just above your reply: point to it in one line and paste no Dealkr link yourself.' : '';
+  const task = priceNote + showNote + ' ' + base + callRules(turns, isDeferral(unanswered), wantsTalk) + callDone(call?.outcome, call?.outcomeAt, call?.outcomeNote ?? '', call?.proposal);
+  const ask = (model?: string) => askClaude(name, turns, task, undefined, model).catch(() => askClaude(name, turns, task, undefined, model));
+  let decision: Decision = ready ?? cached ?? (await ask().catch((error: Error) => holding(`AI failed: ${error.message.slice(0, 120)}`)));
+  let blocked = checkReply(decision.reply, allowed) ?? (decision.followUp ? checkReply(decision.followUp) : null);
+  // If the cheaper model wrote something the safety check refuses, the stronger one gets one try.
+  if (blocked && decision.model === 'haiku') {
+    decision = await ask('sonnet').catch(() => holding('AI failed on retry'));
+    blocked = checkReply(decision.reply, allowed);
+  }
+  if (blocked) decision = holding(`reply refused by the safety check: ${blocked}`);
+  if (!decision.reply.trim()) decision = holding(decision.reason || 'the AI wrote nothing');
+  blocked = null;
+  // An answer that names a time of day would be stale for the next person.
+  if (shared && !cached && decision.model !== 'none' && !/\b\d{1,2}(:\d{2})? ?(am|pm|baje)\b|abhi|right now|today|tonight|tomorrow|aaj|kal\b/i.test(decision.reply)) await rememberAnswer(shared, decision).catch(() => undefined);
+
+  // The model takes a while: someone may have written, or a person may have answered, meanwhile.
+  if ((await quietReason(job)).reason) return;
+
+  const wantsSend = sendsTo(mode, lead.phone);
+  let status = wantsSend ? 'sent' : 'shadow';
+  let note = decision.reason;
+  if (wantsSend) {
+    try {
+      if (showcase && decision.model !== 'none' && decision.group !== 'not_buyer' && decision.group !== 'bot' && !decision.reply.includes('dealkr.com/home')) {
+        const shown = await sendManualMessage({ workspaceId: job.workspaceId, leadId: lead.id, body: SHOWCASE, clientIdempotencyKey: `agent:showcase:${lead.id}` });
+        await left(shown.messageId);
+      }
+      const sent = await sendManualMessage({ workspaceId: job.workspaceId, leadId: lead.id, body: decision.reply, clientIdempotencyKey: `agent:${job.messageId}` });
+      if (decision.followUp) {
+        // Two senders run side by side, so wait for the first to leave before queueing the second.
+        await left(sent.messageId);
+        await sendManualMessage({ workspaceId: job.workspaceId, leadId: lead.id, body: decision.followUp, clientIdempotencyKey: `agent:${job.messageId}:2` });
+      }
+    } catch (error) {
+      status = 'failed';
+      note = error instanceof Error ? error.message : 'could not send';
+    }
+  }
+
+  await db
+    .insert(agentRuns)
+    .values({ id: randomUUID(), workspaceId: job.workspaceId, leadId: lead.id, messageId: job.messageId, mode, status, question, reply: [decision.reply, decision.followUp].filter(Boolean).join('\n\n'), leadGroup: decision.group, handover: decision.handover, reason: note, source: ready ? 'ready' : cached ? 'cache' : `ai:${decision.model}`, costUsd: String(decision.costUsd ?? 0) })
+    .onConflictDoNothing();
+  // Both flags stay until a person replies, even if the next message is small talk.
+  const at = meetingDate(decision.meetingAt);
+  const fresh = wantsAnotherCall(call?.outcome === 'talked', wantsTalk, at);
+  // Founders hear of serious people only: the AI says so after it knows their business and start date.
+  // A ready-made message never counts, and if the AI failed their own words decide.
+  const serious = !ready && (decision.model === 'none' ? wantsTalk : Boolean(decision.ready) && !isDeferral(unanswered));
+  const hot = fresh && serious && decision.group !== 'not_buyer' && decision.group !== 'bot';
+  const tags = [
+    ...lead.tags.filter((tag) => !tag.startsWith('ai:')),
+    `ai:${decision.group}`,
+    ...(hot || lead.tags.includes('ai:ready') ? ['ai:ready'] : []),
+    // "Needs you" means they want to talk, or nothing good could be sent.
+    ...(hot || status === 'failed' || decision.model === 'none' || lead.tags.includes('ai:handover') ? ['ai:handover'] : []),
+  ];
+  // A buyer's chat becomes a lead in the pipeline by itself; existing clients and founders stay out.
+  // No money, no time or not interested: answer them, but never chase them.
+  if (hot) {
+    const at = tags.indexOf('no-followup');
+    if (at >= 0) tags.splice(at, 1);
+  } else if (stopChasing(unanswered) && !tags.includes('no-followup')) tags.push('no-followup');
+  const buyer = decision.group === 'premium' || decision.group === 'interested' || hot;
+  await db.update(leads).set({ tags }).where(eq(leads.id, lead.id));
+  if (buyer) {
+    await db.update(leads).set({ inPipeline: true }).where(and(eq(leads.id, lead.id), isNull(leads.clientId)));
+  }
+  await publishChange(job.workspaceId, 'lead.updated', lead.id);
+
+  // The model sometimes writes empty quotes; that is not a question for the founders.
+  const wanted = decision.priceQuestion?.replace(/^["'\s]+|["'\s]+$/g, '') ?? '';
+  if (wanted.length >= 15 && status === 'sent' && decision.group !== 'not_buyer' && decision.group !== 'bot') {
+    await askPrice(job.workspaceId, lead, wanted).catch((error) => console.error('[agent] price question failed', error));
+  }
+
+  // Founders are messaged only when the customer wants to talk: a call, a meeting or ready to start.
+  const time = fresh ? decision.meetingTime?.trim() || '' : '';
+  const kind = decision.group === 'not_buyer' ? null : time ? 'meeting' : hot ? 'ready' : null;
+  // The project brief is kept on the lead itself, newest version only.
+  if (kind && decision.brief?.trim()) {
+    const body = `WhatsApp brief:\n${decision.brief.trim()}`;
+    await db
+      .insert(leadNotes)
+      .values({ id: `brief-${lead.id}`, workspaceId: job.workspaceId, leadId: lead.id, body })
+      .onConflictDoUpdate({ target: leadNotes.id, set: { body } })
+      .catch((error) => console.error('[agent] brief not saved', error));
+  }
+  if (at && kind && status === 'sent') {
+    await saveMeeting(job.workspaceId, lead.id, at, decision.brief ?? '').catch((error) => console.error('[agent] meeting not saved', error));
+  }
+  if (kind && status === 'sent') {
+    const said = rows.filter((row) => row.direction === 'inbound').reverse().map((row) => (row.kind === 'text' ? row.body : `[${row.kind}]`));
+    await briefFounders({ workspaceId: job.workspaceId, leadId: lead.id, name: lead.name, phone: lead.phone, kind, need: decision.brief || said.join(' / '), lastMessages: said, replied: decision.reply, time });
+    // Rings once per lead. A call fixed for a later time is rung by the meeting reminder instead.
+    if (hot && !at && !lead.tags.includes('ai:ready')) await ringForLead(job.workspaceId, lead.phone);
+    await notifyWorkspace(job.workspaceId, { title: `${lead.name}: wants to talk`, body: `${lead.phone} ${time}`.trim(), url: '/inbox', tag: `agent-${lead.id}` });
+  }
+}

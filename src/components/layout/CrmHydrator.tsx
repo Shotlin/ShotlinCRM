@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { useCrmStore } from '../../store/crmStore';
 import { useToast } from '../ui/Toast';
+import { CallManager } from './CallManager';
+import { AppBanner } from './AppBanner';
 
 export function CrmHydrator({ children }: { children: ReactNode }) {
   const hydrate = useCrmStore((state) => state.hydrate);
@@ -50,5 +52,11 @@ export function CrmHydrator({ children }: { children: ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <CallManager />
+      <AppBanner />
+    </>
+  );
 }

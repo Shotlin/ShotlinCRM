@@ -6,7 +6,17 @@ import { loadPublicInvoice, loadPublicProject, resolveShare } from '@/server/ser
 import { SignForm } from './SignForm';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Project update', robots: { index: false, follow: false, nocache: true } };
+const title = 'Shotlin | Private document';
+const description = 'Open your private document from Shotlin Digital Product Studio.';
+const preview = new URL('/signing/shotlin-studio-v2.jpg', process.env.PUBLIC_BASE_URL || process.env.AUTH_URL || 'https://crm.shotlin.in').href;
+export const metadata: Metadata = {
+  title, description, manifest: null, appleWebApp: null, applicationName: 'Shotlin',
+  icons: { icon: '/signing/bolt.png', apple: '/signing/bolt.png' },
+  openGraph: { title, description, siteName: 'Shotlin', type: 'website',
+    images: [{ url: preview, type: 'image/jpeg', width: 1200, height: 630, alt: 'Shotlin Digital Product Studio' }] },
+  twitter: { card: 'summary_large_image', title, description, images: [preview] },
+  robots: { index: false, follow: false, nocache: true },
+};
 
 const inr = (minor: number) => `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(minor / 100)}`;
 const day = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
@@ -35,8 +45,8 @@ export default async function SharedProject({ params }: { params: Promise<{ toke
     const view = await loadSigningView(link.workspaceId, link.targetId);
     if (!view || !view.hasFile) return <Unavailable message="This link is no longer available." />;
     return (
-      <main className="sh-page">
-        <SignForm token={token} view={view} />
+      <main className="bg-background-full text-text-primary">
+        <SignForm token={token} view={view} whatsapp={link.workspaceId === '675988c3-1967-4531-ac99-6186410e84c4' ? '919775845587' : undefined} />
       </main>
     );
   }

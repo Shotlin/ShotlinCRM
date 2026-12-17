@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   devIndicators: false,
   poweredByHeader: false,
-  serverExternalPackages: ['@whiskeysockets/baileys', '@node-rs/argon2', 'pg', 'pdfkit', 'docx'],
+  serverExternalPackages: ['@whiskeysockets/baileys', '@node-rs/argon2', 'pg', 'pdfkit', 'docx', 'web-push'],
   // Frontend-only deployments (e.g. Vercel) set BACKEND_ORIGIN so the browser
   // keeps calling same-origin /api/* while the API runs on the backend server.
   async rewrites() {
@@ -20,8 +20,17 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          // The microphone is needed for voice notes and WhatsApp calls inside the CRM itself.
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+        ],
+      },
+      {
+        // The service worker must always be fetched fresh so updates reach installed apps.
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
         ],
       },
       {

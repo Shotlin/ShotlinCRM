@@ -4,11 +4,15 @@ import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { useActionState } from 'react';
 import { loginAction } from './actions';
 
-export function LoginForm() {
+export function LoginForm({ client, estimate }: { client?: string; estimate?: string }) {
   const [error, action, pending] = useActionState(loginAction, null);
 
   return (
     <form action={action} className="login-form">
+      {client && estimate && <>
+        <input name="fullmartClient" type="hidden" value={client} />
+        <input name="fullmartEstimate" type="hidden" value={estimate} />
+      </>}
       <label className="field">
         <span>Email</span>
         <input name="email" type="email" autoComplete="username" required autoFocus />
