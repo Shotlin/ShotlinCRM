@@ -90,6 +90,11 @@ impl Player {
         self.queue.extend(samples.iter().map(|s| s * self.volume));
     }
 
+    /// The next `count` samples as 16-bit, padded with silence.
+    pub fn take(&mut self, count: usize) -> Vec<i16> {
+        (0..count).map(|_| (self.queue.pop_front().unwrap_or(0.0).clamp(-1.0, 1.0) * 32767.0) as i16).collect()
+    }
+
     pub fn clear(&mut self) {
         self.queue.clear();
     }
@@ -100,8 +105,9 @@ impl Player {
 }
 
 pub struct Audio {
-    _input: Stream,
-    _output: Stream,
+    // None when the sound goes over USB instead of a sound card.
+    _input: Option<Stream>,
+    _output: Option<Stream>,
     pub tap: Tap,
     pub player: Arc<Mutex<Player>>,
     pub input_rate: u32,
@@ -154,6 +160,20 @@ fn mono(data: &[f32], channels: usize) -> Vec<f32> {
 }
 
 impl Audio {
+    /// No sound card: the phone's own call audio arrives over USB (see usb.rs).
+    pub fn usb(volume: f32) -> Self {
+        Self {
+            _input: None,
+            _output: None,
+            tap: Arc::new(Mutex::new(None)),
+            player: Arc::new(Mutex::new(Player { queue: VecDeque::new(), up: Resampler::new(RATE, RATE), rate: RATE, volume })),
+            input_rate: RATE,
+            output_rate: RATE,
+            input_name: "phone over USB".into(),
+            output_name: "phone over USB".into(),
+        }
+    }
+
     /// Opens the sound card. Microphone frames go to `tap` (when set) and to `level` for the meter.
     pub fn open(input: Option<&str>, output: Option<&str>, volume: f32, level: Arc<Mutex<f32>>) -> Result<Self> {
         let in_device = pick(true, input)?;
@@ -241,8 +261,8 @@ impl Audio {
         input_stream.play().context("cannot start the microphone (check macOS microphone permission)")?;
         output_stream.play().context("cannot start the speaker output")?;
         Ok(Self {
-            _input: input_stream,
-            _output: output_stream,
+            _input: Some(input_stream),
+            _output: Some(output_stream),
             tap,
             player,
             input_rate,

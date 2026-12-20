@@ -108,3 +108,11 @@ Next: Sayan does the sound check (--audio-test), then a test call with AGENT_VOI
 and operator messages ("number not answering") being heard as speech and releasing the greeting early; echo/sidetone causing
 false barge-in; whether the caller number shows on his realme (registry or dumpsys telecom); whether the phone reports the
 precise call state (gives a real "answered" signal); KEYCODE_CALL vs KEYCODE_HEADSETHOOK for answering.
+
+## Update 20 Dec (phone sound over USB)
+No audio cables needed on Sayan's phone (vivo I2217, Android 16, not realme). Live call test passed: beep heard by the
+other side, their voice recorded. tools/phone-bridge/android/CallAudio.java (runs via adb app_process, uses
+getCallUplinkInjectionAudioTrack / getCallDownlinkExtractionAudioRecord) + src/usb.rs; USB sound is now the default.
+Bridge answers no incoming call unless --only <number> or --answer-all (it is his personal phone, server AGENT_VOICE=on).
+Outbound waits for the phone's real "answered" state. Built, not yet run end to end with the server: needs the Keychain key.
+To check: caller number visible on Android 16, phone mic mute works, dialling with screen locked, default call SIM set.

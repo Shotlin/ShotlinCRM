@@ -1,5 +1,8 @@
 # Shotlin phone bridge
 
+> **This phone uses USB sound.** The wiring, Wi-Fi debugging, "calls you answer go to the cable" and Mac
+> microphone notes below apply only to cable mode.
+
 Lets the CRM's AI calling agent answer and make normal calls on Sayan's own Android phone.
 
 ```
@@ -7,17 +10,37 @@ Caller <-> Android phone <-> sound adapter (audio) + USB cable (control) <-> thi
        <-> wss://crm.shotlin.in/vobiz/bridge (control) and /vobiz/stream (call audio) <-> crm-voice
 ```
 
-- Sound (must cross over): phone headset jack -> CTIA TRRS splitter (headphone + mic plugs) ->
+- Cable sound (only if USB sound fails; must cross over): phone headset jack -> CTIA TRRS splitter (headphone + mic plugs) ->
   phone headphone -> USB sound card mic-in, and sound card out -> phone mic. USB sound card on the Mac.
   16 kHz mono L16, 20 ms frames.
 - Control: `adb` (dial, answer, hang up, read call state and caller number).
   - Phone has a 3.5 mm jack: sound by the jack, USB cable for adb (and charging). Best.
   - No jack: the audio dongle takes the USB-C port, so use Wireless debugging for adb
     (Developer options -> Wireless debugging -> `adb pair`, then `adb connect`). The phone will not charge.
-- realme / ColorOS: set a default SIM for calls (else a "which SIM?" box stops every dial); if answer or
+- vivo: set a default SIM for calls (else a "which SIM?" box stops every dial); if answer or
   hang-up does nothing, look for "Disable permission monitoring" in Developer options and turn it on.
 - While the cable is in, calls you answer yourself also go to the cable: tap Speaker, or unplug.
 - Key: macOS Keychain, service `shotlin-phone-bridge`, account `bridge`. Never in a file, never printed.
+
+## Sound over USB (default, no cables)
+
+Tested on 20 Dec 2026 with a vivo I2217 (Android 16): a beep reached the other person and their voice was
+recorded, with only the USB cable. The bridge copies `android/callaudio.jar` to the phone and runs it through
+`adb` for the length of each call (nothing is installed). Rebuild the jar with `sh android/build.sh`.
+
+Sound check: make a call from the phone, have the other person answer, then
+
+```bash
+./target/release/phone-bridge --audio-test
+```
+
+Run (the AI answers only the listed callers; with no `--only` it answers nobody):
+
+```bash
+./target/release/phone-bridge --only 9XXXXXXXXX
+```
+
+The audio cable setup below is only for a phone where USB sound does not work (`--input` / `--output`).
 
 ## Save the key (once)
 
@@ -72,8 +95,8 @@ On the first run, "Connected to the CRM." should stay for more than a minute wit
 ## Start at login (after the sound check works)
 
 ```bash
-BIN="$PWD/target/release/phone-bridge"; CARD="USB"   # part of the sound card's name, as in --list-devices
-sed -e "s#__BIN__#$BIN#" -e "s#__INPUT__#$CARD#" -e "s#__OUTPUT__#$CARD#" -e "s#__HOME__#$HOME#" launchd/in.shotlin.phone-bridge.plist > ~/Library/LaunchAgents/in.shotlin.phone-bridge.plist
+BIN="$PWD/target/release/phone-bridge"
+sed -e "s#__BIN__#$BIN#" -e "s#__HOME__#$HOME#" launchd/in.shotlin.phone-bridge.plist > ~/Library/LaunchAgents/in.shotlin.phone-bridge.plist
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/in.shotlin.phone-bridge.plist
 tail -f ~/Library/Logs/shotlin-phone-bridge.log
 ```

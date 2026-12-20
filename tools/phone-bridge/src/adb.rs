@@ -100,6 +100,10 @@ impl Adb {
             .ok_or_else(|| anyhow!("adb not found. Install it with: brew install android-platform-tools"))
     }
 
+    pub fn bin(&self) -> &Path {
+        &self.bin
+    }
+
     async fn run(&self, args: &[&str]) -> Result<String> {
         let out = timeout(Duration::from_secs(8), Command::new(&self.bin).args(args).kill_on_drop(true).output())
             .await

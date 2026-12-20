@@ -7,6 +7,7 @@
 
 mod adb;
 mod audio;
+mod usb;
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -34,16 +35,21 @@ struct Args {
     volume: f32,
     audio_test: bool,
     list_devices: bool,
+    /// Callers the AI may answer (last 10 digits). Nobody unless listed or --answer-all.
+    only: Vec<String>,
+    answer_all: bool,
 }
 
 const HELP: &str = "Shotlin phone bridge
 
 USAGE: phone-bridge [OPTIONS]
 
-  --audio-test          Check the sound only: play a beep into the phone, record the phone for 8 s
+  --only <number>       Let the AI answer calls from this number (can be given more than once)
+  --answer-all          Let the AI answer every caller. Without --only or this, it answers nobody
+  --audio-test          Sound check, during a call: beep to the other person, record them for 8 s
+  --input <name>        Use a sound card and cables instead of USB sound (part of the device name)
+  --output <name>       Same, for the output
   --list-devices        Show the sound devices on this Mac
-  --input <name>        Sound input to use (part of its name). Default: the Mac's default input
-  --output <name>       Sound output to use (part of its name). Default: the Mac's default output
   --volume <0.0-1.0>    Loudness of the AI voice into the phone. Default 0.5
   --answer-after <sec>  Wait this long before the AI answers a call, so you can pick up first. Default 15
   --server <url>        Default wss://crm.shotlin.in
@@ -63,6 +69,8 @@ fn parse_args() -> Result<Args> {
         volume: 0.5,
         audio_test: false,
         list_devices: false,
+        only: Vec::new(),
+        answer_all: false,
     };
     let mut it = std::env::args().skip(1);
     while let Some(flag) = it.next() {
@@ -70,6 +78,14 @@ fn parse_args() -> Result<Args> {
         match flag.as_str() {
             "--audio-test" => args.audio_test = true,
             "--list-devices" => args.list_devices = true,
+            "--answer-all" => args.answer_all = true,
+            "--only" => {
+                let number = last_ten(&value("--only")?);
+                if number.len() != 10 {
+                    return Err(anyhow!("--only takes a 10 digit phone number"));
+                }
+                args.only.push(number);
+            }
             "--input" => args.input = Some(value("--input")?),
             "--output" => args.output = Some(value("--output")?),
             "--adb" => args.adb = Some(value("--adb")?),
@@ -121,6 +137,15 @@ fn encode(value: &str) -> String {
             _ => format!("%{b:02X}"),
         })
         .collect()
+}
+
+fn last_ten(value: &str) -> String {
+    let all = digits(value);
+    all[all.len().saturating_sub(10)..].to_string()
+}
+
+fn say(message: &str) {
+    log(message);
 }
 
 fn digits(value: &str) -> String {
@@ -200,6 +225,8 @@ struct Shared {
     tap: Tap,
     player: Arc<Mutex<Player>>,
     events: mpsc::Sender<Event>,
+    /// adb, when the call sound goes over USB.
+    usb: Option<std::path::PathBuf>,
 }
 
 /// One call's audio on /vobiz/stream, the same messages Vobiz uses.
@@ -214,6 +241,7 @@ fn open_stream(shared: &Shared, id: &str, outbound: bool, phone: &str) -> Stream
     );
     let (stop_tx, mut stop_rx) = oneshot::channel::<()>();
     let (key, tap, player, events, id_owned) = (shared.key.clone(), shared.tap.clone(), shared.player.clone(), shared.events.clone(), id.to_string());
+    let usb = shared.usb.clone();
     tokio::spawn(async move {
         let id = id_owned;
         match connect_async(url.as_str()).await {
@@ -226,9 +254,27 @@ fn open_stream(shared: &Shared, id: &str, outbound: bool, phone: &str) -> Stream
                     if let Ok(mut t) = tap.lock() {
                         *t = Some(frames_tx);
                     }
-                    log("Call audio is flowing.");
+                    let mut phone = None;
+                    let mut usable = true;
+                    if let Some(adb) = &usb {
+                        match usb::start(adb, tap.clone(), player.clone(), Arc::new(Mutex::new(0.0)), say).await {
+                            Ok(sound) => phone = Some(sound),
+                            Err(error) => {
+                                log(format!("Could not reach the call sound: {error}"));
+                                usable = false;
+                            }
+                        }
+                    }
+                    if usable {
+                        log("Call audio is flowing.");
+                    }
                     loop {
+                        if !usable { break; }
                         tokio::select! {
+                            _ = async { match phone.as_mut() { Some(p) => { let _ = (&mut p.ended).await; } None => std::future::pending().await } } => {
+                                log("The phone stopped the call sound.");
+                                break;
+                            }
                             _ = &mut stop_rx => {
                                 let _ = write.send(Message::text(json!({ "event": "stop" }).to_string())).await;
                                 let _ = write.close().await;
@@ -282,7 +328,7 @@ enum Phase {
     /// The phone rings. `take` is the server's answer; `pressed` once we pressed answer.
     Incoming { id: String, phone: String, since: Instant, take: Option<bool>, pressed: bool },
     /// We dialled; waiting for the phone to go off-hook.
-    Dialing { id: String, phone: String, since: Instant },
+    Dialing { id: String, phone: String, since: Instant, rang: bool },
     /// The AI is on this call.
     Live { id: String, outbound: bool, answered_sent: bool },
     /// Sayan is on the phone himself: stay out until it is idle again.
@@ -296,6 +342,8 @@ struct Bridge {
     phase: Phase,
     stream: Option<StreamHandle>,
     answer_after: Duration,
+    only: Vec<String>,
+    answer_all: bool,
 }
 
 impl Bridge {
@@ -339,7 +387,7 @@ impl Bridge {
                 match self.adb.dial(&phone).await {
                     Ok(()) => {
                         log("Dialling for the AI.");
-                        self.phase = Phase::Dialing { id, phone, since: Instant::now() };
+                        self.phase = Phase::Dialing { id, phone, since: Instant::now(), rang: false };
                     }
                     Err(error) => {
                         log(format!("Could not dial: {error}"));
@@ -383,6 +431,15 @@ impl Bridge {
         let phase = std::mem::replace(&mut self.phase, Phase::Idle);
         self.phase = match phase {
             Phase::Idle => match state.line {
+                Line::Ringing if !(self.answer_all || self.only.contains(&last_ten(&state.incoming))) => {
+                    let number = last_ten(&state.incoming);
+                    log(if number.len() < 10 {
+                        "The phone is ringing: the number cannot be read, left for you.".to_string()
+                    } else {
+                        format!("The phone is ringing: number ending {} is not on the AI's list, left for you.", &number[8..])
+                    });
+                    Phase::Human
+                }
                 Line::Ringing => {
                     let id = format!("in-{}", now_ms());
                     let phone = state.incoming.clone();
@@ -419,22 +476,37 @@ impl Bridge {
                     }
                 }
             },
-            Phase::Dialing { id, phone, since } => match state.line {
-                Line::OffHook => {
-                    self.tell("ringing", &id, None).await;
-                    self.stream = Some(open_stream(&self.shared, &id, true, &phone));
-                    let answered = state.active && !state.alerting;
-                    if answered {
+            Phase::Dialing { id, phone, since, rang } => match state.line {
+                // Still ringing on their side: stay silent, so caller tunes never reach the AI.
+                Line::OffHook if state.alerting => {
+                    if !rang {
+                        self.tell("ringing", &id, None).await;
+                    }
+                    Phase::Dialing { id, phone, since, rang: true }
+                }
+                // Picked up. Phones without the detailed state get the audio after 3 s and the server waits for words.
+                Line::OffHook if state.active || since.elapsed() > Duration::from_secs(3) => {
+                    if !rang {
+                        self.tell("ringing", &id, None).await;
+                    }
+                    if state.active {
+                        log("They picked up.");
                         self.tell("answered", &id, None).await;
                     }
-                    Phase::Live { id, outbound: true, answered_sent: answered }
+                    self.stream = Some(open_stream(&self.shared, &id, true, &phone));
+                    Phase::Live { id, outbound: true, answered_sent: state.active }
                 }
-                _ if since.elapsed() > Duration::from_secs(10) => {
+                Line::Idle if rang => {
+                    log("They did not pick up.");
+                    self.tell("no_answer", &id, None).await;
+                    Phase::Idle
+                }
+                Line::Idle if since.elapsed() > Duration::from_secs(10) => {
                     log("The phone did not start the call.");
                     self.tell("busy", &id, None).await;
                     Phase::Idle
                 }
-                _ => Phase::Dialing { id, phone, since },
+                _ => Phase::Dialing { id, phone, since, rang },
             },
             Phase::Live { id, outbound, answered_sent } => match state.line {
                 Line::Idle => {
@@ -462,15 +534,23 @@ async fn run(args: Args) -> Result<()> {
     let adb = Adb::find(args.adb.as_deref())?;
     // Keep the Mac awake while the bridge runs (the lid must stay open).
     let _ = std::process::Command::new("/usr/bin/caffeinate").args(["-ims", "-w", &std::process::id().to_string()]).spawn();
-    let level = Arc::new(Mutex::new(0f32));
-    let sound = Audio::open(args.input.as_deref(), args.output.as_deref(), args.volume, level)?;
+    let cables = args.input.is_some() || args.output.is_some();
+    let sound = if cables {
+        Audio::open(args.input.as_deref(), args.output.as_deref(), args.volume, Arc::new(Mutex::new(0f32)))?
+    } else {
+        Audio::usb(args.volume)
+    };
+    if args.only.is_empty() && !args.answer_all {
+        log("Incoming calls: the AI answers nobody (use --only <number> or --answer-all).");
+    }
+    let usb = (!cables).then(|| adb.bin().to_path_buf());
     log(format!("Sound in: {} ({} Hz). Sound out: {} ({} Hz).", sound.input_name, sound.input_rate, sound.output_name, sound.output_rate));
 
     let (events_tx, mut events) = mpsc::channel::<Event>(64);
     let (to_server, from_bridge) = mpsc::channel::<String>(64);
     tokio::spawn(control_link(args.server.clone(), key.clone(), from_bridge, events_tx.clone()));
-    let shared = Shared { server: args.server, key, tap: sound.tap.clone(), player: sound.player.clone(), events: events_tx };
-    let mut bridge = Bridge { adb, shared, to_server, phase: Phase::Idle, stream: None, answer_after: Duration::from_secs(args.answer_after) };
+    let shared = Shared { server: args.server, key, tap: sound.tap.clone(), player: sound.player.clone(), events: events_tx, usb };
+    let mut bridge = Bridge { adb, shared, to_server, phase: Phase::Idle, stream: None, answer_after: Duration::from_secs(args.answer_after), only: args.only, answer_all: args.answer_all };
 
     let mut tick = tokio::time::interval(Duration::from_millis(500));
     let mut phone_ok = None::<bool>;
@@ -531,7 +611,19 @@ fn write_wav(path: &std::path::Path, samples: &[i16]) -> Result<()> {
 
 async fn audio_test(args: Args) -> Result<()> {
     let level = Arc::new(Mutex::new(0f32));
-    let sound = Audio::open(args.input.as_deref(), args.output.as_deref(), args.volume, level.clone())?;
+    let mut _phone = None;
+    let sound = if args.input.is_some() || args.output.is_some() {
+        Audio::open(args.input.as_deref(), args.output.as_deref(), args.volume, level.clone())?
+    } else {
+        let adb = Adb::find(args.adb.as_deref())?;
+        if adb.state().await?.line != Line::OffHook {
+            return Err(anyhow!("first make a call from the phone and have the other person answer, then run this again"));
+        }
+        let sound = Audio::usb(args.volume);
+        _phone = Some(usb::start(adb.bin(), sound.tap.clone(), sound.player.clone(), level.clone(), say).await?);
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        sound
+    };
     println!("Sound in:  {} ({} Hz)", sound.input_name, sound.input_rate);
     println!("Sound out: {} ({} Hz)", sound.output_name, sound.output_rate);
     println!();
@@ -572,7 +664,7 @@ async fn audio_test(args: Args) -> Result<()> {
     println!();
     println!("Saved the recording: {}", path.display());
     if loudest < 0.01 {
-        println!("RESULT: no sound came in. Check the cable and adapter, the --input device, and that Terminal may use the microphone (System Settings > Privacy & Security > Microphone).");
+        println!("RESULT: no sound came in. Check the call is still on and someone spoke. With cables: check --input and the microphone permission.");
     } else if loudest > 0.95 {
         println!("RESULT: sound came in but it is too loud (it clips). Lower the input level in System Settings > Sound > Input.");
     } else {
@@ -583,6 +675,9 @@ async fn audio_test(args: Args) -> Result<()> {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
+    // The secure connection needs one encryption provider chosen before first use.
+    #[allow(deprecated)]
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let result = match parse_args() {
         Err(error) => Err(error),
         Ok(args) if args.list_devices => audio::list_devices(),

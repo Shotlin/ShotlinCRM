@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Starts the phone bridge at login and restarts it if it stops.
-     Install: see README.md ("Start at login"). __BIN__, __INPUT__, __OUTPUT__ and __HOME__ are filled in by the install command. -->
+     Install: see README.md ("Start at login"). __BIN__ and __HOME__ are filled in by the install command. -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
@@ -11,10 +11,7 @@
     <string>/usr/bin/caffeinate</string>
     <string>-ims</string>
     <string>__BIN__</string>
-    <string>--input</string>
-    <string>__INPUT__</string>
-    <string>--output</string>
-    <string>__OUTPUT__</string>
+    <!-- Add your choice here: <string>--only</string><string>NUMBER</string> or <string>--answer-all</string> -->
   </array>
   <key>EnvironmentVariables</key>
   <dict>
