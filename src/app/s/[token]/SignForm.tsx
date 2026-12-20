@@ -33,6 +33,7 @@ type View = {
   milestones: { title: string; trigger: string; grossMinor: number }[];
   clientSignature: { name: string; title: string; signedAt: string } | null;
   countersigned: boolean;
+  companySignedAt?: string | null;
 };
 
 const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso));
@@ -230,6 +231,7 @@ export function SignForm({ token, view, whatsapp }: { token: string; view: View;
         <span className="rounded-full border border-border-button-default bg-background-primary-default px-3 py-1 text-caption-1-medium">{view.reference || view.party}</span>
         <h1 className="text-title-1-semibold text-balance sm:text-display-1-semibold">{title}{title !== view.title && <> <em>{view.kind}</em></>}</h1>
         <p className="text-body-regular text-text-secondary">Review the document below{canSign && ' before signing'}.</p>
+        {view.companySignedAt && <p className="flex items-center gap-1 text-caption-1-medium text-text-secondary"><RiCheckLine size={15}/>Signed by Shotlin on {when(view.companySignedAt)}</p>}
       </div>
       <div className="sign-bar sticky top-0 z-10 mx-auto flex max-w-3xl items-center justify-between gap-3 px-3 py-3 text-caption-1-medium sm:px-5">
         <span>Page {current || 1} / {count || '…'}</span>

@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Menu,
   MessageSquareText,
+  PenLine,
   ReceiptText,
   Settings2,
   Sparkles,
@@ -50,6 +51,7 @@ const PHONE_TABS = new Set(['/', '/inbox', '/pipeline', '/clients']);
 const SETTINGS_ITEMS = [
   { to: '/settings/integrations', label: 'Integrations', icon: Settings2 },
   { to: '/settings/storage', label: 'Storage', icon: HardDrive },
+  { to: '/settings/signature', label: 'Company signature', icon: PenLine },
   { to: '/settings/ai', label: 'AI settings', icon: Sparkles },
   { to: '/settings/templates', label: 'Message templates', icon: MessageSquareText },
 ];

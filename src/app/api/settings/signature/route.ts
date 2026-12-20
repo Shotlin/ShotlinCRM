@@ -2,7 +2,8 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { getAuthContext } from '@/server/auth/config';
 import { verifySameOrigin } from '@/server/http/security';
-import { companySignatureStatus, saveCompanySignature } from '@/server/services/deals/signing';
+import { z } from 'zod';
+import { companySignatureStatus, saveCompanySignature, setAutoSign } from '@/server/services/deals/signing';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,7 +14,7 @@ export async function GET() {
   return NextResponse.json(await companySignatureStatus(context.workspaceId), { headers: { 'Cache-Control': 'no-store' } });
 }
 
-// The company signature or seal, used when you approve a client-signed agreement.
+// The company signature or seal. It goes on agreements and proposals before they are sent, and on the approval page.
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
   const context = await getAuthContext();
@@ -30,4 +31,16 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'That picture could not be read. Try a PNG or JPG.' }, { status: 400 });
   }
+}
+
+// Switches signing every document before it is sent on or off.
+export async function PATCH(request: NextRequest) {
+  if (!verifySameOrigin(request)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
+  const context = await getAuthContext();
+  if (!context) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (context.role !== 'owner') return NextResponse.json({ error: 'Only an owner can change the company signature.' }, { status: 403 });
+  const parsed = z.object({ autoSign: z.boolean() }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Check the details.' }, { status: 400 });
+  await setAutoSign(context.workspaceId, parsed.data.autoSign);
+  return NextResponse.json(await companySignatureStatus(context.workspaceId));
 }

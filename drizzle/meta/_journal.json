@@ -218,6 +218,13 @@
       "when": 1797760000000,
       "tag": "0030_payment_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797900000000,
+      "tag": "0031_company_presign",
+      "breakpoints": true
     }
   ]
 }

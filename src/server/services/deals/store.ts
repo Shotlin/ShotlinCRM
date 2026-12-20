@@ -9,6 +9,7 @@ import { gstOf, shareBp } from './milestones';
 import { completionBlocks, type Block } from './content';
 import { renderDealPdf, renderStoredDeal } from './render';
 import { isDocumentLocked, LOCKED_NOTE } from './signing';
+import { applyCompanySignatureQuietly, unsignedKeyOf } from './presign';
 
 const DAY = 86_400_000;
 const ymd = (value: Date | null) => (value ? new Date(value.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10) : null);
@@ -127,6 +128,16 @@ export async function updateDeal(workspaceId: string, id: string, input: DealInp
   if (input.content && input.content.length > 0) await regenerateWrittenPdf(workspaceId, id);
 }
 
+// A new file starts unsigned; the company signature is added to it afterwards.
+const UNSIGNED = { unsignedFileKey: null, companySignedAt: null, companySignedBy: '' } as const;
+
+// Removes a document's old files: the one the client saw and, if Shotlin had signed it, the unsigned one.
+async function dropFiles(doc: { fileKey: string | null; unsignedFileKey: string | null }) {
+  for (const key of new Set([doc.fileKey, doc.unsignedFileKey])) {
+    if (key) await deletePrivateMedia(key).catch(() => undefined);
+  }
+}
+
 export async function attachDealFile(workspaceId: string, id: string, buffer: Buffer, filename: string) {
   if (await isDocumentLocked(id)) throw new Error(LOCKED_NOTE);
   if (buffer.length === 0 || buffer.length > 25 * 1024 * 1024) throw new Error('The PDF must be under 25 MB');
@@ -138,17 +149,20 @@ export async function attachDealFile(workspaceId: string, id: string, buffer: Bu
   try {
     const { PDFDocument } = await import('pdf-lib');
     const fresh = (await PDFDocument.load(buffer, { updateMetadata: false })).getPageCount();
-    if (existing.fileKey) {
+    const previous = unsignedKeyOf(existing);
+    if (previous) {
       const { getPrivateMedia } = await import('../../storage');
-      keepFields = (await PDFDocument.load(await getPrivateMedia(existing.fileKey), { updateMetadata: false })).getPageCount() === fresh;
+      keepFields = (await PDFDocument.load(await getPrivateMedia(previous), { updateMetadata: false })).getPageCount() === fresh;
     }
   } catch {
     keepFields = false;
   }
   // Stored compressed in R2, like every other file.
   const stored = await putPrivateMedia({ workspaceId, buffer, mimeType: 'application/pdf', filename, optimize: 'outgoing' });
-  await db.update(dealDocuments).set({ fileKey: stored.objectKey, fileName: filename.slice(-160), fileSize: stored.sizeBytes, content: null, ...(keepFields ? {} : { signFields: [] }), updatedAt: new Date() }).where(eq(dealDocuments.id, id));
-  if (existing.fileKey) await deletePrivateMedia(existing.fileKey).catch(() => undefined);
+  await db.update(dealDocuments).set({ fileKey: stored.objectKey, fileName: filename.slice(-160), fileSize: stored.sizeBytes, content: null, ...UNSIGNED, ...(keepFields ? {} : { signFields: [] }), updatedAt: new Date() }).where(eq(dealDocuments.id, id));
+  await dropFiles(existing);
+  // Shotlin signs the new file straight away.
+  await applyCompanySignatureQuietly(workspaceId, id);
   return stored.sizeBytes;
 }
 
@@ -160,8 +174,10 @@ export async function regenerateWrittenPdf(workspaceId: string, id: string) {
   const { bytes, fields } = await renderStoredDeal(workspaceId, id);
   const name = `${existing.title.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 80) || 'Document'}.pdf`;
   const stored = await putPrivateMedia({ workspaceId, buffer: bytes, mimeType: 'application/pdf', filename: name, optimize: 'outgoing' });
-  await db.update(dealDocuments).set({ fileKey: stored.objectKey, fileName: name, fileSize: stored.sizeBytes, signFields: fields, updatedAt: new Date() }).where(eq(dealDocuments.id, id));
-  if (existing.fileKey) await deletePrivateMedia(existing.fileKey).catch(() => undefined);
+  await db.update(dealDocuments).set({ fileKey: stored.objectKey, fileName: name, fileSize: stored.sizeBytes, signFields: fields, ...UNSIGNED, updatedAt: new Date() }).where(eq(dealDocuments.id, id));
+  await dropFiles(existing);
+  // Shotlin signs the new file straight away.
+  await applyCompanySignatureQuietly(workspaceId, id);
 }
 
 // The PDF as it would look with the form as it is now, without saving anything.
@@ -208,6 +224,8 @@ export async function saveSignFields(workspaceId: string, id: string, fields: z.
   if (await isDocumentLocked(id)) throw new Error(LOCKED_NOTE);
   const result = await db.update(dealDocuments).set({ signFields: fields, updatedAt: new Date() }).where(and(eq(dealDocuments.id, id), eq(dealDocuments.workspaceId, workspaceId))).returning({ id: dealDocuments.id });
   if (result.length === 0) throw new Error('Not found');
+  // The Shotlin box may have moved, so the signature goes on again where the boxes are now.
+  await applyCompanySignatureQuietly(workspaceId, id);
 }
 
 export async function deleteDeal(workspaceId: string, id: string) {
@@ -217,7 +235,7 @@ export async function deleteDeal(workspaceId: string, id: string) {
   const [project] = await db.select({ id: projects.id }).from(projects).where(eq(projects.agreementId, id)).limit(1);
   if (project) throw new Error('A project was created from this agreement, so it cannot be deleted');
   await db.delete(dealDocuments).where(eq(dealDocuments.id, id));
-  if (existing.fileKey) await deletePrivateMedia(existing.fileKey).catch(() => undefined);
+  await dropFiles(existing);
 }
 
 export async function listDeals(workspaceId: string) {
@@ -277,6 +295,8 @@ export async function getDeal(workspaceId: string, id: string) {
     fileName: doc.fileName,
     fileSize: doc.fileSize,
     hasFile: Boolean(doc.fileKey),
+    companySignedAt: doc.companySignedAt?.toISOString() ?? null,
+    companySignedBy: doc.companySignedBy,
     sourceDocumentId: doc.sourceDocumentId,
     projectId: project?.id ?? null,
     milestones: rows.map((m) => ({ id: m.id, title: m.title, trigger: m.trigger, baseMinor: m.baseMinor, dueOn: ymd(m.dueOn) })),
