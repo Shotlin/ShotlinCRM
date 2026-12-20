@@ -5,12 +5,28 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SharePanel } from './SharePanel';
 
 type Signature = { role: 'client' | 'developer'; name: string; title: string; signedAt: string; ip: string; sha256: string };
-type Company = { hasSignature: boolean; name: string; title: string };
+type Company = { hasSignature: boolean; name: string; title: string; autoSign: boolean };
 
 const when = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso));
 
-export function SigningPanel({ dealId, status, hasFile, reviewNote, onChanged }: { dealId: string; status: string; hasFile: boolean; reviewNote: string; onChanged: () => void }) {
+export function SigningPanel({
+  dealId,
+  status,
+  hasFile,
+  reviewNote,
+  companySignedAt,
+  companySignedBy,
+  onChanged,
+}: {
+  dealId: string;
+  status: string;
+  hasFile: boolean;
+  reviewNote: string;
+  companySignedAt: string | null;
+  companySignedBy: string;
+  onChanged: () => void;
+}) {
   const [signatures, setSignatures] = useState<Signature[]>([]);
   const [company, setCompany] = useState<Company | null>(null);
   const [name, setName] = useState('');
@@ -56,6 +72,11 @@ export function SigningPanel({ dealId, status, hasFile, reviewNote, onChanged }:
     }
   };
 
+  // Puts the company signature on this document now, for one made before the signature was saved.
+  const presign = async () => {
+    if (await call(`/api/agreements/${dealId}/presign`, { method: 'POST' })) onChanged();
+  };
+
   const resend = async () => {
     if (await call(`/api/agreements/${dealId}/review`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'resend' }) })) onChanged();
   };
@@ -90,6 +111,36 @@ export function SigningPanel({ dealId, status, hasFile, reviewNote, onChanged }:
           ) : null}
           {hasFile ? (
             <>
+              {companySignedAt ? (
+                <div className="bk-adjust">
+                  <span className="bk-adjust-icon"><BadgeCheck size={16} aria-hidden="true" /></span>
+                  <div className="bk-grow">
+                    <p><b>Signed for Shotlin</b> by {companySignedBy} on {when(companySignedAt)}</p>
+                    <p className="bk-sub">The client receives this copy with Shotlin&apos;s signature already on it.</p>
+                  </div>
+                  <a className="btn btn-secondary" href={`/api/agreements/${dealId}/file`} target="_blank" rel="noreferrer"><FileSignature size={15} aria-hidden="true" /> Check PDF</a>
+                </div>
+              ) : (
+                <div className="bk-adjust bk-adjust-open">
+                  <div className="bk-grow">
+                    <p><b>Not signed for Shotlin yet</b></p>
+                    <p className="bk-sub">
+                      {company && !company.hasSignature
+                        ? 'Save the company signature in Settings > Company signature, and it goes on every agreement and proposal from then on.'
+                        : company && !company.autoSign
+                          ? 'Signing every document is switched off in Settings > Company signature.'
+                          : 'Add the company signature now, before you send the link.'}
+                    </p>
+                  </div>
+                  {company?.hasSignature ? (
+                    <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void presign()}>
+                      <PenLine size={15} aria-hidden="true" /> Sign for Shotlin
+                    </button>
+                  ) : (
+                    <a className="btn btn-secondary" href="/settings/signature"><PenLine size={15} aria-hidden="true" /> Open settings</a>
+                  )}
+                </div>
+              )}
               <p className="bk-note bk-note-top">
                 <ShieldCheck size={14} aria-hidden="true" /> Send this link to the client. They read the document, draw their signature on screen and press approve. The signed PDF then replaces the unsigned one, and it comes back here for you to review and approve.
               </p>
@@ -111,21 +162,27 @@ export function SigningPanel({ dealId, status, hasFile, reviewNote, onChanged }:
             </div>
             <a className="btn btn-secondary" href={`/api/agreements/${dealId}/file`} target="_blank" rel="noreferrer"><FileSignature size={15} aria-hidden="true" /> Open signed PDF</a>
           </div>
-          <h4 className="bk-subhead">Approve and countersign</h4>
+          <h4 className="bk-subhead">{companySignedAt ? 'Approve' : 'Approve and countersign'}</h4>
           <div className="bk-form">
             <label>Signing for Shotlin<input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Sayan Mondal" /></label>
             <label>Designation<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Proprietor" /></label>
           </div>
           <div className="bk-drop">
             <input ref={picker} type="file" accept="image/png,image/jpeg" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadSignature(file); event.target.value = ''; }} />
-            <p>{company?.hasSignature ? 'Your company signature is saved and will be placed on the approval page.' : 'No company signature saved yet. Upload a picture of your signature or seal (PNG or JPG). It is saved for next time.'}</p>
+            <p>
+              {companySignedAt
+                ? 'Shotlin already signed this before it was sent. Approving adds the approval page and marks the agreement fully signed.'
+                : company?.hasSignature
+                  ? 'Your company signature is saved and will be placed on the approval page.'
+                  : 'No company signature saved yet. Upload a picture of your signature or seal (PNG or JPG). It is saved for next time.'}
+            </p>
             <button type="button" className="btn btn-secondary" disabled={busy || name.trim().length < 2} onClick={() => picker.current?.click()}>
               <Upload size={15} aria-hidden="true" /> {company?.hasSignature ? 'Change signature' : 'Upload signature'}
             </button>
           </div>
           <div className="bk-row-actions">
             <button type="button" className="btn btn-primary" disabled={busy || name.trim().length < 2} onClick={() => void approve()}>
-              {busy ? <LoaderCircle className="spin" size={15} aria-hidden="true" /> : <BadgeCheck size={15} aria-hidden="true" />} Approve and countersign
+              {busy ? <LoaderCircle className="spin" size={15} aria-hidden="true" /> : <BadgeCheck size={15} aria-hidden="true" />} {companySignedAt ? 'Approve' : 'Approve and countersign'}
             </button>
           </div>
         </>

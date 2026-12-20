@@ -32,6 +32,8 @@ export const workspaces = pgTable('workspaces', {
   signatureKey: text('signature_key'),
   signatoryName: text('signatory_name').notNull().default(''),
   signatoryTitle: text('signatory_title').notNull().default(''),
+  // When on, the company signature is placed on every agreement and proposal as soon as it is generated or sent.
+  autoSignDocuments: boolean('auto_sign_documents').notNull().default(true),
   createdAt: createdAt(),
 });
 
@@ -765,6 +767,11 @@ export const dealDocuments = pgTable(
     fileKey: text('file_key'),
     fileName: text('file_name'),
     fileSize: integer('file_size'),
+    // Shotlin signs first: the file the client sees carries the company signature. This is the same
+    // document before that signature was added, kept so it can be signed again if the boxes move.
+    unsignedFileKey: text('unsigned_file_key'),
+    companySignedAt: timestamp('company_signed_at', { withTimezone: true }),
+    companySignedBy: text('company_signed_by').notNull().default(''),
     // For an agreement written from a proposal.
     sourceDocumentId: text('source_document_id'),
     createdAt: createdAt(),

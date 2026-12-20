@@ -2,6 +2,7 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { db } from '../../db/client';
 import { dealDocuments, invoices, projectMilestones, projects, shareLinks } from '../../db/schema';
+import { ensureCompanySignature } from '../deals/presign';
 import { getProjectDetail } from '../deals/store';
 import { documentHeading } from '../invoicing/calc';
 import { loadGstInvoice } from '../invoicing/issue';
@@ -21,6 +22,8 @@ export async function createShareLink(workspaceId: string, kind: ShareKind, targ
     if (!doc) throw new Error('Document not found');
     if (!doc.fileKey) throw new Error('Upload the PDF or write the document first, then send it for signature');
     if (doc.status === 'client_signed' || doc.status === 'signed') throw new Error('This document is already signed');
+    // Shotlin signs first: a document that is not signed yet gets the company signature before the link exists.
+    await ensureCompanySignature(workspaceId, targetId);
     // Sending it for signature moves a draft to "sent".
     if (doc.status === 'draft') await db.update(dealDocuments).set({ status: 'sent', updatedAt: new Date() }).where(eq(dealDocuments.id, targetId));
   } else {
