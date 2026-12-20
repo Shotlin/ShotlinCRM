@@ -49,6 +49,8 @@ type Loaded = {
   fileName: string | null;
   fileSize: number | null;
   hasFile: boolean;
+  companySignedAt: string | null;
+  companySignedBy: string;
   sourceDocumentId: string | null;
   content: Block[] | null;
   signFields: SignField[];
@@ -337,7 +339,7 @@ export function AgreementEditorPage() {
         </section>
       ) : null}
 
-      {!isNew && loaded ? <SigningPanel dealId={loaded.id} status={loaded.status} hasFile={loaded.hasFile} reviewNote={loaded.reviewNote} onChanged={() => void refreshLoaded()} /> : null}
+      {!isNew && loaded ? <SigningPanel dealId={loaded.id} status={loaded.status} hasFile={loaded.hasFile} reviewNote={loaded.reviewNote} companySignedAt={loaded.companySignedAt} companySignedBy={loaded.companySignedBy} onChanged={() => void refreshLoaded()} /> : null}
       {signedLock ? <p className="bk-note">This document is signed, so it is locked. Start a new version if something has to change.</p> : null}
 
       <div className={signedLock ? 'bk-locked' : undefined} inert={signedLock}>

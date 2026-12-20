@@ -3,12 +3,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
-import { PDFDocument as LibDocument, StandardFonts, rgb } from 'pdf-lib';
 import { db } from '../../db/client';
 import { clients, dealDocuments, documentSignatures, leads, projectMilestones, projects, workspaces } from '../../db/schema';
 import { deletePrivateMedia, getPrivateMedia, putPrivateMedia } from '../../storage';
 import { SUPPLIER } from '../invoicing/supplier';
-import type { SignField } from './fields';
+import { refreshDrafts } from './presign';
+import { appendPages, stampSignatures } from './stamp';
 import { gstOf } from './milestones';
 
 const FONT_DIR = path.join(process.cwd(), 'src/server/services/invoicing/assets/fonts');
@@ -115,40 +115,7 @@ export async function renderAcceptancePage(input: { documentTitle: string; refer
   return done;
 }
 
-// Puts the signature picture inside each box that was placed for it, with a one-line note under it.
-// Without any boxes the document is returned unchanged and only the acceptance page is added.
-export async function stampSignatures(original: Buffer, fields: SignField[], png: Buffer | null, caption: string): Promise<Buffer> {
-  if (fields.length === 0) return original;
-  const pdf = await LibDocument.load(original, { updateMetadata: false });
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const image = png ? await pdf.embedPng(png) : null;
-  const note = caption.replace(/[^\x20-\x7E]/g, '?');
-  for (const field of fields) {
-    if (field.page > pdf.getPageCount()) continue;
-    const page = pdf.getPage(field.page - 1);
-    const { width, height } = page.getSize();
-    const boxX = field.x * width;
-    const boxW = field.w * width;
-    const boxH = field.h * height;
-    const boxY = height - (field.y + field.h) * height;
-    const captionH = 10;
-    if (image) {
-      const ratio = Math.min(boxW / image.width, Math.max(boxH - captionH, 8) / image.height);
-      page.drawImage(image, { x: boxX, y: boxY + captionH, width: image.width * ratio, height: image.height * ratio });
-    }
-    page.drawText(note, { x: boxX, y: boxY + 2, size: 6.5, font, color: rgb(0.43, 0.45, 0.5), maxWidth: boxW });
-  }
-  return Buffer.from(await pdf.save({ useObjectStreams: true }));
-}
-
-// Adds the acceptance page(s) to the end of the document.
-export async function appendPages(original: Buffer, extra: Buffer): Promise<Buffer> {
-  const target = await LibDocument.load(original, { updateMetadata: false });
-  const addition = await LibDocument.load(extra);
-  const pages = await target.copyPages(addition, addition.getPageIndices());
-  for (const page of pages) target.addPage(page);
-  return Buffer.from(await target.save({ useObjectStreams: true }));
-}
+export { appendPages, stampSignatures } from './stamp';
 
 // ---------------------------------------------------------------- the two signatures
 
@@ -191,7 +158,7 @@ export async function submitClientSignature(link: { workspaceId: string; targetI
 
   const updated = await db
     .update(dealDocuments)
-    .set({ fileKey: swap.stored.objectKey, fileName: `Signed_${slug(doc.title)}.pdf`, fileSize: swap.stored.sizeBytes, status: 'client_signed', reviewNote: '', updatedAt: new Date() })
+    .set({ fileKey: swap.stored.objectKey, fileName: `Signed_${slug(doc.title)}.pdf`, fileSize: swap.stored.sizeBytes, unsignedFileKey: null, status: 'client_signed', reviewNote: '', updatedAt: new Date() })
     .where(and(eq(dealDocuments.id, doc.id), eq(dealDocuments.fileKey, doc.fileKey), inArray(dealDocuments.status, ['sent', 'changes_requested'])))
     .returning({ id: dealDocuments.id });
   if (updated.length === 0) {
@@ -215,6 +182,7 @@ export async function submitClientSignature(link: { workspaceId: string; targetI
   });
   // The old, unsigned file is no longer needed: the signed one contains all of it.
   await swap.cleanup();
+  if (doc.unsignedFileKey && doc.unsignedFileKey !== doc.fileKey) await deletePrivateMedia(doc.unsignedFileKey).catch(() => undefined);
 }
 
 export async function requestChanges(link: { workspaceId: string; targetId: string }, name: string, message: string) {
@@ -234,14 +202,23 @@ export async function saveCompanySignature(workspaceId: string, image: Buffer, n
   const [workspace] = await db.select({ key: workspaces.signatureKey }).from(workspaces).where(eq(workspaces.id, workspaceId)).limit(1);
   await db.update(workspaces).set({ signatureKey: stored.objectKey, signatoryName: name.trim(), signatoryTitle: title.trim() }).where(eq(workspaces.id, workspaceId));
   if (workspace?.key) await deletePrivateMedia(workspace.key).catch(() => undefined);
+  // Drafts pick up the new signature straight away.
+  await refreshDrafts(workspaceId);
+}
+
+// Whether the company signature goes on every agreement and proposal as soon as it is made.
+export async function setAutoSign(workspaceId: string, on: boolean) {
+  await db.update(workspaces).set({ autoSignDocuments: on }).where(eq(workspaces.id, workspaceId));
+  await refreshDrafts(workspaceId);
 }
 
 export async function companySignatureStatus(workspaceId: string) {
   const [workspace] = await db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).limit(1);
-  return { hasSignature: Boolean(workspace?.signatureKey), name: workspace?.signatoryName ?? '', title: workspace?.signatoryTitle ?? '' };
+  return { hasSignature: Boolean(workspace?.signatureKey), name: workspace?.signatoryName ?? '', title: workspace?.signatoryTitle ?? '', autoSign: workspace?.autoSignDocuments ?? true };
 }
 
 // You review the client-signed copy and approve it. Your signature goes on a second page and the agreement becomes signed.
+// When Shotlin already signed before sending, the boxes keep that signature and only the approval page is added.
 export async function countersign(workspaceId: string, documentId: string, input: { name: string; title: string }) {
   const [doc] = await db.select().from(dealDocuments).where(and(eq(dealDocuments.id, documentId), eq(dealDocuments.workspaceId, workspaceId))).limit(1);
   if (!doc || !doc.fileKey) throw new Error('Not found');
@@ -262,7 +239,8 @@ export async function countersign(workspaceId: string, documentId: string, input
     entry: { heading: 'Countersigned by Shotlin', name, title, signedAt, png },
     statement: `${SUPPLIER.name} has reviewed the client's signed copy of this document and approves it. This page confirms the agreement is now fully signed by both parties. The fingerprint below is that of the client-signed copy it follows.`,
   });
-  const placed = (doc.signFields ?? []).filter((field) => field.role === 'developer');
+  // If Shotlin signed before sending, its boxes already carry the signature and are not stamped twice.
+  const placed = doc.companySignedAt ? [] : (doc.signFields ?? []).filter((field) => field.role === 'developer');
   const stamped = await stampSignatures(original, placed, png, `Countersigned by ${name} on ${new Intl.DateTimeFormat('en-GB', { timeZone: IST, day: '2-digit', month: 'short', year: 'numeric' }).format(signedAt)}`);
   const merged = await appendPages(stamped, page);
   const swap = await swapFile(workspaceId, doc.id, doc.fileKey, merged, `Signed_${slug(doc.title)}.pdf`);
@@ -335,5 +313,7 @@ export async function loadSigningView(workspaceId: string, documentId: string) {
     signBoxPages: [...new Set((doc.signFields ?? []).filter((field) => field.role === 'client').map((field) => field.page))],
     clientSignature: signatures.find((s) => s.role === 'client') ?? null,
     countersigned: signatures.some((s) => s.role === 'developer'),
+    companySignedAt: doc.companySignedAt?.toISOString() ?? null,
+    companySignedBy: doc.companySignedBy,
   };
 }
