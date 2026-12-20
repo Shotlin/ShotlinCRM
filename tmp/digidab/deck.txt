@@ -1,0 +1,832 @@
+shotlin                                                                                        CLIENT PRD · SLIDE DECK · 19 DEC 2026
+
+
+
+
+ PREPARED FOR DIGIDAB
+
+
+
+
+One dashboard for every brand,
+agent, order and rupee
+How the DigiDab agent order platform works: data flow, where AI is used and where it isn’t, the models we
+chose, how long each screenshot takes, and what each order costs in rupees.
+
+
+
+
+  90%
+  of the system is plain code. AI
+                                    3–5 s
+                                    to read an order screenshot
+                                                                     ₹0.005
+                                                                     AI cost per screenshot with
+                                                                                                        < 1 paisa
+                                                                                                        AI cost per order: one order
+  is used in 3 places only.         and reply “saved” in Telegram.   Qwen4-35B-A3B. Gemini 3.5          image + one review image.
+                                                                           ₹
+                                                                     Flash: 0.33.
+ 01 · WHAT DIGIDAB DOES
+
+
+
+Brands pay DigiDab to get orders and
+reviews done by a network of remote agents
+Orders are placed on Amazon, Flipkart and Meesho. About 15 days later the same agent posts the review.
+DigiDab earns a fixed fee per order and pays the agents.
+
+WORKED EXAMPLE FROM OUR CALL
+
+
+
+ ₹1,00,000                      ₹50k Amazon +                                     ₹
+                                                                                                                                  → 200
+                                                                 5 products × 10k                         20 orders per
+ Brand budget
+                        →       ₹50k Flipkart
+                                split by platform
+                                                        →        on each platform               →         product
+                                                                                                            ₹
+                                                                                                          at 500 each               orders in total
+
+
+
+
+  Fee per order                                     Money in, money out                                          The rule that drives everything
+  DigiDab charges a fixed fee per order, for        Brands pay DigiDab with TDS deducted (1%,                    No review, no payment. If the review isn’t
+          ₹
+  example 50. On a 500-order day (10                2% or 10% by brand). DigiDab pays agents                     posted, the brand won’t pay DigiDab, so the
+                            ₹
+  agents × 50 orders) that is 25,000 in fees.       daily or weekly, with advances and bonuses                   agent’s payout is held.
+                                                    tracked.
+
+
+
+
+shotlin                                             DigiDab × Shotlin · Product and system plan · Confidential                                           02 / 28
+ 02 · THE WORKFLOW
+
+
+
+Nine steps from onboarding to payout
+  STEP 1                                              STEP 2                                                        STEP 3
+
+ Onboard the brand                                   Set up the campaign                                           Choose who sees it
+ Name, GST number, campaign details and the                 →        →            →
+                                                     Brand name platform start and end date                        Costly brands go only to chosen agents, for
+ payment received.                                                            →        →
+                                                     (15, 30, 60 or 90 days) SKUs amount per                       example 2 out of 10.
+                                                     order.
+
+
+  STEP 4                                              STEP 5                                                        STEP 6
+
+ Onboard agents                                      Claim tasks                                                   Send proof by 10 PM
+ Enrol by email, KYC (Aadhaar, PAN, bank), then an   First come, first served. An agent accepts a batch,           Order screenshots go to the brand’s Telegram
+ ID and password. Link Telegram once.                say 10 orders. The admin sees it live.                        group, e.g. “Perfora Orders (Dec)”.
+
+
+  STEP 7 · AI                                         STEP 8 · AI                                                   STEP 9
+
+ Read and save                                       Review on day 15                                              Get paid
+ OCR reads the order ID, buyer, amount and           The agent posts the review and sends proof. Day               Brand pays DigiDab (less TDS). Agent payout =
+ product. Saved to the database, the Sheet and       17 with no review: critical, payout held.                     earned − advances − held.
+ the live feed.
+
+
+
+
+shotlin                                               DigiDab × Shotlin · Product and system plan · Confidential                                                  03 / 28
+ 03 · WHO USES IT
+
+
+
+Four roles, each seeing only what they need
+   OWNER                         OPERATIONS                                    FIELD                           TO CONFIRM
+
+
+  Super Admin                    Admin / Manager                             Agent                             Brand viewer
+    Everything managers see       Brands and campaigns                          Web portal (installable app)    Read-only view of their own
+    Finance, P&L, GST and TDS     Which agents see which                        and Telegram                    campaigns, if DigiDab wants
+    ledgers                       brand                                         Claim tasks, send proofs        it
+    Users and access, API keys    Orders, cancellations,                        Reviews due, payout status      Or reports sent by DigiDab
+                                  reviews                                                                       only
+    Settings, audit log                                                         KYC, health score
+                                  Manual review queue                                                           Never sees agents or
+    Admin AI assistant in                                                       AI chat in Telegram DM
+                                                                                                                margins
+    Telegram                      Alerts and daily digest
+
+
+
+
+shotlin                                       DigiDab × Shotlin · Product and system plan · Confidential                                04 / 28
+ 04 · DATA FLOW
+
+
+
+One path for every screenshot. The
+database is the master copy
+  Agent’s phone           Telegram group              Bot webhook                    Job queue                PP-OCRv6 medium + regex                    If Telegram is blocked
+  sends screenshot        Perfora Orders (Dec)       grammY · Node.js              Redis + BullMQ                free, on your KVM4                       web upload · chat import
+                                                                                                                       34.5M parameters                     → same job queue
+                                                                                       all fields found                            field missing
+
+
+
+                                                       PostgreSQL                     Validator                        Vision AI                   Manual queue
+                                                       single source               duplicates, price,            Qwen4-35B-A3B                     low confidence,
+                                                          of truth                 dates, risk score              ~30% of orders,                   admin decides
+                                                                                                                 every review proof
+
+
+
+
+                           Bot reply in group         Google Sheet            Admin dashboard                               Scheduler (every 15 min)
+                           “saved” or the reason     mirror, every 30 s       live feed, websocket                     10 PM deadline · day 15 / day 17 · nudges
+
+
+
+  Plain code    Uses AI     Free OCR on your server - - - Fallback path
+
+shotlin                                                   DigiDab × Shotlin · Product and system plan · Confidential                                                         05 / 28
+  05 · AI VS PLAIN CODE
+
+
+
+AI only where the input is a picture or free
+human language
+
+   90%
+                                                                                AI 1
+
+                                                                              Reading order screenshots
+                                                                              Free OCR first. Qwen4-35B-A3B only when the order ID, amount, buyer or product is
+                                                                              missing (~30%).
+
+   is ordinary code on one database: every
+                                                                                AI 2
+   number, deadline, payout, tax figure and
+   reminder.                                                                  Checking review proofs on day 15
+                                                                              Is the review live? How many stars? Is it the right product? This needs judgement, so
+                                                                              every review proof goes to the vision model.
+If the input is a number, a date, an ID or a button, it’s code: faster,
+free, and never wrong in a new way.
+                                                                                AI 3
+
+                                                                              Free-text chat in Telegram
+                                                                              Agents and admins type in Hinglish. Buttons cover routine requests; the LLM answers
+                                                                              the rest with read-only tools.
+
+
+shotlin                                                            DigiDab × Shotlin · Product and system plan · Confidential                                     06 / 28
+ 06 · EVERY MODULE, AND WHETHER IT NEEDS AI
+
+ Module                             How it works                                                                                Type
+
+ Order screenshot reading           OCR and regex first; vision model only if a field is missing                                AI
+
+ Review proof check (day 15)        Vision model confirms the review is live, reads stars, matches the product                  AI
+
+ Free-text Telegram chat            LLM with read-only tools, scoped to the user, in Hinglish                                   AI
+
+ Self-improvement                   Sonnet 5.5 reviews failures overnight and proposes fixes; an admin approves                 AI, offline
+
+ Cancellation reason, weekly        Dropdown and template now; AI later only if wanted                                          Optional
+ summary
+
+ Bulk import                        Parse the Telegram Desktop export (JSON + photos); photos go through the same pipeline      Code
+
+ Duplicates, reused screenshots     Unique platform + order ID; perceptual image fingerprint                                    Code
+
+ Agent identity, FCFS claims        Telegram user ID linked at onboarding; one atomic database update per claim                 Code
+
+ Brand access, deadlines, holds     Access list per campaign; review due day 15, critical day 17, payout held                   Code
+
+ Nudges, alerts, live feed, audit   Scheduler + fixed templates; every action writes an event row                               Code
+
+ KPIs, analytics, health scores     SQL totals by day, week, month, quarter, custom; weighted formulas                          Code
+
+ GST, TDS, margin, P&L, GSTR-3B     Exact formulas per brand TDS rate (1/2/10%) and GST 18%. Never AI.                          Code
+
+ Buffers, payouts, invoices, KYC,   80% warning, 100% block; earned − advances − held; GST invoice PDF; Sheets API in batches   Code
+ Sheet sync
+
+
+shotlin                                                   DigiDab × Shotlin · Product and system plan · Confidential                    07 / 28
+ 07 · THE MODEL STACK
+
+
+
+Five models, each with one job
+  EYES · OCR                VISION FALLBACK                  TELEGRAM BRAIN                        INTELLIGENCE                     COACH · OFFLINE
+
+  PP-OCRv6                  Qwen4-35B-A3B                    DeepSeek V4                           DeepSeek V4                      Claude Sonnet
+  medium                    Open weights, 3B                 Flash                                 Pro                              5.5
+  34.5M parameters.         active. Fills missing            Answers agents in DM.                 Owner’s assistant: “Top          Only improves the
+  Runs free on your         fields and checks every          GLM-5.3 is a one-click                3 agents this week?”             system. Never answers
+  KVM4. Reads every         review proof.                    switch in Settings.                   Uses fixed report                users or touches data.
+  screenshot first.          ₹
+                            ~ 0.005 an image                  ₹
+                                                             ~ 0.06 a message                      functions.                       Optional · hardening
+  ₹0 · open source                                                                                   ₹
+                                                                                                   ~ 1.2 a question                 only
+
+
+
+  One key, one top-up. All live models run through OpenRouter, so a model
+  can be swapped from Settings without code changes, and every call is                       Self-hosting Qwen4 on the KVM4 CPU would be slow (tens of
+  logged with its rupee cost. Sonnet 5.5 is called through the Claude API                    seconds per image). It only makes sense later with a GPU server.
+  batch endpoint at half price.
+
+
+
+
+shotlin                                          DigiDab × Shotlin · Product and system plan · Confidential                                                08 / 28
+ 08 · INSIDE ONE SCREENSHOT
+
+
+
+Free OCR first, cheap AI only when needed,
+code checks always
+ 1                            2                           3                                        4 · ONLY IF A                      5 · ALWAYS
+ Shrink                       OCR                         Extract                                  FIELD IS MISSING                   Validate
+ Resize to ~1,000 px,
+ save as WebP           →     PP-OCRv6 medium
+                              on the CPU         →        Regex: Amazon ###-
+                                                          #######-#######, Flipkart
+                                                                ₹
+                                                          OD…, amount, date.
+                                                                                          → Qwen4-35B-A3B
+                                                                                                   Vision AI
+                                                                                            returns strict JSON.
+                                                                                                                              →       ID format, no duplicate,
+                                                                                                                                      amount vs SKU, date in
+                                                                                                                                      campaign, image not
+                                                          Fuzzy-match SKU                          Retry once, then                   seen before
+                                                                                                   manual queue
+
+
+
+
+  The Telegram group tells us the               ~30% fallback is an estimate                                   The bot always answers
+  brand                                         We will run 100–200 real screenshots per                       “Saved” with the order ID, or the exact
+  Each group is linked to one campaign, so      platform (Amazon, Flipkart, Meesho) before                     reason it was rejected, so agents fix
+  we only match against that campaign’s SKU     go-live to measure it.                                         problems the same night.
+  list. That keeps OCR matching accurate.
+
+
+
+
+shotlin                                         DigiDab × Shotlin · Product and system plan · Confidential                                                09 / 28
+  09 · HOW LONG IT TAKES
+
+
+
+From photo sent to “saved”: 3–5 seconds for
+most screenshots
+
+  3–5 s                                                  6–9 s                                                        6–10 s
+  ORDER PHOTO · OCR PATH (~70%)                          ORDER PHOTO · AI FALLBACK (~30%)                             REVIEW PHOTO · DAY 15
+
+
+
+
+  Download + resize 0.5–1 s · OCR 1.5–3 s ·              Same steps plus one Qwen4-35B-A3B call                       OCR plus a vision check: review live, stars,
+  checks + save 0.2 s · reply 0.3 s                      of 2–4 s                                                     right product
+
+
+
+  <Dashboard
+     1 s live feed                ≤ 30 s
+                                  Row appears in the
+                                                                   3,000+/hr
+                                                                   Capacity with 2 OCR
+                                                                                                          15–25       min
+                                                                                                          Bulk import of 1,000
+                                                                                                                                          3–10      s
+                                                                                                                                          Today, per screenshot on
+  after the save                  Google Sheet (batched            workers. The 9–10 PM                   photos when Telegram is                      ₹
+                                                                                                                                          Gemini, at ~ 0.33 each
+                                  writes)                          rush needs ~1 image                    down
+                                                                   every 7 s
+
+Estimates from published benchmarks (PP-OCRv6 medium: 1.40 s per image on a server CPU with OpenVINO, 2.05 s without). Measured on your KVM4 with real
+screenshots in the pilot. Low-confidence images go to the admin’s manual queue for a same-day decision.
+
+
+shotlin                                                  DigiDab × Shotlin · Product and system plan · Confidential                                              10 / 28
+ 10 · WHY PP-OCRV6
+
+
+
+We compared the latest OCR models on
+GitHub and Hugging Face
+                                                                                                       34.5M
+ Model                             Parameters      Released         On KVM4 CPU
+
+ PP-OCRv6 (tiny / small /   1.5M / 7.7M / 34.5M    Jun 2026         Yes, fast
+ medium)
+                                                                                                       parameters in PP-OCRv6 medium: million, not billion.
+ PaddleOCR-VL-1.8                         0.9B     3 Dec            Slow without GPU                   Small enough to run free on a CPU, and claimed to
+                                                   2026                                                beat Qwen3-VL-235B on text recognition. Apache-
+ OvisOCR2                                853M      2026             Slow
+                                                                                                       2.0.
+
+ GLM-OCR (Z.ai)                           0.9B     Feb 2026         Slow
+
+ MinerU2.5-Pro                             1.2B    2026             Slow                               The 0.9B+ models are built for complex documents
+                                                                                                       with tables and formulas. An order screenshot is
+ dots.mocr                                ~1.7B    Mar 2026         No                                 simple text, so they add cost and wait time without
+                                                                                                       adding accuracy.
+ DeepSeek-OCR-2                          3.39B     Jan 2026         Needs a GPU
+
+ Jina OCR v1                             3.37B     2026             Not for commercial
+                                                                    use
+
+
+
+shotlin                                           DigiDab × Shotlin · Product and system plan · Confidential                                             11 / 28
+  11 · VISION MODEL CHOICE
+
+
+
+Small vision models read an order ID as well
+as big ones, at a fraction of the price
+                                                                                                                ~95×
+₹ A MONTH IF ALL 60,000 SCREENSHOTS WENT TO AI (1,000 ORDERS A
+DAY)
+
+Gemini 3.5 Flash                                                                             ₹19,940
+                                                                                               ₹1,165                                            ₹
+                                                                                                                cheaper than Gemini 3.5 Flash: ~ 210 a month with
+Gemini 2.5 Flash-Lite
+                                                                                                                                                            ₹
+                                                                                                                OCR first and Qwen4 as fallback, against ~ 19,900.
+DeepSeek V4.1 Flash                                                                             ₹815
+GLM-5.3 Flash                                                                                  ₹500
+                                                                                                                This is why Gemini felt expensive. For reading an order
+Qwen 3.7 Flash                                                                                  ₹360            ID, a small model is enough. Accuracy on your own
+                                                                                                                screenshots decides the final pick, which the pilot will
+Qwen4-35B-A3B (all images)                                                                      ₹290            show.
+OCR first + Qwen4 fallback (ours)                                                               ₹210
+                                                                                       ₹
+1,500 input + 150 output tokens per image · OpenRouter list prices, 19 Dec 2026 · $1 = 92.31
+
+
+
+
+shotlin                                                      DigiDab × Shotlin · Product and system plan · Confidential                                              12 / 28
+ 12 · REAL OR FAKE SCREENSHOTS
+
+
+
+No AI model can reliably spot an edited
+screenshot. Data checks can
+ AUC 0.51
+ GPT-4o on AI-edited receipts (AIForge-Doc). A coin toss.
+                                                                    1 · Reconcile with the brand’s order export
+                                                                    The strongest check. The brand exports orders from Seller Central or Flipkart Seller
+ TruFor 0.75, DocTamper 0.56.                                       Hub. An order ID that isn’t there is fake, with certainty. Payouts are released only for
+                                                                    matched orders.
+
+
+ 50%
+ Humans comparing edited and real receipts side by side
+                                                                   2 · Image fingerprint                            3 · Order ID rules
+ (GPT-Image-2 study).                                              Same screenshot sent twice, even                 Unique per platform, right format.
+                                                                   cropped or resized.
+
+
+ 1 in 3
+ Genuine documents wrongly flagged as fake by the
+                                                                   4 · Amount and date                              5 · Buyer patterns
+                                                                   Matches SKU price (allowing coupons),            Same buyer name or address too often
+ best zero-shot model (DocTwin, Dec 2026).                         inside the campaign window.                      across agents.
+
+                                                                Optional AI arithmetic check (price − discount = total) adds one signal. Every order gets a
+                                                                risk score: low risk passes, high risk goes to the admin’s queue.
+
+shotlin                                                DigiDab × Shotlin · Product and system plan · Confidential                                          13 / 28
+  13 · ORDER LIFECYCLE
+
+
+
+Each order moves through fixed states,
+driven by the clock
+  Open slot              Claimed                                     Verified                 Review                      Review            Payable
+                                              Proof sent                                                                                                         Paid
+   campaign      →       first come,   →       by 10 PM      →        saved, in      →         due            →            proof     →     brand has    →      payout run
+     SKU                first served                                   Sheet                    day 15               vision check             paid
+
+
+
+
+   No proof by 10 PM                                         No review by day 17                                             Cancelled any time
+   Slot goes back to the pool for other agents.              Critical. Payout on hold. Admin and agent                       Moves to Cancelled with a reason and the
+   A warning is logged on the agent.                         are both alerted until the review is posted.                    agent’s name, which feed the cancellation
+                                                                                                                             charts.
+
+
+Every move is a database status change made by code: a claim, a verified proof, or the scheduler checking dates every 15 minutes. AI works only inside “Proof sent” and
+“Review proof”.
+
+
+
+
+shotlin                                                      DigiDab × Shotlin · Product and system plan · Confidential                                              14 / 28
+ 14 · THE TELEGRAM AI AGENT
+
+
+
+Buttons for routine requests, an LLM for free
+text, nudges on a schedule
+   CODE                                               AI · DEEPSEEK V4 FLASH                                      CODE + TEMPLATES
+
+  Buttons and commands                               Free text                                                    Nudges it sends
+    Today’s tasks, accept a batch                       “Perfora ka kitna bacha?”                                  8 PM: “You accepted 10 and sent 6. 4
+    My pending proofs, reviews due                      “Mera payment kab aayega?”                                 pending, deadline 10 PM.”
+    Payout status, KYC status                           “Review mein kya likhna hai?”                              9:30 PM: final reminder
+                                                     Read-only tools scoped to that user. 30                       Day 15: review due · Day 17: payout on
+                                                     free-text messages per agent per day.                         hold
+                                                                                                                   Weekly: target vs actual, health score
+
+
+
+  Owner’s assistant · DeepSeek V4 Pro                                               Safe by design
+  “Aaj kitne orders hue?” “Which brands are below 20% buffer?” Fixed                The LLM never writes to the database. The server fills in the user ID, so
+  report functions, never raw SQL, so answers match the dashboard. 9                an agent can never see another agent’s data or the brand’s margins.
+  PM digest, buffer and overspend alerts, meeting reminders.                        WhatsApp alerts optional, admins only.
+
+
+
+shotlin                                              DigiDab × Shotlin · Product and system plan · Confidential                                             15 / 28
+ 15 · GETS SMARTER EVERY WEEK
+
+
+
+A self-improvement loop, coached by
+Claude Sonnet 5.5
+                        1 · Collect
+                                                                        What it reads
+                      misses of the day                                 Screenshots that fell back to AI or the manual queue, admin
+                                                                        corrections, rejected proofs, and chat replies that agents rated badly or
+                                                                        re-asked.
+
+
+
+                      Sonnet 5.5                                        What it changes
+   4 · Approve                              2 · Propose
+   admin, one click    nightly, batch     prompt, regex, FAQ
+                                                                        Proposes better regex for new app layouts, sharper vision prompts, new
+                                                                        FAQ answers for the bot. Each change is tested on past screenshots,
+                                                                        then an admin approves it.
+
+
+
+                                                                        What it never does
+                         3 · Test                                       Talk to agents, write to the database or touch money. It only coaches
+                      on saved test set                                 the models that do the live work. Optional: on during hardening only.
+
+
+shotlin                                   DigiDab × Shotlin · Product and system plan · Confidential                                            16 / 28
+  16 · ADMIN DASHBOARD
+
+
+
+Everything you showed us, grouped into five
+areas
+   HOME                               ANALYTICS                          OPERATIONS                            FINANCE                      ADMIN
+
+     Greeting, live clock              Fee, net profit, costs,            Live activity feed                     Monthly P&L, EBITDA          Tasks and meetings
+     Today: orders, profit,            GST, TDS, margin                   Live counts                            Agent productivity           Brand onboarding
+     payout due,                       Placed, cancelled,                 Critical and warning                   Brand churn                  Users and access
+     cancellations, health,            delivered                          alerts                                 GSTR-3B                      Bulk import
+     GST liability                     Pending proofs                     Campaigns (wizard)                     Invoices, sent from          Contracts (template)
+     Brands running out of             Revenue trend, order               Orders, filters                        here                         Agent KYC
+     buffer                            mix
+                                                                          Cancellations                          Buffer top-ups owed          Bot training
+     Payment timeline                  Agent leaderboard vs
+     (30/45/60/90 days)                                                   Health score                           Payouts, advances            API keys, usage
+                                       salary
+     Quick financials                                                     Reviews and ratings                    Bonuses                      Audit log, settings
+                                       Revenue by brand
+     Buffers + Record                                                     Products and SKUs                      GST and TDS ledgers
+                                       Cancellations by
+     Payment                           reason and agent
+                                       Heatmap, review %,
+                                       LTV
+
+
+Repeated metrics are kept in one Analytics module. Filters everywhere: day, week, month, quarter, custom. WhatsApp templates are left out, as agreed.
+shotlin                                                      DigiDab × Shotlin · Product and system plan · Confidential                                         17 / 28
+  17 · WIREFRAME · ADMIN HOME
+
+
+The owner sees today, money and risk on one screen
+ digidab                 Good morning, Admin                                                                                                             19 DEC · 09:41:12 · LIVE
+
+   Home                    Orders today           Profit                   Payout due                  Cancelled                    Avg health                  GST liability
+
+   Analytics               500                    ₹25,000                  ₹1,00,000                   18                           82                          ₹4,500
+   Campaigns
+                           Buffer alerts                                     Payment timeline                                           Live feed
+   Orders                  Perfora                                 86%       Brand A · 30 days                            on time       Vanshika posted 403-… · saved to sheet
+   Reviews                 Brand B                                 104%      Brand B · 45 days                      12 days late        Rahul claimed 10 · Perfora
+   Finance                 Brand C                                 42%       Brand C · 90 days                        due 4 Jan                  ₹
+                                                                                                                                        Payment 50,000 · Brand C
+
+   Agents                    Record payment                                  Quick financials                                           Critical · Brand B overspent
+
+   Admin
+                                                                             Fee · GST · margin · payouts · TDS                                           ★
+                                                                                                                                        Review verified · 5
+
+   Settings
+
+
+
+
+Proposed layout. Final screens follow your existing dashboard design.
+
+
+
+
+shotlin                                                      DigiDab × Shotlin · Product and system plan · Confidential                                                          18 / 28
+ 18 · WIREFRAME · AGENT PORTAL
+
+
+Agents claim, upload and track pay from their phone
+               Available today                            My tasks · today                                  My pay
+                Perfora · Amazon           Claim            Orders 6 of 10 sent                              Earned this week
+                              ₹
+                8 of 20 left · 499
+                                                                                                             ₹8,400
+                                                            Deadline 10 PM
+                Brand B · Flipkart         Claim
+                              ₹
+                3 of 20 left · 650                          Critical 1 review overdue                                  ₹
+                                                                                                             Advance − 2,000
+                                                            Payout on hold                                          ₹
+                                                                                                             Held − 600
+                Brand C · Meesho
+                                                                                                                      ₹
+                                                                                                             Payable 5,800
+                all claimed                                 Reviews due 3 today
+                                                                                                             Health score
+               How many?                                    Upload proof                                     78 ↓ 4 · 2 proofs late
+                                                            Backup if Telegram is down
+                                  – 10 +                                                                     KYC   ✓ approved
+
+
+
+
+                                           Installable web app (PWA). Proposed layout; numbers are examples.
+
+
+
+shotlin                                             DigiDab × Shotlin · Product and system plan · Confidential                        19 / 28
+ 19 · WIREFRAME · TELEGRAM
+
+
+What agents see in the group and in their DM
+                      Perfora Orders (Dec) · group                                    DigiDab bot · DM
+                              [order screenshot]                                        8:00 PM You accepted 10 orders and sent
+                                                                                        6. 4 pending, deadline 10 PM.
+                              ✓                 ₹
+                       Saved 403-5521…-77 · 499 · Perfora
+                       Toothpaste · buyer R. Sharma · Vanshika                                     Perfora ka kitna bacha?
+
+                              [order screenshot]                                        Perfora Amazon mein 8 slots bache hain
+                                                                                        ₹
+                                                                                        ( 499 each). Aapke 4 orders pending hain,
+                       Not saved Order ID already submitted on                          10 PM tak bhej dijiye.
+                       17 Dec. Send a different order.
+                                                                                                   Mera payment kab aayega?
+                              [blurry screenshot]
+                                                                                        ₹5,800 payable hai. Friday payout run mein
+                       Can’t read Order ID not visible. Retake                          aayega. 1 review overdue hai, use post
+                       without cropping the top.                                        karne par ₹600 aur release hoga.
+
+                                                                                        My tasks      Reviews due   Payout
+
+
+
+
+shotlin                                               DigiDab × Shotlin · Product and system plan · Confidential                     20 / 28
+ 20 · WHAT WE RECOMMEND ADDING
+
+
+
+Eight add-ons we built in, beyond what you
+asked for
+ Brand order reconciliation          Risk score + manual queue                    Image fingerprint                Web upload backup
+ Match every order ID to the         Low risk passes, doubtful proofs             Stops the same screenshot        Work continues when Telegram
+ brand’s Seller Central / Seller     go to an admin.                              being paid twice.                is blocked.
+ Hub export before payout.
+
+
+ Scheduled nudges                    API usage + spend cap                        Self-improvement loop            Brand viewer login
+ 8 PM, 9:30 PM, day 15, day 17.           ₹
+                                     Daily bill per model, alert at               Sonnet 5.5 learns from misses;   Optional read-only portal for
+ No AI cost.                         80%.                                         admin approves.                  brands.
+
+
+
+  One vision API for live extraction, as Yash preferred: Qwen4-35B-A3B through one OpenRouter key, with free OCR in front of it. No
+  double extraction, no second bill.
+
+
+
+
+shotlin                                             DigiDab × Shotlin · Product and system plan · Confidential                                     21 / 28
+ 21 · SCORES AND STACK
+
+
+
+Transparent health scores on a simple
+TypeScript stack
+                                                                               Part                              Choice
+  Agent health score (proposed)
+                                                                               Dashboard + agent portal          Next.js, Tailwind, Recharts; portal as an installable app
+          40% on time            30% reviews     20% cancels    10%
+                                                                               Backend                           Node.js + TypeScript (NestJS), Socket.IO live feed
+  Proofs on time · reviews completed · low cancellation · proofs
+  accepted first time. Agents see why their score changed.                     Telegram bot                      grammY, webhook mode
+
+                                                                               Jobs                              Redis + BullMQ: extract, sync, notify, schedule
+
+  Brand health score (proposed)                                                OCR service                       Python FastAPI + PP-OCRv6 (CPU)
+
+  Paid on time against its terms (30, 45, 60 or 90 days) · buffer              AI                                OpenRouter (live) · Claude API batch (coach)
+  remaining · review completion · cancellation rate. Feeds the “top
+  brand churn risk” list.                                                      Database                          PostgreSQL 16
+
+                                                                               Files                             WebP on KVM4 disk, to Cloudflare R2 after 90 days
+
+                                                                               Deploy                            Docker Compose on KVM4, Caddy HTTPS, daily backup,
+                                                                                                                 Uptime Kuma
+
+                                                                               Access                            Roles, 2FA for admins, encrypted API keys
+
+shotlin                                                 DigiDab × Shotlin · Product and system plan · Confidential                                                    22 / 28
+  22 · RUNNING COST PER ORDER
+
+
+Each order costs under 1 paisa in AI: about ₹0.007
+   1 · ORDER IMAGE                                          2 · REVIEW IMAGE (DAY 15)                                       PER ORDER, BOTH IMAGES
+
+
+   ₹0.0016                                          +       ₹0.0053                                                     =   ₹0.007
+   PP-OCRv6 reads it free on your server.                   Every review proof gets one Qwen4                               Even if every order image needed AI:
+                             ₹
+   Only ~30% need Qwen4 ( 0.005 each),                      check: review live, stars, right product.                       ₹                            ₹
+                                                                                                                             0.011. Server already owned: 0.
+   so the average is tiny.
+
+
+ Orders                                                           Images           AI cost         ₹0 for the rest
+ 1,000 orders (one day at 1,000/day)                               2,000                ₹
+                                                                                       ~ 7         KVM4 server (already bought), OCR, Telegram bot and alerts,
+                                                                                                   Google Sheets API, nudges, dashboard, all calculations.
+ 30,000 orders (a month at 1,000/day)                             60,000            ₹
+                                                                                    ~ 210
+
+ 60,000 orders (a month at 2,000/day)                           1,20,000           ~₹420
+
+ 1,00,000 orders                                               2,00,000            ~₹690
+
+                                                                                                                                                ₹
+Qwen4-35B-A3B on OpenRouter: $0.02 / $0.15 per million input / output tokens, ~1,500 + 150 tokens per image, +10% retries · 19 Dec 2026, $1 = 92.31. The ~30% AI
+share for order images is measured in the pilot.
+
+
+
+
+shotlin                                                    DigiDab × Shotlin · Product and system plan · Confidential                                              23 / 28
+  23 · OPTIONAL EXTRAS, PRICED PER USE
+
+
+
+Switch these on only if you want them. Not
+part of the per-order cost
+    OPTIONAL                                                                                    OPTIONAL
+
+
+   Agent free-text chat · DeepSeek V4 Flash                                                   Owner’s assistant · DeepSeek V4 Pro
+    ₹
+   ~ 0.06 per message. Buttons and commands are free. Capped at 30                             ₹
+                                                                                              ~ 1.2 per question. Dashboard and reports are free; this is only for
+   messages per agent per day. Example: 50 agents × 10 messages a day                                                               ≈₹
+                                                                                              typed questions. Example: 30 a day 1,070 a month.
+   ≈₹900 a month.
+
+
+    HARDENING ONLY                                                                              OPTIONAL
+
+
+   Self-improvement · Claude Sonnet 5.5                                                       WhatsApp alerts to admins
+    ₹                        ₹
+   ~ 25 per nightly run, ~ 100 per weekly review. Switched on while                           ₹0.115 + GST per message (Meta). Telegram alerts are free, so this is
+                                                          ₹
+   we harden the system, then off most of the time: 0 when off.                               only if admins prefer WhatsApp. ~₹245 a month for ~1,800 alerts.
+
+
+Each extra has its own on/off switch and daily cap in Settings, and every call is logged with its rupee cost under Settings › API usage.
+
+
+
+
+shotlin                                                        DigiDab × Shotlin · Product and system plan · Confidential                                            24 / 28
+ 24 · WHERE COST CAN RISE
+
+
+
+Eight things that raise the bill, and the control
+for each
+ Big models                          High fallback rate                         Full-size images                  Retry loops
+ Gemini 3.5 Flash costs ~70×         Blurry, cropped or dark                    Tokens grow with pixels. Resize   A failing job can burn money.
+ Qwen4 per image. Small model        screenshots. One-page                      to ~1,000 px first.               Max 2 attempts, then manual
+ by default.                         screenshot guide; bot rejects                                                queue. Daily cap, alert at 80%.
+                                     with a reason.
+
+
+ Long chat history                   More agents chatting                       WhatsApp to agents                Disk filling up
+ Every message resends the           Grows with headcount. Buttons              ₹0.115 + GST each; marketing                        ≈
+                                                                                                                  1,20,000 images 18 GB a
+ chat. Last 6 messages + a           for top requests, 30 free-text             ₹0.86. Agents on Telegram,        month. WebP, archive to R2
+ short summary.                      msgs a day.                                WhatsApp for admins only.         after 90 days.
+
+
+
+  Every AI call is logged with model, tokens and rupee cost under Settings › API usage. You see the real bill daily, not at the end of the
+  month.
+
+
+shotlin                                           DigiDab × Shotlin · Product and system plan · Confidential                                   25 / 28
+ 25 · SETUP FACTS
+
+
+
+Six Telegram and Google facts that shape the
+design
+  Phone matching won’t work                       Bot must see every message                                   Link groups by ID
+  A bot sees a Telegram user ID, not a phone      Turn privacy mode off in BotFather, or make                  Names change. The admin types /link in a
+  number. Each agent taps /start and Share        the bot an admin of each brand group.                        new group and picks the campaign. The
+  contact once at onboarding. This also lets                                                                   Sheet is created and linked automatically.
+  the bot DM them.
+
+
+
+  Sheets write limits                             When Telegram is banned                                      File size
+  Rows are written in batches every 30            Agents upload in the web portal, or the                      Bots download files up to 20 MB, plenty for
+  seconds. Only “Delivered” is read back, every   admin uploads a Telegram Desktop export.                     screenshots.
+  15 minutes.                                     Duplicates dropped by order ID and
+                                                  fingerprint.
+
+
+
+
+shotlin                                           DigiDab × Shotlin · Product and system plan · Confidential                                            26 / 28
+ 26 · BEFORE WE BUILD
+
+
+
+Questions for DigiDab, and one risk to keep
+on record
+  Please confirm                                                                                    COMPLIANCE
+
+    Dashboard link, login, and what it’s    Today’s agents, orders a day, brands                   Platform and review rules
+    built with                              Admin alerts on Telegram only, or                      Brand-funded orders and reviews break Amazon’s and
+    50–100 real order and review            WhatsApp too                                           Flipkart’s seller and review policies, and can fall under
+    screenshots per platform                GST invoice format, TDS rate per                       India’s rules on fake online reviews (CCPA, BIS IS
+    Agent pay: salary, per order, or both   brand                                                  19000). This is DigiDab’s business risk. Our agreement
+    ₹
+    ( 15k–50k mentioned)                    Can brands share their order export                    places responsibility for how the platform is used with
+    Do brands get their own login?          for reconciliation?                                    DigiDab.
+    Where “Delivered” comes from            Approve the proposed health score
+                                            weights
+
+
+
+
+shotlin                                           DigiDab × Shotlin · Product and system plan · Confidential                                               27 / 28
+27 · NEXT STEPS
+
+
+
+Review this, tell us what to add, and we start
+DIGIDAB                          DIGIDAB TEAM                   YASH + SHOTLIN                         SHOTLIN
+
+Send access and                  Review the PRD and             Lock the AI plan                       Build
+samples                          deck                           Pilot PP-OCRv6 + Qwen4 on              Backend, bot, OCR service and
+Dashboard link and login, plus   Changes, add-ons, answers to   real screenshots. Confirm              dashboard wiring, in phases.
+real screenshots per platform.   the open questions.            accuracy, timing and cost.
+
+
+
+
+shotlin                                                                                      Sayan Mondal · Shotlin Digital Product Studio
+                                                                                                            sayan@opslin.com · shotlin.in
+

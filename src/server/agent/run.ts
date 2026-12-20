@@ -6,6 +6,11 @@ import { publishChange } from '../realtime';
 import { sendManualMessage } from '../services/messages/send';
 import { notifyWorkspace } from '../services/push';
 import { adminPhones, briefFounders, ringForLead } from './alert';
+import { handleCallWish } from '../voice/callback';
+import { asksToPay } from '../payments/asks';
+import { sendClosingPayment, sendPaymentRequest } from '../payments/send';
+import { closesDeal } from '../payments/close';
+import { handleBillingDetails, handleFounderDecision, handlePaymentClaim } from '../payments/claim';
 import { stopChasing } from './chase';
 import { asksForShop, SHOWCASE } from './showcase';
 import { askClaude, type Decision, type Turn } from './brain';
@@ -19,11 +24,32 @@ import { agentMode, isDeferral, readyToTalk, sendsTo, whyQuiet } from './policy'
 import { readyReply } from './ready';
 import { callDone, callRules, isClosed, readyTask, taskFor, toTurn, wantsAnotherCall } from './turns';
 import { transcribeVoiceNote } from './voice';
-import { welcomeFor } from './welcome';
+import { language, welcomeFor } from './welcome';
+import type { ExtraFields } from './brain';
+import { customFrom, modulesFrom, proposalMessage, type ProposalSpec } from '../proposals/spec';
+import { PENDING_TAG, latestProposal, makeProposal, proposalLink } from '../proposals/send';
+import { INTRO_TAG, introWelcome } from './intro-text';
 
 // Said when no good answer can be written, so nobody is left without a reply.
 const HOLDING = 'Ji sir, aapka message mil gaya 🙏 Main confirm karke aapko jaldi batata hu. Tab tak bataiye, aap kab se start karne ka soch rahe ho?';
 const STOPPED = 'Ji sir, ab hum aapko offer wale message nahi bhejenge. Kabhi zarurat ho to yahin likh dijiye.';
+
+// The proposal fields ride on the normal reply, so a proposal costs no extra AI call.
+const proposalFields: ExtraFields = {
+  proposal: { type: 'string', enum: ['none', 'offer', 'send'] },
+  proposalModules: { type: 'string' },
+  proposalVendor: { type: 'string', enum: ['single', 'multi', 'unknown'] },
+  proposalBusiness: { type: 'string' },
+  proposalCustom: { type: 'string' },
+};
+
+// Tells the founders a proposal went out. Their chat may be closed; then the CRM still has it.
+async function tellFounders(workspaceId: string, text: string, key: string) {
+  for (const phone of adminPhones()) {
+    const [founder] = await db.select({ id: leads.id }).from(leads).where(and(eq(leads.workspaceId, workspaceId), eq(leads.phone, phone))).limit(1);
+    if (founder) await sendManualMessage({ workspaceId, leadId: founder.id, body: text, clientIdempotencyKey: `${key}:${phone}` }).catch(() => undefined);
+  }
+}
 
 export type AgentJob = { workspaceId: string; leadId: string; messageId: string; voiceMediaId?: string };
 
@@ -76,6 +102,16 @@ export async function runAgent(job: AgentJob) {
     const message = rows.find((row) => row.id === job.messageId);
     // Only what WhatsApp itself delivered may command; anything written into the CRM another way may not.
     if (!message || message.direction !== 'inbound' || !message.providerId?.startsWith('wamid.')) return;
+    // "#P12 yes 2950" approves a payment; everything else goes to the owner assistant.
+    const verdict = await handleFounderDecision(job.workspaceId, lead, message.body).catch((error) => {
+      console.error('[payments] decision failed', error);
+      return 'I could not finish that payment step. Please check it in the CRM.';
+    });
+    if (verdict) {
+      await sendManualMessage({ workspaceId: job.workspaceId, leadId: lead.id, body: verdict, clientIdempotencyKey: `agent:owner:${job.messageId}` });
+      await db.insert(agentRuns).values({ id: randomUUID(), workspaceId: job.workspaceId, leadId: lead.id, messageId: job.messageId, mode, status: 'sent', question: message.body.slice(0, 200), reply: verdict.slice(0, 500), reason: 'payment decision', source: 'owner' }).onConflictDoNothing();
+      return;
+    }
     const said = job.voiceMediaId ? await transcribeVoiceNote(job.voiceMediaId).catch(() => null) : null;
     await runOwner(job, lead, said ?? (message.kind === 'text' ? message.body : `[${message.kind}]`), mode, sendsTo(mode, lead.phone));
     return;
@@ -91,6 +127,37 @@ export async function runAgent(job: AgentJob) {
     await db.update(leads).set({ tags: lead.tags }).where(eq(leads.id, lead.id));
   }
 
+  // A payment screenshot or "paid" goes to the founders; billing details after approval make the invoice.
+  if (!stop && newest && sendsTo(mode, lead.phone)) {
+    const item = { id: newest.id, kind: newest.kind, body: newest.body };
+    const handled = await handlePaymentClaim(job.workspaceId, lead, item).then(async (done) => done || (await handleBillingDetails(job.workspaceId, lead, item)))
+      .catch((error) => { console.error('[payments] failed', error instanceof Error ? error.message : error); return false; });
+    if (handled) {
+      await db.insert(agentRuns).values({ id: randomUUID(), workspaceId: job.workspaceId, leadId: lead.id, messageId: job.messageId, mode, status: 'sent', question: newest.body.slice(0, 500), reason: 'payment', source: 'ready' }).onConflictDoNothing();
+      return;
+    }
+  }
+
+  // A clear go-ahead from someone who has a proposal or invoice closes the deal: payment details go now.
+  if (!stop && sendsTo(mode, lead.phone) && newest?.kind === 'text' && closesDeal(newest.body)
+    && (await sendClosingPayment(job.workspaceId, lead.id).catch((error) => { console.error('[agent] closing payment failed', error instanceof Error ? error.message : error); return false; }))) {
+    await db.insert(agentRuns).values({ id: randomUUID(), workspaceId: job.workspaceId, leadId: lead.id, messageId: job.messageId, mode, status: 'sent', question: newest.body.slice(0, 500), reason: 'deal closed, payment sent', source: 'ready' }).onConflictDoNothing();
+    return;
+  }
+
+  // Asking how to pay gets the fixed QR and Pay button at once, without the AI.
+  if (!stop && sendsTo(mode, lead.phone) && newest?.kind === 'text' && asksToPay(newest.body)
+    && (await sendPaymentRequest(job.workspaceId, lead.id, `agent:pay:${job.messageId}`).catch((error) => { console.error('[agent] payment message failed', error instanceof Error ? error.message : error); return false; }))) {
+    await db.insert(agentRuns).values({ id: randomUUID(), workspaceId: job.workspaceId, leadId: lead.id, messageId: job.messageId, mode, status: 'sent', question: newest.body.slice(0, 500), reason: 'payment details sent', source: 'ready' }).onConflictDoNothing();
+    return;
+  }
+
+  // "Call me" or a tapped call permission: the AI calling agent takes it from here.
+  if (!stop && sendsTo(mode, lead.phone) && newest?.kind === 'text' && (await handleCallWish(job.workspaceId, lead, newest.body, job.messageId).catch(() => false))) {
+    await db.insert(agentRuns).values({ id: randomUUID(), workspaceId: job.workspaceId, leadId: lead.id, messageId: job.messageId, mode, status: 'sent', question: newest.body.slice(0, 500), reason: 'call requested', source: 'ready' }).onConflictDoNothing();
+    return;
+  }
+
   const spoken = job.voiceMediaId ? await transcribeVoiceNote(job.voiceMediaId).catch(() => null) : null;
   const turns: Turn[] = [...rows].reverse().map((row) =>
     toTurn(row.id === job.messageId && spoken ? { ...row, kind: 'text', body: `(voice note) ${spoken}` } : row),
@@ -103,7 +170,9 @@ export async function runAgent(job: AgentJob) {
   }
   // A common first message is answered from the cache. Its answer is written without the person's name.
   // A client we have never written to gets the package first. A failed send does not count as written.
-  const welcome = !lead.clientId && !rows.some((row) => row.direction === 'outbound' && row.state !== 'failed') ? welcomeFor(turns.filter((turn) => turn.from === 'customer')) : null;
+  // Someone a founder introduced with a template gets the full package with their first reply.
+  const introduced = stop ? null : introWelcome(lead.tags, turns);
+  const welcome = introduced ?? (!lead.clientId && !rows.some((row) => row.direction === 'outbound' && row.state !== 'failed') ? welcomeFor(turns.filter((turn) => turn.from === 'customer')) : null);
   const ready: Decision | null = stop ? { reply: STOPPED, group: 'not_buyer', handover: false, reason: 'asked to stop' } : (welcome ?? readyReply(turns));
   const shared = ready ? null : cacheableQuestion(turns);
   const cached = shared ? await cachedAnswer(shared).catch(() => null) : null;
@@ -124,7 +193,7 @@ export async function runAgent(job: AgentJob) {
   const showcase = !ready && asksForShop(unanswered) && !stopChasing(unanswered) && !turns.some((turn) => turn.text.includes('dealkr.com/home'));
   const showNote = showcase ? ' The Dealkr showcase with its links and demo login is sent just above your reply: point to it in one line and paste no Dealkr link yourself.' : '';
   const task = priceNote + showNote + ' ' + base + callRules(turns, isDeferral(unanswered), wantsTalk) + callDone(call?.outcome, call?.outcomeAt, call?.outcomeNote ?? '', call?.proposal);
-  const ask = (model?: string) => askClaude(name, turns, task, undefined, model).catch(() => askClaude(name, turns, task, undefined, model));
+  const ask = (model?: string) => askClaude(name, turns, task, undefined, model, undefined, proposalFields).catch(() => askClaude(name, turns, task, undefined, model, undefined, proposalFields));
   let decision: Decision = ready ?? cached ?? (await ask().catch((error: Error) => holding(`AI failed: ${error.message.slice(0, 120)}`)));
   let blocked = checkReply(decision.reply, allowed) ?? (decision.followUp ? checkReply(decision.followUp) : null);
   // If the cheaper model wrote something the safety check refuses, the stronger one gets one try.
@@ -142,6 +211,30 @@ export async function runAgent(job: AgentJob) {
   if ((await quietReason(job)).reason) return;
 
   const wantsSend = sendsTo(mode, lead.phone);
+  const tongue = language(turns.filter((turn) => turn.from === 'customer').map((turn) => turn.text).find((text) => !text.startsWith('[')) ?? '');
+  // A proposal goes only when they asked for one, said yes to our offer, or want a change to the one they have.
+  let proposalUrl = '';
+  if (wantsSend && !ready && !cached && decision.model !== 'none' && decision.proposal === 'send') {
+    const before = await latestProposal(job.workspaceId, lead.id);
+    const ours = [...turns].reverse().find((turn) => turn.from === 'shotlin')?.text ?? '';
+    const asked = /proposal|quotation|\bquote\b|prastav|প্রস্তাব|प्रस्ताव/i.test(unanswered) || (/proposal/i.test(ours) && /[?？]/.test(ours));
+    const modules = modulesFrom(String(decision.proposalModules ?? ''));
+    const vendor = decision.proposalVendor === 'single' || decision.proposalVendor === 'multi' ? decision.proposalVendor : before?.spec.vendor;
+    const custom = customFrom(String(decision.proposalCustom ?? ''));
+    const spec = vendor ? { client: lead.name.startsWith('+') ? 'Sir' : lead.name, business: String(decision.proposalBusiness ?? '').slice(0, 140) || before?.spec.business || '', vendor, modules: modules.length ? modules : before?.spec.modules ?? [], custom: custom.length ? custom : before?.spec.custom ?? [] } as ProposalSpec : null;
+    const changed = before && spec ? `${before.spec.vendor}${before.spec.modules}${before.spec.custom}` !== `${spec.vendor}${spec.modules}${spec.custom}` : false;
+    if (spec?.modules.length && (asked || changed)) {
+      try {
+        const made = await makeProposal(job.workspaceId, lead.id, spec, tongue);
+        decision.followUp = made.message;
+        proposalUrl = made.url;
+        if (!decision.reply.trim()) { decision.reply = made.message; decision.followUp = undefined; }
+      } catch (error) {
+        console.error('[agent] proposal failed', error);
+        decision = holding(`proposal failed: ${error instanceof Error ? error.message.slice(0, 100) : 'unknown'}`);
+      }
+    }
+  }
   let status = wantsSend ? 'sent' : 'shadow';
   let note = decision.reason;
   if (wantsSend) {
@@ -156,6 +249,19 @@ export async function runAgent(job: AgentJob) {
         await left(sent.messageId);
         await sendManualMessage({ workspaceId: job.workspaceId, leadId: lead.id, body: decision.followUp, clientIdempotencyKey: `agent:${job.messageId}:2` });
       }
+      // The package went out: from now on the chat is an ordinary one.
+      if (introduced) await db.update(leads).set({ tags: lead.tags.filter((tag) => !tag.startsWith(INTRO_TAG)) }).where(eq(leads.id, lead.id));
+      // A proposal a founder made while the chat was closed goes now that they wrote.
+      if (lead.tags.includes(PENDING_TAG)) {
+        const pending = await latestProposal(job.workspaceId, lead.id);
+        await db.update(leads).set({ tags: lead.tags.filter((tag) => tag !== PENDING_TAG && !tag.startsWith(INTRO_TAG)) }).where(eq(leads.id, lead.id));
+        if (pending) {
+          proposalUrl = await proposalLink(job.workspaceId, lead.id, pending.doc.id);
+          await left(sent.messageId);
+          await sendManualMessage({ workspaceId: job.workspaceId, leadId: lead.id, body: proposalMessage({ ...pending.spec, client: lead.name }, proposalUrl, tongue), clientIdempotencyKey: `agent:${job.messageId}:proposal` });
+        }
+      }
+      if (proposalUrl) await tellFounders(job.workspaceId, `📄 Proposal sent to ${lead.name} (${lead.phone}).\nCRM: https://crm.shotlin.in/inbox?leadId=${lead.id}\nTheir link: ${proposalUrl}`, `agent:alert:proposal:${job.messageId}`);
     } catch (error) {
       status = 'failed';
       note = error instanceof Error ? error.message : 'could not send';

@@ -1,12 +1,9 @@
+import { allPriceAmounts } from '../proposals/pricing';
+
 // The last check before a message leaves: what the model wrote is not trusted on its own.
-const allowedRupees = new Set([599]);
-for (let modules = 1; modules <= 6; modules += 1) {
-  // Single vendor 3,000 / 30,000; multi vendor 5,000 / 50,000.
-  for (const base of [3_000, 30_000, 5_000, 50_000]) {
-    allowedRupees.add(base * modules);
-    allowedRupees.add((base * modules * 118) / 100);
-  }
-}
+// Every amount the price rule can produce (src/server/proposals/pricing.ts), the ₹599 fix plan,
+// and the old single vendor ₹3,000 a month that some clients already have.
+const allowedRupees = new Set([599, 3_000, 3_540, ...allPriceAmounts()]);
 
 const demoPassword = 'Admin@123';
 

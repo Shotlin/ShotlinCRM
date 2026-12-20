@@ -1,0 +1,1 @@
+{"name":"shotlin-crm-operations","private":true,"version":"1.0.0","scripts":{"test":"node scripts/selftest.cjs","quote":"node --import tsx scripts/fullmart/quote.ts"},"dependencies":{"tsx":"4.23.15","pdfkit":"0.20.2","fontkit":"2.0.4","pdf-lib":"1.17.1","playwright-core":"1.64.1"}}

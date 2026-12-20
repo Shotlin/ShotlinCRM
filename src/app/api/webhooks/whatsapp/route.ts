@@ -13,6 +13,7 @@ import { notifyWorkspace } from '@/server/services/push';
 import { applyCallStatus, getCall, recordCallEnded, recordIncomingCall, storeCallAnswer } from '@/server/services/calls';
 import { publishChange } from '@/server/realtime';
 import { queueAgentJob } from '@/server/queues';
+import { offerCallToAgent } from '@/server/voice/channel';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -143,6 +144,9 @@ export async function POST(request: NextRequest) {
       if (call.sdpAnswer) await storeCallAnswer(connection.workspaceId, call.id, call.sdpAnswer);
     } else if (call.event === 'connect') {
       await recordIncomingCall(connection.workspaceId, { id: call.id, phone: call.phone, name: call.name, sdpOffer: call.sdpOffer, startedAt: call.timestamp });
+      // The AI calling agent may take it; if it does, the call stops ringing in the CRM.
+      await offerCallToAgent({ workspaceId: connection.workspaceId, callId: call.id, phone: call.phone, name: call.name, sdpOffer: call.sdpOffer })
+        .catch((error) => console.warn('[voice] could not offer call', error instanceof Error ? error.message : error));
       void notifyWorkspace(connection.workspaceId, {
         title: `Incoming WhatsApp call`,
         body: `${call.name || `+${call.phone}`} is calling. Open the app to answer.`,

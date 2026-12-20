@@ -21,7 +21,7 @@ describe('quoted prices', () => {
     const quoted = amountsIn('45,000 and 1.5 lakh for phase two');
     expect(checkReply('Sir, ₹45,000 + GST (₹53,100).', quoted)).toBeNull();
     expect(checkReply('Phase two ₹1.5 lakh.', quoted)).toBeNull();
-    expect(checkReply('Sir, ₹40,000 me ho jayega.', quoted)).toContain('price not in the price list');
+    expect(checkReply('Sir, ₹42,000 me ho jayega.', quoted)).toContain('price not in the price list');
     expect(checkReply('Sir, ₹45,000.')).toContain('price not in the price list');
   });
 });

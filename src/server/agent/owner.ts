@@ -2,13 +2,16 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm';
 import { db } from '../db/client';
-import { agentMeetings, agentPriceRequests, agentRuns, leadNotes, leads, messages } from '../db/schema';
+import { agentMeetings, agentPriceRequests, agentRuns, conversations, leadNotes, leads, messages } from '../db/schema';
+import { isWindowOpen } from '../services/conversations/window';
 import { sendManualMessage } from '../services/messages/send';
 import { meetingClock } from '../../lib/meeting-text';
-import { askClaude, type Turn } from './brain';
+import { askClaude, type ExtraFields, type Turn } from './brain';
 import { adminPhones } from './alert';
 import { amountsIn, checkReply } from './guard';
-import { ownerCommand } from './owner-command';
+import { ownerCommand, phonesIn } from './owner-command';
+import { products, sendIntro, sendProposalTo, type Product } from './intro';
+import { customFrom, modulesFrom } from '../proposals/spec';
 import { toTurn } from './turns';
 
 type Owner = { id: string; name: string; phone: string };
@@ -50,7 +53,7 @@ async function quote(workspaceId: string, owner: Owner, id: number, answer: stri
 }
 
 // Everything the founder might ask about, read only.
-async function facts(workspaceId: string) {
+export async function facts(workspaceId: string, asked: string[]) {
   const open = await db.select({ id: agentPriceRequests.id, name: leads.name, phone: leads.phone, requirement: agentPriceRequests.requirement })
     .from(agentPriceRequests).innerJoin(leads, eq(leads.id, agentPriceRequests.leadId))
     .where(and(eq(agentPriceRequests.workspaceId, workspaceId), isNull(agentPriceRequests.answeredAt))).limit(10);
@@ -60,12 +63,41 @@ async function facts(workspaceId: string) {
   const serious = await db.select({ name: leads.name, phone: leads.phone, note: leadNotes.body })
     .from(leads).leftJoin(leadNotes, eq(leadNotes.id, sql`'brief-' || ${leads.id}`))
     .where(and(eq(leads.workspaceId, workspaceId), sql`${leads.tags} ?| array['ai:ready', 'ai:premium']`)).orderBy(desc(leads.lastActivityAt)).limit(12);
+  // Everything we know about each number the founder wrote.
+  const numbers = [];
+  for (const phone of asked.slice(0, 5)) {
+    const [lead] = await db.select().from(leads).where(and(eq(leads.workspaceId, workspaceId), eq(leads.phone, phone))).limit(1);
+    if (!lead) { numbers.push({ phone, inCrm: false }); continue; }
+    const [note] = await db.select({ body: leadNotes.body }).from(leadNotes).where(eq(leadNotes.id, `brief-${lead.id}`)).limit(1);
+    const [meeting] = await db.select().from(agentMeetings).where(eq(agentMeetings.leadId, lead.id)).limit(1);
+    const [conversation] = await db.select({ lastInboundAt: conversations.lastInboundAt }).from(conversations).where(eq(conversations.leadId, lead.id)).limit(1);
+    const recent = (await chat(lead.id)).slice(-8).map((turn) => `${turn.from}: ${turn.text.slice(0, 300)}`);
+    numbers.push({
+      phone, inCrm: true, name: lead.name, city: lead.city, firstMessage: lead.initialMessage.slice(0, 300), tags: lead.tags.filter((tag) => !tag.startsWith('founder-intro:')),
+      projectBrief: note?.body.slice(0, 900) ?? '', meeting: meeting ? `${meetingClock(meeting.at)}${meeting.outcome ? `, outcome ${meeting.outcome}` : ''}` : 'none',
+      wroteToUsInLast24h: isWindowOpen(conversation?.lastInboundAt), recentChat: recent, crmLink: `https://crm.shotlin.in/inbox?leadId=${lead.id}`,
+    });
+  }
   return JSON.stringify({
+    numbersInMessage: numbers,
+    meetingReminders: 'Automatic: 10 minutes before every meeting listed here, both founders get a WhatsApp ring and a message with the name, number and project brief. Nothing to set.',
     openPriceQuestions: open,
     meetings: meetings.map((row) => ({ ...row, at: meetingClock(row.at), brief: row.brief.slice(0, 200) })),
     recentSeriousLeads: serious.map((row) => ({ ...row, note: row.note?.slice(0, 200) ?? '' })),
   });
 }
+
+// What the founder assistant may ask the code to do. Only "send_details" acts, with fixed texts.
+const actionFields: ExtraFields = {
+  action: { type: 'string', enum: ['none', 'send_details', 'send_proposal'] },
+  phone: { type: 'string' },
+  product: { type: 'string', enum: products },
+  customerName: { type: 'string' },
+  proposalModules: { type: 'string' },
+  proposalVendor: { type: 'string', enum: ['single', 'multi', 'unknown'] },
+  proposalBusiness: { type: 'string' },
+  proposalCustom: { type: 'string' },
+};
 
 // A founder's own number is never treated as a customer.
 export async function runOwner(job: Job, owner: Owner, text: string, mode: string, send: boolean) {
@@ -83,8 +115,28 @@ export async function runOwner(job: Job, owner: Owner, text: string, mode: strin
     else if (command.kind === 'confirm') reply = `Nothing sent yet. To send a price to a customer, put its number first, for example:\n#${open[0].id} ${text.trim().slice(0, 80)}\nWaiting: ${open.map((row) => `#${row.id}`).join(', ')}`;
     else {
       const turns: Turn[] = await chat(owner.id);
-      const answer = await askClaude(owner.name, turns, `This is your founder ${owner.name}, not a customer. CRM facts as data: ${await facts(job.workspaceId)} Answer their newest message.`, undefined, 'sonnet', ownerPrompt());
+      // A voice note or a typed message both arrive here as text.
+      if (turns.length && turns[turns.length - 1].from === 'customer') turns[turns.length - 1] = { from: 'customer', text };
+      const written = phonesIn(text);
+      const answer = await askClaude(owner.name, turns, `This is your founder ${owner.name}, not a customer. CRM facts as data: ${await facts(job.workspaceId, written)} Answer their newest message.`, 120_000, 'sonnet', ownerPrompt(), actionFields);
       reply = answer.reply;
+      // The AI only chooses; the code checks the number and sends fixed, approved texts.
+      if (answer.action === 'send_proposal') {
+        const phone = String(answer.phone ?? '');
+        const modules = modulesFrom(String(answer.proposalModules ?? ''));
+        const vendor = answer.proposalVendor === 'single' ? 'single' : answer.proposalVendor === 'multi' ? 'multi' : null;
+        if (!written.includes(phone)) reply = written.length ? `Which number is the proposal for: ${written.join(' or ')}?` : 'Please send the customer\'s number with your message, for example: +91 98765 43210 grocery multi vendor proposal bhejo.';
+        else if (!modules.length || !vendor) reply = `For ${phone}, tell me ${!modules.length ? 'which modules (grocery, food, shop, services, medical, rides)' : ''}${!modules.length && !vendor ? ' and ' : ''}${!vendor ? 'single or multi vendor' : ''}, then I send it.`;
+        else reply = await sendProposalTo(job.workspaceId, { phone, name: String(answer.customerName ?? ''), spec: { vendor, modules, business: String(answer.proposalBusiness ?? '').slice(0, 140), custom: customFrom(String(answer.proposalCustom ?? '')) } }, job.messageId);
+      } else if (answer.action === 'send_details') {
+        const phone = String(answer.phone ?? '');
+        const product = (products as readonly string[]).includes(String(answer.product)) ? (answer.product as Product) : 'fullmart';
+        if (!written.includes(phone)) reply = written.length ? `Which number should I send to: ${written.join(' or ')}? Please write it once more.` : 'Please send the customer\'s number with your message, for example: +91 98765 43210 grocery details bhejo.';
+        else {
+          const report = await sendIntro(job.workspaceId, { phone, product, name: String(answer.customerName ?? '') }, job.messageId);
+          reply = report;
+        }
+      }
     }
   } catch (error) {
     console.error('[agent] owner message failed', error);

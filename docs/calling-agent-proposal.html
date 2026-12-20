@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shotlin calling agent proposal</title>
+<meta name="claude:search" content="A proposal for a self-built AI phone and WhatsApp calling agent for a software studio, with architecture, per-minute cost comparison against a hosted voice agent, after-call automation from proposal to onboarding, a four-week plan and the decisions needed. Engineering datasheet style with a blue title strip, a call-flow diagram and cost bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#eef2ff);--soft:light-dark(#4a5368,#a9b3cc);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf3,#26304d);--cobalt:#1240e0;--hot:light-dark(#e4002b,#ff5470);--ok:light-dark(#0a7a45,#3ad08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.05}
+h2{font-size:clamp(22px,3vw,30px);margin-top:.2em}
+h3{font-size:18px}
+p{margin:0 0 1em;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--cobalt);color:#fff}
+.strip p{color:#e3e9ff}
+.zone{background:var(--zone)}
+.lede{font-size:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px}
+.strip .panel{background:#0b2db0;border-color:#3c64f0;color:#fff}
+.big{font:700 clamp(34px,6vw,58px)/1 "Space Grotesk",sans-serif}
+.small{font-size:14px;color:var(--soft)}
+.strip .small{color:#c9d5ff}
+nav.scroll{display:flex;gap:18px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+nav a{color:var(--cobalt);text-decoration:none;font-weight:600;font-size:15px}
+:root[data-theme=dark] nav a{color:#8aa6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav a{color:#8aa6ff}}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.bars{display:grid;gap:12px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 70px;gap:12px;align-items:center}
+.track{background:rgba(255,255,255,.18);border-radius:6px;height:30px;overflow:hidden}
+.fill{height:100%;border-radius:6px;background:#fff}
+.fill.now{background:#ff8a8a}
+.num{font:700 20px "Space Grotesk",sans-serif;text-align:end}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;background:var(--zone)}
+td.r,th.r{text-align:end;white-space:nowrap}
+tr.total td{font-weight:700}
+ol,ul{padding-inline-start:1.2em;margin:0 0 1em}
+li{margin-bottom:.4em;max-width:72ch}
+.steps{display:grid;gap:12px;counter-reset:s}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.step b.n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--cobalt);color:#fff;font:700 18px "Space Grotesk",sans-serif}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--zone);border:1px solid var(--line)}
+.tag.hot{color:var(--hot);border-color:var(--hot)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+svg text{font-family:Inter,sans-serif}
+.flow{width:100%;height:auto;display:block}
+.ask li{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,1fr) 64px}.bar .track{grid-column:1/-1;grid-row:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band strip">
+<div class="wrap grid2">
+<div>
+<p class="small">Proposal from your engineering and sales team · 19 Dec 2026</p>
+<h1>Build our own calling agent: about ₹1.2 a minute on phone, ₹0.8 on WhatsApp, instead of ₹3.90</h1>
+<p class="lede">The same brain as your WhatsApp agent, on calls. It picks up every call, explains FullMart like you do (simply or technically), qualifies the lead, sends demos while talking, and after the call drafts the proposal for your one-tap approval. Then the agreement, payment and onboarding run on their own.</p>
+<p><b>What I need from you:</b> four decisions at the end of this page, and 5 to 10 recordings of your own sales calls.</p>
+</div>
+<div class="panel">
+<h3>Cost per minute of talk</h3>
+<div class="bars" id="bars"></div>
+<p class="small" style="margin-top:12px">Sarvam's own agent rate is from sarvam.ai (pay as you go). Our figures are estimates from Sarvam and Claude price lists; the full working is below.</p>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#why">Why now</a><a href="#flow">How it works</a><a href="#cost">Cost</a><a href="#skills">On the call</a><a href="#after">After the call</a><a href="#brain">Which AI</a><a href="#plan">Plan</a><a href="#risks">Risks</a><a href="#decide">Decide</a>
+</nav>
+
+<section class="band" id="why">
+<div class="wrap grid2">
+<div>
+<h2>The problem we are solving</h2>
+<ul>
+<li><b>Calls are being lost.</b> Your number +91 79714 14184 is active in Sarvam (through Vobiz), but it shows no group or agent assigned. That is the most likely reason calls are not being received. I have not tested it with a live call.</li>
+<li><b>The hosted agent is costly.</b> Sarvam Samvaad charges ₹3.50 a minute plus ₹0.20 per 30 seconds for the phone line: ₹3.90 a minute. At 3,000 minutes a month that is about ₹11,700.</li>
+<li><b>Your time goes into calls.</b> From the CRM: many meetings, the same questions every time, missed rings, and proposals written by hand. Leads wait, and some go cold.</li>
+<li><b>It does not know our business.</b> A hosted agent does not share the CRM, the WhatsApp agent's knowledge, the price rules or the founder price-question flow you already have.</li>
+</ul>
+</div>
+<div class="panel zone">
+<h3>Why build it ourselves</h3>
+<p>We already have most of the parts: the WhatsApp agent's knowledge base, the price rules and safety checks, founder price questions, meeting booking, the CRM, agreements and signing, and WhatsApp calling. A calling agent is mainly a voice layer on top of what is already working.</p>
+<p style="margin:0"><span class="tag ok">About 65 to 80% cheaper per minute</span> <span class="tag">One brain for WhatsApp, Instagram and calls</span></p>
+</div>
+</div>
+</section>
+
+<section class="band zone" id="flow">
+<div class="wrap">
+<h2>How a call works</h2>
+<p>Every part is either open source on our own server or a pay-per-use API, with no monthly agent subscription.</p>
+<svg class="flow" viewBox="0 0 1000 250" role="img" aria-label="Call flow: caller to phone line to our server, where speech to text, the Claude brain and text to speech run in a loop, with CRM tools on the side">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1240e0"/></marker></defs>
+<g fill="none" stroke="#1240e0" stroke-width="2.5" marker-end="url(#ar)">
+<path d="M120 110H175"/><path d="M325 110H380"/><path d="M520 110H560"/><path d="M700 110H740"/>
+<path d="M810 150V200H250V150"/><path d="M630 150V185"/>
+</g>
+<g font-size="15">
+<rect x="10" y="70" width="110" height="80" rx="12" fill="#ffffff" stroke="#1240e0" stroke-width="2"/>
+<text x="65" y="106" text-anchor="middle" font-weight="700" fill="#0b0f1a">Customer</text><text x="65" y="128" text-anchor="middle" fill="#4a5368">phone / WhatsApp</text>
+<rect x="175" y="70" width="150" height="80" rx="12" fill="#ffffff" stroke="#1240e0" stroke-width="2"/>
+<text x="250" y="102" text-anchor="middle" font-weight="700" fill="#0b0f1a">Phone line</text><text x="250" y="122" text-anchor="middle" fill="#4a5368">Vobiz number or</text><text x="250" y="140" text-anchor="middle" fill="#4a5368">WhatsApp call (free in)</text>
+<rect x="380" y="70" width="140" height="80" rx="12" fill="#1240e0"/>
+<text x="450" y="104" text-anchor="middle" font-weight="700" fill="#fff">Ears</text><text x="450" y="126" text-anchor="middle" fill="#e3e9ff">Sarvam speech to text</text>
+<rect x="560" y="60" width="140" height="90" rx="12" fill="#0b0f1a"/>
+<text x="630" y="98" text-anchor="middle" font-weight="700" fill="#fff">Brain</text><text x="630" y="120" text-anchor="middle" fill="#c9d5ff">Claude + our</text><text x="630" y="138" text-anchor="middle" fill="#c9d5ff">knowledge</text>
+<rect x="740" y="70" width="140" height="80" rx="12" fill="#1240e0"/>
+<text x="810" y="104" text-anchor="middle" font-weight="700" fill="#fff">Voice</text><text x="810" y="126" text-anchor="middle" fill="#e3e9ff">Sarvam Bulbul</text>
+<rect x="545" y="185" width="170" height="50" rx="10" fill="#eef2ff" stroke="#1240e0" stroke-width="2"/>
+<text x="630" y="215" text-anchor="middle" font-weight="600" fill="#0b0f1a">CRM tools</text>
+<text x="420" y="225" text-anchor="middle" fill="#4a5368">reply audio back to the caller</text>
+<text x="905" y="104" fill="#4a5368">under 1</text><text x="905" y="124" fill="#4a5368">second</text>
+</g>
+</svg>
+<div class="grid3" style="margin-top:20px">
+<div class="panel"><h3>Phone line</h3><p class="small" style="margin:0">The Vobiz number connects to our server by SIP, using LiveKit (open source; Vobiz lists it as a supported integration). WhatsApp calls already reach the CRM today. Calls a customer starts on WhatsApp cost us nothing for the line.</p></div>
+<div class="panel"><h3>Ears and voice</h3><p class="small" style="margin:0">Sarvam Saaras for speech to text and Sarvam Bulbul for the voice: made for Hindi, Hinglish, Bengali and 9 more Indian languages. We send audio only while the caller speaks, and keep fixed lines as ready recordings.</p></div>
+<div class="panel"><h3>Brain</h3><p class="small" style="margin:0">Claude, with the same knowledge file as the WhatsApp agent plus your call style. It can use tools during the call: look up the lead, send a demo on WhatsApp, book the meeting, ask a founder for a price, and save the brief.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="cost">
+<div class="wrap">
+<h2>Cost per minute, line by line</h2>
+<p>Assumptions: in a typical sales minute the caller talks about half the time and the agent talks about 24 seconds (around 310 characters of Hinglish). Prices are pay-as-you-go, without GST.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Part</th><th>How it is billed</th><th class="r">Phone, first version</th><th class="r">Phone, tuned</th><th class="r">WhatsApp call, tuned</th></tr></thead>
+<tbody id="costrows"></tbody>
+</table>
+</div>
+<p class="small" style="margin-top:10px">Sources: Sarvam API price list (speech to text ₹0.49 a minute, Bulbul V4 Flash ₹2.00 per 1,000 characters), Sarvam voice agent page (₹3.50 a minute, telephony ₹0.20 per 30 seconds), Claude API price list (Haiku 5.5 at $0.10 and $0.50 per million tokens). Direct Vobiz rates for India are quoted on request, so the phone line uses Sarvam's ₹0.40 until we ask. Claude cost converted at about ₹85 a dollar.</p>
+
+<h3 style="margin-top:28px">What that means each month</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Minutes a month</th><th class="r">Sarvam agent today</th><th class="r">Ours on phone</th><th class="r">Ours on WhatsApp</th><th class="r">You save (phone)</th></tr></thead>
+<tbody id="monthrows"></tbody>
+</table>
+</div>
+<p><b>Under ₹1 a minute:</b> we reach it on WhatsApp calls from the start. On a normal phone line it needs one of two things: a direct Vobiz rate below ₹0.40, or Sarvam's Pro plan (₹9,999 a month, all returned as credits), which lowers speech prices. I won't promise ₹1 on phone until Vobiz quotes us.</p>
+</div>
+</section>
+
+<section class="band zone" id="skills">
+<div class="wrap grid2">
+<div>
+<h2>What it does on a call</h2>
+<p>It is built as three skills in one voice, learned from your own calls.</p>
+<div class="steps">
+<div class="step"><b class="n">1</b><div><h3>Sales and marketing</h3><p style="margin:0">Greets in the caller's language and finds the business, city, single or multi vendor, modules and start date. It sells on real benefits, handles "too costly" with the monthly plan, never chases someone who says no, and offers a call with a founder only to serious people.</p></div></div>
+<div class="step"><b class="n">2</b><div><h3>Engineer</h3><p style="margin:0">Explains the customer app, vendor app, rider app and dashboard, ownership and source code, servers, Play Store, payments and APIs. It explains simply to a shop owner and in technical terms to a developer. For any software asked for, it says yes and asks what it must do.</p></div></div>
+<div class="step"><b class="n">3</b><div><h3>Founder thinking</h3><p style="margin:0">Negotiates within your rules. Fixed prices it gives itself. A custom price or discount goes to you as the WhatsApp price question you already use, and it tells the caller the exact price will come on WhatsApp shortly. It never invents a figure.</p></div></div>
+</div>
+</div>
+<div>
+<h3>Taught from your calls</h3>
+<p>Send 5 to 10 recordings or transcripts of calls you handled well. I turn them into a style guide: how you open, how you explain, which words you use, how you close. That goes beside the WhatsApp knowledge, so every channel says the same thing.</p>
+<h3>During the call it can</h3>
+<ul>
+<li>Open the lead in the CRM and see the WhatsApp chat history</li>
+<li>Send the demo, Dealkr proof or restaurant app on WhatsApp while still talking</li>
+<li>Book the meeting and ring you, as today</li>
+<li>Ask you for a custom price, and say it will be shared on WhatsApp</li>
+<li>Hand over to you live if the caller asks for a person</li>
+</ul>
+<p class="small">Every call is recorded with a short consent line at the start, and the transcript is saved on the lead.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="after">
+<div class="wrap">
+<h2>After the call: from proposal to onboarding</h2>
+<p>You asked for proposals by hand earlier. This keeps you in control: the AI writes the draft and nothing reaches the customer until you tap Approve.</p>
+<div class="grid3" id="afterSteps"></div>
+</div>
+</section>
+
+<section class="band zone" id="brain">
+<div class="wrap grid2">
+<div>
+<h2>Which Claude model where</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Job</th><th>Model</th><th>Why</th><th class="r">Cost</th></tr></thead>
+<tbody>
+<tr><td>Live talking</td><td>Claude Haiku 5.5</td><td>Answers fast enough for natural speech, and cheapest</td><td class="r">about ₹0.10 a minute</td></tr>
+<tr><td>Live talking, stronger option</td><td>Claude Sonnet 5.5</td><td>Better at hard objections, but slower</td><td class="r">about ₹1.10 a minute</td></tr>
+<tr><td>Summary, proposal draft, call review</td><td>Claude Opus 5.5</td><td>Best writing and judgement; no one waits on it</td><td class="r">about ₹15 a proposal</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="panel">
+<h3>My recommendation</h3>
+<p>Start live calls on <b>Haiku 5.5</b>, which keeps the ₹1.2 target, and run <b>Opus 5.5</b> after each call. Hard moments (custom price, discount, contract questions) are already sent to you, so the live model never decides money.</p>
+<p style="margin:0">If after two weeks the calls feel weak, switch live talking to Sonnet 5.5 with one setting. That adds about ₹1 a minute, and it's your call.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="plan">
+<div class="wrap">
+<h2>Four weeks, live from week one</h2>
+<div class="steps" id="planSteps"></div>
+</div>
+</section>
+
+<section class="band zone" id="risks">
+<div class="wrap grid2">
+<div>
+<h2>Risks, said plainly</h2>
+<ul>
+<li><b>The number may be locked to Sarvam.</b> It was rented through Sarvam. If Vobiz cannot point it to our server, we take a direct Vobiz number (a small monthly rent) and keep Sarvam's number until it runs out on 1 Jan 2027.</li>
+<li><b>Voice quality in Hinglish.</b> Sarvam is the strongest option for Indian languages, but we test three voices on real calls before going live.</li>
+<li><b>Delay.</b> Over about 1.2 seconds, a call feels robotic. We measure every turn and tune.</li>
+<li><b>Outbound calling rules (TRAI).</b> In the first version it only answers calls and calls back people who asked. No cold calling.</li>
+<li><b>Shared server.</b> 3 to 5 calls at once are fine on the current server. Above that we add a small server.</li>
+<li><b>Mistakes on money.</b> The same price checks as the WhatsApp agent: it can only say your fixed prices or a price you approved.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>One-time cost to build</h3>
+<p class="big">₹0</p>
+<p>Built by us on our own server. You pay only for usage, plus about ₹500 to ₹2,000 for testing calls and credits.</p>
+<p class="small" style="margin:0">If you sell this to clients later (restaurants, clinics, shops), the same system becomes a product: an AI calling agent under their brand.</p>
+</div>
+</div>
+</section>
+
+<section class="band strip" id="decide">
+<div class="wrap grid2">
+<div>
+<h2>Four decisions to start</h2>
+<ol class="ask">
+<li>Go ahead with our own calling agent, inbound plus callbacks, as above?</li>
+<li>Live model: Haiku 5.5 (₹1.2 target) or Sonnet 5.5 (about ₹2.2)?</li>
+<li>After-call proposals: AI draft with your one-tap approval, yes or no?</li>
+<li>Can I ask Vobiz for India rates and whether this number can point to our server?</li>
+</ol>
+</div>
+<div class="panel">
+<h3>What I need from you</h3>
+<ul style="margin:0">
+<li>5 to 10 recordings or transcripts of your best sales calls</li>
+<li>A Sarvam API key, set by you on the server through a hidden prompt (I never see it)</li>
+<li>Vobiz account access or details, entered by you</li>
+<li>10 minutes to choose the voice from three samples</li>
+</ul>
+</div>
+</div>
+</section>
+
+<script>
+{
+  const bars=[["Sarvam agent today",3.90,"now"],["Ours on phone, first version",1.68,""],["Ours on phone, tuned",1.22,""],["Ours on WhatsApp calls",0.82,""]];
+  document.getElementById('bars').innerHTML=bars.map(([l,v,c])=>`<div class="bar"><span>${l}</span><div class="track"><div class="fill ${c}" style="width:${(v/3.9*100).toFixed(1)}%"></div></div><span class="num">₹${v.toFixed(2)}</span></div>`).join('');
+
+  const rows=[
+    ["Phone line","Vobiz via Sarvam, ₹0.20 per 30 seconds","0.40","0.40","0.00 (customer calls in)"],
+    ["Ears (speech to text)","₹0.49 per minute of audio; tuned = only while the caller talks","0.49","0.25","0.25"],
+    ["Voice (text to speech)","₹2.00 per 1,000 characters; tuned = fixed lines pre-recorded","0.62","0.40","0.40"],
+    ["Brain (Claude Haiku 5.5)","per token, with prompt caching","0.12","0.12","0.12"],
+    ["Server","our existing server, shared","0.05","0.05","0.05"]
+  ];
+  const tot=[1.68,1.22,0.82];
+  document.getElementById('costrows').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r">₹${r[2]}</td><td class="r">₹${r[3]}</td><td class="r">₹${r[4]}</td></tr>`).join('')+`<tr class="total"><td>Total per minute</td><td>Sarvam agent today: ₹3.90</td><td class="r">₹${tot[0].toFixed(2)}</td><td class="r">₹${tot[1].toFixed(2)}</td><td class="r">₹${tot[2].toFixed(2)}</td></tr>`;
+
+  const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+  document.getElementById('monthrows').innerHTML=[1000,3000,10000].map(m=>`<tr><td>${m.toLocaleString('en-IN')}</td><td class="r">${inr(m*3.9)}</td><td class="r">${inr(m*1.22)}</td><td class="r">${inr(m*0.82)}</td><td class="r">${inr(m*(3.9-1.22))}</td></tr>`).join('');
+
+  const after=[
+    ["Call ends","The transcript and recording are saved on the lead, with a one-paragraph brief like today's WhatsApp brief."],
+    ["Proposal draft","Claude Opus 5.5 writes the proposal from the call and the chat: scope, modules, plan, price from your rules, and timeline."],
+    ["You approve","You get it on WhatsApp with Approve and Edit. One tap sends it to the customer as a branded PDF."],
+    ["Agreement","When they say yes, the agreement is made with your existing agreement system and sent for e-signature in the CRM."],
+    ["Payment","After signing, the advance invoice and payment link go out: 50% for monthly, 20% for one time."],
+    ["Onboarding","Once paid, the project, the onboarding checklist and the 20-day delivery dates are created, and the customer gets a welcome message."]
+  ];
+  document.getElementById('afterSteps').innerHTML=after.map(([t,d],i)=>`<div class="panel"><span class="tag ${i===2?'hot':''}">${i===2?'You decide':'Automatic'}</span><h3 style="margin-top:10px">${t}</h3><p class="small" style="margin:0">${d}</p></div>`).join('');
+
+  const plan=[
+    ["Week 1: answering calls","Connect the number (or WhatsApp calls first, if Vobiz is slow). Live voice loop with the WhatsApp knowledge, consent line, recording and transcript in the CRM. You test it by calling."],
+    ["Week 2: tools and your style","Style guide from your recordings. In-call tools: send demos on WhatsApp, book meetings, price questions, handover to you. Choose the voice from three samples."],
+    ["Week 3: after-call automation","Call brief, Opus proposal draft, your one-tap approval, agreement, payment link, onboarding checklist."],
+    ["Week 4: tune and measure","Delay under 1 second, cost per minute report, a review of every call, and callbacks to leads who asked. Go or no-go for full use."]
+  ];
+  document.getElementById('planSteps').innerHTML=plan.map(([t,d],i)=>`<div class="step"><b class="n">${i+1}</b><div><h3>${t}</h3><p style="margin:0">${d}</p></div></div>`).join('');
+}
+</script>
+</body>
+</html>

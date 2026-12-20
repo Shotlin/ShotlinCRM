@@ -1,0 +1,15 @@
+p='tmp/digidab/final.py'
+s=open(p).read().replace('toc=d.get_toc()',"""toc=d.get_toc()
+logo=d[0].get_image_info(xrefs=True)[-1]['xref']""").replace("filename='/Users/sayan/.codex/skills/shotlin-agreement/assets/shotlin.png'","xref=logo")
+s=s.replace('then Annexure F for its express changes, then (2) the body, (3) Annexures A, C and D,','(2) Annexure F for express changes, then the body, (3) A, C and D, (4) Decision Register entries')
+s=s.replace("if n==6:", """u=u.replace('as narrowed by Annexure A','as defined by Annexures A and F').replace('Four-role influencer-campaign operations platform','Campaign operations, order verification and accounts').replace('shotlin.com','shotlin.in')
+   if n==6:""")
+s=s.replace('unsigned V1.0 proposal','previous unexecuted agreement').replace('mobile web portal','installable mobile web portal').replace('instructions, date, quantity and price','repeated buyer patterns, instructions, dates, quantities and prices after discounts').replace('Track repeat exceptions','Show a risk score for each order. Track repeat exceptions').replace('The 30-day warranty remains.', 'The 30-day warranty covers F as part of A.').replace('Clauses 8 and 10.5 continue to apply.', 'Read references to the scope in Annexure A as including F. Clauses 8 and 10.5 continue to apply.').replace('The parties test live configuration','Add the tests in F2 to F5 to the Go-live checklist in D and record evidence. The parties test live configuration').replace('Shotlin will invite the Client’s verified nominee as organization Owner','Shotlin will grant the Owner role to the Client’s verified nominee upon acceptance of the invitation').replace('and confirm acceptance, repository control','and confirm repository control').replace('The parties will rotate','The parties will rotate').replace('four original roles','four original roles').replace('An Admin','An Admin')
+s=s.replace('y+=14.2','y+=15.4').replace('y+=16\n print','y+=21\n print').replace('y=174','y=184')
+s=s.replace('Optional free-text agent queries','Optional free-text agent queries').replace('require approved services.','require Client-approved services at its cost.').replace('Test corrections on approved redacted examples before Admin release.', 'Collect daily misses and test weekly improvements on redacted examples before Admin release.')
+s=s.replace("if n==30 and not signed:p.add_redact_annot((303,362,399,419),fill=(.944,.935,.91))","""if n==30 and not signed:p.add_redact_annot((302,361,400,425),fill=False)""")
+s=s.replace("put(p,48,517,'Execution record'", """if not signed:
+   p.draw_rect((302,360,402,426),fill=(.949,.936,.912),color=None)
+   p.draw_line((304,423),(448,423),color=muted,width=.5)
+  put(p,48,517,'Execution record'""")
+open(p,'w').write(s)

@@ -114,6 +114,26 @@ export const cloudSendTemplate = (to: string, name: string, language: string, va
     },
   });
 
+// One message with a picture, text and a button that opens a web page. Works inside the 24-hour window.
+export async function cloudSendPayButton(to: string, message: { image: Buffer; body: string; button: string; url: string }) {
+  // Uploaded to WhatsApp first: Meta could not fetch a picture from our own link.
+  const form = new FormData();
+  form.set('messaging_product', 'whatsapp');
+  form.set('type', 'image/jpeg');
+  form.set('file', new Blob([new Uint8Array(message.image)], { type: 'image/jpeg' }), 'shotlin-pay.jpg');
+  const uploaded = await graphCall(`${phoneNumberId()}/media`, { method: 'POST', body: form });
+  if (!uploaded.id) throw new CloudSendError('WhatsApp did not accept the QR picture');
+  return sendPayload(to, {
+    type: 'interactive',
+    interactive: {
+      type: 'cta_url',
+      header: { type: 'image', image: { id: uploaded.id } },
+      body: { text: message.body.slice(0, 1024) },
+      action: { name: 'cta_url', parameters: { display_text: message.button, url: message.url } },
+    },
+  });
+}
+
 // Call control: pre_accept and accept need the browser's SDP answer; reject and terminate need none.
 export async function cloudCallAction(
   callId: string,

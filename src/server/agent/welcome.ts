@@ -12,7 +12,7 @@ const RESTAURANT_LINKS = 'https://restaurant.agnixstudio.com';
 const DASHBOARD = 'https://dash.restaurant.agnixstudio.com';
 const LOGIN = 'Login: admin@poply.local\nPassword: Admin@123';
 
-const texts = {
+export const texts = {
   hinglish: {
     first: `Hello sir 🙏 Shotlin, Kolkata se. Aapke apne naam, logo aur colour ka app banate hain.
 
@@ -20,14 +20,14 @@ const texts = {
 • Grocery  • Food (Zomato jaisa)  • Shop (e-commerce)
 • Services (Urban Company jaisa)  • Medical  • Rides (Rapido jaisa)
 
-*Milega:* Customer app (Android + iPhone), Vendor app (billing + khata free), Rider app, Website, Admin dashboard
+*Milega:* Customer app (Android + iPhone), Vendor app (billing + khata free), Rider app, Website, Admin dashboard, POS billing (free)
 
 *1) Monthly plan* (kiraye jaisa)
-• Multi vendor ₹5,000, single vendor ₹3,000 per module per month
+• ₹5,000 per month (single ya multi vendor), har extra module +₹2,000
 • Code aur server hum sambhalte hain
 
 *2) One time* (khareedne jaisa)
-• Multi vendor ₹50,000, single vendor ₹30,000 per module
+• Single vendor ₹30,000, multi vendor ₹50,000, har extra module +₹20,000
 • Source code aur ownership aapki, server 6 mahine free
 
 Monthly se shuru karke, business badhne par baaki one-time amount dekar app apna kar sakte hain.
@@ -40,7 +40,7 @@ Android app (180 MB, Wi-Fi par): ${APK}`,
 • Customer app aur website
 • POS billing, kitchen screen, owner dashboard
 
-₹3,000 per month ya ₹30,000 one time (+18% GST)
+₹5,000 per month ya ₹30,000 one time (+18% GST)
 
 Android app (37 MB): ${RESTAURANT_APK}
 Website: ${RESTAURANT_LINKS}
@@ -57,14 +57,14 @@ Sir, aap kis city se hain, business kya hai, aur single vendor (ek dukaan) chahi
 • Grocery  • Food (like Zomato)  • Shop (e-commerce)
 • Services (like Urban Company)  • Medical  • Rides (like Rapido)
 
-*You get:* Customer app (Android + iPhone), Vendor app (billing + khata book free), Rider app, Website, Admin dashboard
+*You get:* Customer app (Android + iPhone), Vendor app (billing + khata book free), Rider app, Website, Admin dashboard, POS billing (free)
 
 *1) Monthly plan* (like renting)
-• Multi vendor ₹5,000, single vendor ₹3,000 per module per month
+• ₹5,000 per month (single or multi vendor), each extra module +₹2,000
 • We maintain the code and the server
 
 *2) One time* (like buying)
-• Multi vendor ₹50,000, single vendor ₹30,000 per module
+• Single vendor ₹30,000, multi vendor ₹50,000, each extra module +₹20,000
 • Source code and ownership are yours, server free 6 months
 
 You can start monthly, and when your business grows, pay the remaining one-time amount and own the app.
@@ -77,7 +77,7 @@ Android app (180 MB, use Wi-Fi): ${APK}`,
 • Customer app and website
 • POS billing, kitchen screen, owner dashboard
 
-₹3,000 per month or ₹30,000 one time (+18% GST)
+₹5,000 per month or ₹30,000 one time (+18% GST)
 
 Android app (37 MB): ${RESTAURANT_APK}
 Website: ${RESTAURANT_LINKS}
@@ -94,14 +94,14 @@ Sir, which city are you in, what is your business, and do you need single vendor
 • Grocery  • Food (Zomato র মতো)  • Shop (e-commerce)
 • Services (Urban Company র মতো)  • Medical  • Rides (Rapido র মতো)
 
-*পাবেন:* Customer app (Android + iPhone), Vendor app (billing + খাতা ফ্রি), Rider app, Website, Admin dashboard
+*পাবেন:* Customer app (Android + iPhone), Vendor app (billing + খাতা ফ্রি), Rider app, Website, Admin dashboard, POS billing (ফ্রি)
 
 *1) Monthly plan* (ভাড়ার মতো)
-• Multi vendor ₹5,000, single vendor ₹3,000 প্রতি module প্রতি মাসে
+• ₹5,000 প্রতি মাসে (single বা multi vendor), প্রতিটা extra module +₹2,000
 • Code আর server আমরা দেখি
 
 *2) One time* (কেনার মতো)
-• Multi vendor ₹50,000, single vendor ₹30,000 প্রতি module
+• Single vendor ₹30,000, multi vendor ₹50,000, প্রতিটা extra module +₹20,000
 • Source code আর ownership আপনার, server ৬ মাস ফ্রি
 
 Monthly দিয়ে শুরু করে, business বাড়লে বাকি one-time টাকা দিয়ে app নিজের করে নিতে পারবেন।
@@ -114,7 +114,7 @@ Android app (180 MB, Wi-Fi তে): ${APK}`,
 • Customer app আর website
 • POS billing, kitchen screen, owner dashboard
 
-₹3,000 per month বা ₹30,000 one time (+১৮% GST)
+₹5,000 per month বা ₹30,000 one time (+১৮% GST)
 
 Android app (37 MB): ${RESTAURANT_APK}
 Website: ${RESTAURANT_LINKS}
@@ -130,7 +130,7 @@ const wantsCall = /\bcall\b|कॉल|কল করুন/i;
 // Someone looking for work or selling to us is answered by the AI, not sent a sales package.
 const notABuyer = /\bjob\b|vacancy|hiring|internship|freelanc|video editor|looking for (new )?work|resume|portfolio i|i can get you|play console|console account|developer account|organi[sz]ation (fresh )?account|fresh (personal|organi[sz]ation|account)|available (console )?account/i;
 
-const foodBusiness = /restaurant|cafe|hotel|dhaba|kitchen|bakery|food|khana|খাবার|রেস্তোরাঁ|रेस्टोरेंट/i;
+export const foodBusiness = /restaurant|cafe|hotel|dhaba|kitchen|bakery|food|khana|খাবার|রেস্তোরাঁ|रेस्टोरेंट/i;
 
 export const language = (text: string): keyof typeof texts =>
   /[ঀ-৿]/.test(text) ? 'bengali' : /^(hi shotlin|what is included|is this for|can i |i am |i'm |i want |i need |can you )/i.test(text.trim()) ? 'english' : 'hinglish';

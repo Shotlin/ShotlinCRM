@@ -1,0 +1,26 @@
+{
+  "input":{
+    "clientId":"fictional-client",
+    "docType":"advance",
+    "issuedAt":"2026-01-15T00:00:00+05:30",
+    "paymentTerms":"50% at signing",
+    "sac":"998314",
+    "taxRatePct":18,
+    "customer":{"name":"Example Services","representative":"Demo Owner","address":"Example Road 10","cityStatePin":"Example City, Punjab 144001","placeOfSupply":"Punjab","stateCode":"03"},
+    "project":{"name":"Fieldnote booking platform","reference":"SAMPLE-01","advanceNote":"First month instalment"},
+    "projectTaxableMinor":500000,
+    "advanceTaxableMinor":250000,
+    "lines":[{"description":"First month advance","detail":"Service booking and scheduling","qty":1,"unitPriceMinor":250000}],
+    "terms":["The advance is credited once against the first month."]
+  },
+  "unregisteredConfirmed":true,
+  "existingMatch":false,
+  "receivedMinor":295000,
+  "ownerConfirmed":true,
+  "receivedOn":"2026-01-15",
+  "expectedGrossMinor":295000,
+  "dueNow":false,
+  "disputed":false,
+  "optOut":false,
+  "recentReminder":false
+}

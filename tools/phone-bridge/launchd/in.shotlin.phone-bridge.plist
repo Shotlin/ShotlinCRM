@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Starts the phone bridge at login and restarts it if it stops.
+     Install: see README.md ("Start at login"). __BIN__, __INPUT__, __OUTPUT__ and __HOME__ are filled in by the install command. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>in.shotlin.phone-bridge</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string>
+    <string>-ims</string>
+    <string>__BIN__</string>
+    <string>--input</string>
+    <string>__INPUT__</string>
+    <string>--output</string>
+    <string>__OUTPUT__</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/shotlin-phone-bridge.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/shotlin-phone-bridge.log</string>
+</dict>
+</plist>

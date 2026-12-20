@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shotlin CRM Operations"
+  short_description: "Run Shotlin CRM, proposals, agreements, invoices and GST"
+  default_prompt: "Use $shotlin-crm-operations to check the Shotlin records and complete the requested task."

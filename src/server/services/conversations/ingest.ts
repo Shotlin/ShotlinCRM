@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { db } from '../../db/client';
 import {
   conversations,
+  leadAttributions,
   leads,
   messageMedia,
   messages,
@@ -10,6 +11,7 @@ import {
 import { publishChange } from '../../realtime';
 import type { StoredMedia } from '../../storage';
 import { enqueueAnalysisForMessage } from '../ai/runs';
+import { extractInstagramCode } from './instagram-code';
 import { shouldUpgrade, type OutboundState } from './status';
 
 export type InboundEnvelope = {
@@ -117,6 +119,31 @@ export async function ingestInboundMessage(envelope: InboundEnvelope) {
           // The number of a chat that arrived by @lid id is filled in once WhatsApp reveals it.
           ...(wantedPhone && !normalizePhone(existingLead.phone) ? { phone: `+${wantedPhone}` } : {}),
         })
+        .where(and(eq(leads.id, leadId), eq(leads.workspaceId, envelope.workspaceId)));
+    }
+
+    // A first message that carries an Instagram code ties this lead back to the
+    // Instagram conversation that sent it here.
+    const instagramCode = outbound ? null : extractInstagramCode(envelope.body);
+    if (instagramCode) {
+      const [known] = await tx
+        .select({ id: leadAttributions.id })
+        .from(leadAttributions)
+        .where(and(eq(leadAttributions.leadId, leadId), eq(leadAttributions.clickId, instagramCode)))
+        .limit(1);
+      if (!known) {
+        await tx.insert(leadAttributions).values({
+          id: randomUUID(),
+          workspaceId: envelope.workspaceId,
+          leadId,
+          campaignName: 'Instagram DM agent',
+          clickId: instagramCode,
+          sourceUrl: 'instagram',
+        });
+      }
+      await tx
+        .update(leads)
+        .set({ tags: sql`CASE WHEN ${leads.tags} @> '["instagram"]'::jsonb THEN ${leads.tags} ELSE ${leads.tags} || '["instagram"]'::jsonb END` })
         .where(and(eq(leads.id, leadId), eq(leads.workspaceId, envelope.workspaceId)));
     }
 

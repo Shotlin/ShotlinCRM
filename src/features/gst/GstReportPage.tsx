@@ -27,7 +27,7 @@ type Payload = { report: GstReport; years: string[] };
 
 const QUARTER_THEME: Record<string, string> = { Q1: 'indigo', Q2: 'teal', Q3: 'amber', Q4: 'rose' };
 const STATE_LABEL = { past: 'Finished', current: 'Running now', upcoming: 'Not started' } as const;
-const DOC_LABEL = { advance: 'Advance', final: 'Final', regular: 'Regular' } as const;
+const DOC_LABEL = { advance: 'Advance receipt', final: 'Final balance invoice', regular: 'Tax invoice' } as const;
 
 const share = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
@@ -56,12 +56,20 @@ function QuarterDetail({ q, report }: { q: QuarterReport; report: GstReport }) {
   const gstSplit = [q.total.igstMinor > 0 ? `IGST ${inr(q.total.igstMinor)}` : '', q.total.cgstMinor > 0 ? `CGST ${inr(q.total.cgstMinor)}` : '', q.total.sgstMinor > 0 ? `SGST ${inr(q.total.sgstMinor)}` : ''].filter(Boolean).join(' · ');
   const stillOpen = report.openAdvances.filter((a) => a.quarter <= q.id);
   const excluded = report.excluded;
+  const settled = q.docs.filter(d => d.balanceMinor === 0).sort((a, b) =>
+    (a.lastReceivedOn ?? a.countedOn).localeCompare(b.lastReceivedOn ?? b.countedOn));
+  const outstanding = q.docs.filter(d => d.balanceMinor > 0).sort((a, b) =>
+    a.countedOn.localeCompare(b.countedOn) || a.docNo.localeCompare(b.docNo));
+  const groups = [
+    { heading: 'Paid documents', rows: settled, note: 'ADV identifies an advance receipt. INV identifies a tax invoice. The two series have separate numbers.' },
+    { heading: 'Outstanding invoices', rows: outstanding, note: 'Issued invoices contribute to output GST. Only payments received contribute to GST collected.' },
+  ];
 
   return (
     <div className="bk-detail">
       <section className="metric-grid">
         <MetricCard icon={BadgeIndianRupee} label="Taxable sales" value={inr(q.total.taxableMinor)} detail={`${q.total.count} document${q.total.count === 1 ? '' : 's'} counted`} />
-        <MetricCard icon={Landmark} label="GST collected (output)" value={inr(q.total.taxMinor)} detail={gstSplit || 'No tax this quarter'} />
+        <MetricCard icon={Landmark} label="Output GST" value={inr(q.total.taxMinor)} detail={`${inr(q.total.collectedTaxMinor)} collected to date · ${gstSplit || 'No tax this quarter'}`} />
         <MetricCard icon={PiggyBank} label="Input credit (from expenses)" value={inr(q.itcMinor)} detail={q.creditBroughtMinor > 0 ? `Plus ${inr(q.creditBroughtMinor)} carried from before` : q.creditLeftMinor > 0 ? `${inr(q.creditLeftMinor)} left over, carries on` : 'GST on bills marked eligible'} />
         <MetricCard icon={Banknote} label="GST to pay" value={inr(q.netPayableMinor)} detail={q.state === 'past' ? 'Finished quarter' : 'So far this quarter'} />
       </section>
@@ -71,7 +79,7 @@ function QuarterDetail({ q, report }: { q: QuarterReport; report: GstReport }) {
         <div className="table-wrap">
           <table className="data-table">
             <thead>
-              <tr><th>Month</th><th className="numeric">Taxable</th><th className="numeric">B2B</th><th className="numeric">B2C</th><th className="numeric">Advances</th><th className="numeric">GST</th></tr>
+              <tr><th>Month</th><th className="numeric">Taxable</th><th className="numeric">B2B</th><th className="numeric">B2C</th><th className="numeric">Advances</th><th className="numeric">Output GST</th></tr>
             </thead>
             <tbody>
               {q.months.map((m) => (
@@ -122,8 +130,10 @@ function QuarterDetail({ q, report }: { q: QuarterReport; report: GstReport }) {
                 <div>
                   <p><b>{a.docNo}</b> · {a.client} · {day(a.countedOn)}</p>
                   <p className="bk-sub">
-                    Adjusted advance <b>{a.advanceDocNo ?? 'not linked'}</b> of {inr(a.advanceTaxableMinor)} taxable.
-                    GST of <b>{inr(a.gstAlreadyPaidMinor)}</b> was already counted{a.advanceQuarter ? ` in ${a.advanceQuarter}` : ' earlier'}, so it is not taxed again.
+                    Taxable value credited on this invoice is {inr(a.advanceTaxableMinor)}. Linked advance <b>{a.advanceDocNo ?? 'not specified'}</b>.
+                    {a.advanceQuarter && <> GST of <b>{inr(a.gstAlreadyPaidMinor)}</b> was counted in {a.advanceQuarter}.</>}
+                    {a.creditedInvoices.length > 0 && <> Other payments were credited from {a.creditedInvoices.join(' and ')}.</>}
+                    {a.unmatchedTaxableMinor > 0 && <b> {inr(a.unmatchedTaxableMinor)} falls outside this advance. Check separate milestone invoices.</b>}
                   </p>
                 </div>
               </li>
@@ -172,32 +182,54 @@ function QuarterDetail({ q, report }: { q: QuarterReport; report: GstReport }) {
         )}
       </section>
 
-      <section className="card section-card">
-        <h3><FileCheck2 size={17} aria-hidden="true" /> Documents counted in this quarter</h3>
-        {q.docs.length === 0 ? (
-          <p className="bk-empty">No documents counted yet.</p>
-        ) : (
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Document</th><th>Counted on</th><th>Client</th><th>Type</th><th>State</th><th className="numeric">Taxable</th><th className="numeric">GST</th><th className="numeric">Total</th></tr></thead>
-              <tbody>
-                {q.docs.map((d) => (
-                  <tr key={d.docNo}>
-                    <td><b>{d.docNo}</b></td>
-                    <td>{day(d.countedOn)}</td>
-                    <td>{d.client} <span className={`bk-chip ${d.kind === 'B2B' ? 'bk-tone-blue' : 'bk-tone-violet'}`}>{d.kind}</span></td>
-                    <td><span className={`bk-chip ${d.docType === 'advance' ? 'bk-tone-amber' : 'bk-tone-green'}`}>{DOC_LABEL[d.docType]}</span></td>
-                    <td>{d.stateName}</td>
-                    <td className="numeric">{inr(d.taxableMinor)}</td>
-                    <td className="numeric">{inr(d.taxMinor)}</td>
-                    <td className="numeric">{inr(d.grossMinor)}</td>
+      {groups.map(({ heading, rows, note }) => (
+        <section className="card section-card" key={heading}>
+          <h3><FileCheck2 size={17} aria-hidden="true" /> {heading} · {rows.length}</h3>
+          <p className="bk-note">{note}</p>
+          {rows.length === 0 ? (
+            <p className="bk-empty">No {heading.toLowerCase()} for this quarter.</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="data-table" aria-label={heading}>
+                <thead>
+                  <tr>
+                    <th>Document</th><th>Client and service</th><th>Payment</th>
+                    <th className="numeric">Total</th><th className="numeric">Received</th>
+                    <th className="numeric">Outstanding</th><th className="numeric">Taxable</th>
+                    <th className="numeric">Output GST</th><th className="numeric">GST collected to date</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                </thead>
+                <tbody>
+                  {rows.map(d => (
+                    <tr key={d.docNo}>
+                      <td>
+                        <b className="whitespace-nowrap">{d.docNo}</b>
+                        <div>{DOC_LABEL[d.docType]}</div>
+                        <div className="bk-sub">Counted {day(d.countedOn)}</div>
+                      </td>
+                      <td>
+                        <b>{d.client}</b>
+                        <div>{d.description}</div>
+                        <div className="bk-sub">{d.stateName} · {d.kind}</div>
+                      </td>
+                      <td>
+                        <b>{d.paymentStatus}</b>
+                        {d.lastReceivedOn && <div className="bk-sub">Last receipt {day(d.lastReceivedOn)}</div>}
+                      </td>
+                      <td className="numeric">{inr(d.grossMinor)}</td>
+                      <td className="numeric">{inr(d.receivedMinor)}</td>
+                      <td className="numeric"><b>{inr(d.balanceMinor)}</b></td>
+                      <td className="numeric">{inr(d.taxableMinor)}</td>
+                      <td className="numeric">{inr(d.taxMinor)}</td>
+                      <td className="numeric">{inr(d.collectedTaxMinor)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ))}
 
       {excluded.length > 0 ? (
         <section className="card section-card bk-tint-warn">
@@ -249,7 +281,7 @@ export function GstReportPage() {
       <PageHeader
         eyebrow="11 / GST returns"
         title="GST returns"
-        description="Every quarter and month: what you sold, how much GST you collected, what is left to pay."
+        description="Output GST includes issued invoices even when unpaid. Collections reflect payments recorded to date."
         actions={
           data && data.years.length > 1 ? (
             <label className="bk-select">
@@ -269,7 +301,7 @@ export function GstReportPage() {
           <section className="metric-grid">
             <MetricCard icon={Banknote} label={`GST to pay, FY ${report.fy}`} value={inr(report.netPayableMinor)} detail="After input credit" />
             <MetricCard icon={BadgeIndianRupee} label="Taxable sales this year" value={inr(report.year.taxableMinor)} detail={`${report.year.count} documents counted`} />
-            <MetricCard icon={Landmark} label="GST collected this year" value={inr(report.year.taxMinor)} detail="Output tax on counted documents" />
+            <MetricCard icon={Landmark} label="Output GST this year" value={inr(report.year.taxMinor)} detail={`${inr(report.year.collectedTaxMinor)} collected on these documents to date`} />
             <MetricCard icon={PiggyBank} label="Input credit this year" value={inr(report.itcMinor)} detail="Unused credit carries forward" />
           </section>
 

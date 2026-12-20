@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
+import { eq } from 'drizzle-orm';
+import { db } from '@/server/db/client';
+import { dealDocuments } from '@/server/db/schema';
+import { sendClosingPayment } from '@/server/payments/send';
 import { z } from 'zod';
 import { rateLimit } from '@/server/http/rate-limit';
 import { verifySameOrigin } from '@/server/http/security';
@@ -13,6 +17,11 @@ const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('sign'), digest: z.string().regex(/^[a-f0-9]{64}$/), phone: z.string().max(20).transform(v => v.replace(/[ ()-]/g,'')).pipe(z.string().regex(/^\+?\d{7,15}$/)), name: z.string().max(120), title: z.string().max(120).default(''), signature: z.string().max(600_000), consent: z.boolean() }),
   z.object({ action: z.literal('changes'), name: z.string().max(120).default(''), message: z.string().max(2000) }),
 ]);
+
+async function afterSigning(workspaceId: string, documentId: string) {
+  const [doc] = await db.select({ leadId: dealDocuments.leadId }).from(dealDocuments).where(eq(dealDocuments.id, documentId)).limit(1);
+  if (doc?.leadId) await sendClosingPayment(workspaceId, doc.leadId);
+}
 
 // The signing link is the only credential. It is rate limited and refuses requests that come from another site.
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
@@ -35,6 +44,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
         ip,
         userAgent: requestHeaders.get('user-agent') ?? '',
       });
+      // Signed means closed: the payment details follow on WhatsApp. Signing never waits for it.
+      void afterSigning(link.workspaceId, link.targetId).catch((error) => console.warn('[sign] payment follow-up failed', error instanceof Error ? error.message : error));
     } else {
       await requestChanges(link, parsed.data.name, parsed.data.message);
     }

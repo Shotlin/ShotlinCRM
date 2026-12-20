@@ -1,0 +1,1823 @@
+                               SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB SOFTWARE AGREEMENT
+
+
+
+SOFTWARE DEVELOPMENT / FIXED-PRICE AGREEMENT
+
+
+
+DigiDab Control Room
+Four-role influencer-campaign operations platform
+Design, development, deployment on the Client's own server, intellectual-property assignment and post-launch
+warranty agreement, including a plain-language architecture and technology guide.
+
+ SERVICE PROVIDER                                                     CLIENT
+
+
+  Shotlin Digital Product Studio                                       Soni Enterprises (trade name / brand: DigiDab, "DigiDab
+  Proprietor: Sayan Mondal                                             India")
+  GSTIN: 19HATPM4170H1Z1 (West Bengal, state code 19)                  GSTIN: 06LFNPS1389M1ZC (Haryana, state code 06)
+  Ground Floor, Old No. 39374, Holding 379/N, Banipur Palpara          Authorised signatory: Paras Soni, Founder (as named in the
+  Ward 13, S.N. Dey Road, Habra, North 24 Parganas, West               requirements document)
+  Bengal - 743233                                                      Legal constitution: Proprietorship
+  Website: shotlin.com                                                 Registered / billing address:
+                                                                       1968A, Market Road, Karnal, Haryana
+                                                                       Email / mobile for notices: info@digidab.in
+
+
+ Commercial term                                Agreed value
+
+ Project fee (one time)                         INR 42,000.00
+
+ GST at 18% (IGST - Shotlin in West             INR 7,560.00
+ Bengal, Client in Haryana; see clause 2.5)
+
+ Total project consideration                    INR 49,560.00
+
+ Payment structure                              Three milestones: M1 33% upfront at start / M2 33% on delivery of first deliverables /
+                                                M3 34% on go-live on the Client's own server
+
+ Delivery period                                25 days from Effective Kickoff (calendar days), subject to clause 4
+
+ Hosting                                        On the Client's own server and accounts; Shotlin deploys and hands over, the Client
+                                                owns and pays the infrastructure
+
+ Post-launch warranty                           30 days free defect correction from Go-live
+
+ Ownership                                      Complete project-specific source code, database schema and documentation assigned
+                                                to the Client after full payment (clause 9)
+
+ Scope baseline                                 DigiDab Control Room Four-Role Dashboard Specification v2.0 (18 December 2026,
+                                                27 pages), fingerprinted in clause 10.1, as narrowed by Annexure A
+
+Document date: 18 December 2026 | Version 1.0 | Effective date: date of last signature | Agreement ID: SHOTLIN / DIGIDAB /
+DEVELOPMENT / V1.0
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                              PAGE 1 OF 30
+                                                            SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+DIGIDAB / AT A GLANCE
+
+The agreement in plain language
+This page is a summary for convenience. The numbered clauses and annexures that follow are the binding terms; where
+this page and a clause differ, the clause prevails.
+
+ Question                           Short answer                                                                   Clause
+
+ What is being built?               DigiDab Control Room: one web platform, one login, four role dashboards        Annex. A
+                                    (Super Admin, Admin, Agent, Brand client portal) covering brands,
+                                    campaigns, creators, tasks and approvals, brand buffer wallet, GST/TDS
+                                    invoicing, payments, payouts, P&L, reports, notifications and an audit trail
+                                    - as described in the Client's specification v2.0 and narrowed by
+                                    Annexure A.
+
+ What does it cost?                 INR 42,000 plus 18% GST = INR 49,560 in total, paid in three milestones        2
+                                    of INR 16,354.80 / 16,354.80 / 16,850.40 (each including GST).
+
+ How long?                          25 days from Effective Kickoff (signed agreement + cleared M1 + the            4
+                                    essential inputs listed in clause 4.5). Client-caused delays extend the
+                                    dates accordingly.
+
+ Where does it run?                 On the Client's own server and accounts. Shotlin builds, deploys and           6.3, Annex. B
+                                    documents it; the Client owns the server, domain and third-party accounts
+                                    and pays their fees.
+
+ When do we pay?                    M1 before work starts; M2 when first deliverables are delivered on             2, 5
+                                    staging; M3 when everything is live on the Client's server and has been
+                                    working for the 48-hour stabilisation window.
+
+ Who owns the code?                 The Client, on cleared payment of the full fee. Until then the Client has a    3.6, 9
+                                    limited licence to evaluate and run the delivered system. No remote lock,
+                                    time-bomb or kill switch is ever built in.
+
+ What if we want more?              Anything outside Annexure A (for example WhatsApp sending, Telegram            6.4, A.5
+                                    group features, accounting export, PWA, e-sign, AI bot) is a written,
+                                    priced change request. Nothing extra is done or charged without
+                                    approval.
+
+ What if something is wrong         30 days of free defect correction from Go-live, with response-time targets     7
+ after launch?                      by severity; optional support plan afterwards.
+
+ What protects each side?           Frozen scope fingerprint, written decision register with default options,      3, 5, 9, 10, 12
+                                    evidence-based acceptance log, milestone-gated handover, sealed
+                                    source capsule, compliance guardrails, no hidden kill switch, balanced
+                                    liability cap, Indian-law arbitration.
+
+
+
+Contents
+ 1 Parties, definitions and contract documents                      8 Confidentiality, data protection and security
+ 2 Commercial terms and three milestones                            9 Ownership, source code and handover
+ 3 Payment discipline and release gates                             10 Protective and fairness mechanisms
+ 4 Delivery timeline                                                11 Risk allocation, termination and remedies
+ 5 Acceptance and go-live                                           12 General provisions and dispute resolution
+ 6 Responsibilities, change control, third-party costs              Annexure A Scope | B Architecture and tech stack
+ 7 Warranty, support and service levels                             Annexure C 25-day plan | D Acceptance checklist | E
+                                                                    Decision register
+                                                                    Acceptance and signature page
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                            PAGE 2 OF 30
+                                                         SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+DIGIDAB / SECTION 01
+
+Parties, definitions & contract documents
+1.1 Parties and authority
+This Software Development, Deployment and Warranty Agreement (Agreement) is made between Shotlin Digital
+Product Studio, a sole proprietorship acting through its proprietor Sayan Mondal, GSTIN 19HATPM4170H1Z1
+(Developer or Shotlin), and Soni Enterprises, trading as DigiDab, GSTIN 06LFNPS1389M1ZC, acting through its
+authorised signatory identified on the execution page (Client or DigiDab). Each party warrants that its signatory is duly
+authorised and has capacity to bind it.
+
+
+1.2 Purpose
+Shotlin will design, build, integrate, test, deploy and hand over the DigiDab Control Room, a responsive web platform
+for DigiDab's influencer-led e-commerce campaign operations, as described in Annexure A. The Client will supply
+decisions, content, accounts and access, and pay the consideration in three milestones.
+
+
+1.3 Key definitions
+Platform means the web application, API, database schema, background workers and deployment scripts described in
+Annexures A and B. Specification means the document "DigiDab Control Room - Four-Role Dashboard Specification",
+version 2.0 dated 18 December 2026, 27 pages, owner Paras Soni. Baseline Fingerprint means the SHA-256 value in
+clause 10.1. Staging means a restricted test deployment with fictitious data. Production means the live deployment on
+the Client's server. Go-live means the event defined in clause 5.5. Deliverable means a work product expressly included
+in Annexure A. Business Day means a day other than Sunday and a public holiday in West Bengal. Effective Kickoff is
+defined in clause 4.2. Material Non-conformity means a reproducible failure of an Annexure D checklist item or of an in-
+scope function that prevents its core intended use; cosmetic, wording, alignment and preference items are not Material
+Non-conformities. Defect means a reproducible failure of an accepted in-scope function against Annexure A, not a
+request for a new or altered function. Change Request has the meaning in clause 6.4. Decision Register means
+Annexure E as updated under clause 10.3. Acceptance Log means the record described in clause 5.6.
+
+
+1.4 Contract documents and precedence
+This Agreement, including Annexures A to E, any Change Request signed or approved in writing by both parties, and the
+Decision Register constitute the whole contract. In a conflict, the order of precedence is: (1) an approved Change
+Request for its stated subject; (2) the body of this Agreement; (3) Annexures A, C and D; (4) the Decision Register entries
+accepted under clause 10.3; (5) Annexure B; (6) the Specification. The payment split and timeline in this Agreement
+supersede any different suggestion in the Specification. The Specification is a requirements reference only to the extent
+consistent with Annexure A; its screen illustrations, KPIs, sample numbers and example names are not separate,
+unpriced commitments.
+
+
+1.5 Independent contractor
+Shotlin acts as an independent contractor, not as employee, agent, partner, accountant, tax adviser, legal adviser or
+fiduciary of the Client. The Client operates its business, sets its commercial, tax, creator, marketplace and compliance
+policies and makes all operational and financial decisions. Neither party may bind the other without written authority.
+
+
+1.6 Existing preview build
+The Specification refers to a current preview build on a third-party builder platform. Shotlin will build the Platform to the
+Specification and Annexure A. Any code, design or data from that preview that the Client chooses to share is a non-
+binding reference; the Client warrants it may lawfully share it, and Shotlin has no duty to reproduce its defects, keep its
+stack, or maintain compatibility with it.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                     PAGE 3 OF 30
+                                                        SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+DIGIDAB / SECTION 02
+
+Commercial terms & three milestones
+2.1 Fixed consideration
+The fixed project fee for Annexure A is INR 42,000.00 (Rupees Forty-Two Thousand only), plus GST at 18% of INR
+7,560.00, total INR 49,560.00 (Rupees Forty-Nine Thousand Five Hundred Sixty only). GST is additional and shown
+separately on each tax invoice. All amounts are shown to the paisa; no rounding adjustment is applied, so the three
+milestone totals add exactly to the total.
+
+ Milestone              Share    Base (INR)    GST 18% (INR)      Total (INR)   Trigger
+
+ M1 - Advance / start    33%      13,860.00           2,494.80     16,354.80    Before kickoff, on signing
+
+ M2 - First              33%      13,860.00           2,494.80     16,354.80    On delivery of first deliverables on Staging
+ deliverables                                                                   (clause 2.3)
+
+ M3 - Go-live            34%      14,280.00           2,570.40     16,850.40    Live on the Client's server and working
+                                                                                (clause 2.4)
+
+ TOTAL                  100%      42,000.00           7,560.00     49,560.00
+
+
+
+2.2 M1 - advance on start
+M1 (INR 16,354.80 including GST) is due on signing and before kickoff. It reserves Shotlin's capacity and starts
+discovery, design, architecture and engineering. No development obligation or timeline starts until the signed Agreement,
+cleared M1 and the essential inputs in clause 4.5 are in place.
+
+
+2.3 M2 - first deliverables
+M2 (INR 16,354.80 including GST) falls due when Shotlin delivers the first deliverables: a working, integrated Staging
+release containing at least the Foundation and Operations modules listed for Days 1 to 12 in Annexure C (login, role-
+based dashboards, users and invites, 2FA, audit log, brands, SKUs, campaigns, creators, tasks, agent quick-log,
+approvals), accessible to the Client with test accounts for all four roles. Shotlin issues a milestone notice with the
+deliverable list and demonstration evidence; the review and payment rules of clauses 3.1 and 5 apply. The remaining
+modules, hardening, deployment and go-live continue after M2.
+
+
+2.4 M3 - go-live on the Client's server
+M3 (INR 16,850.40 including GST, being all the remaining consideration) falls due when the Platform is live on the
+Client's own server and working properly under clause 5.5, namely Go-live plus the 48-hour stabilisation window without
+an open Material Non-conformity. On clearance of M3, ownership and the sealed source capsule are released under
+clause 9. M3 is not a recurring maintenance fee.
+
+
+2.5 GST and invoicing
+Shotlin is registered in West Bengal (state code 19) and the Client in Haryana (state code 06, from GSTIN
+06LFNPS1389M1ZC). Subject to the place-of-supply rules and confirmation by Shotlin's tax adviser, Shotlin will charge
+IGST at 18% on each invoice (not CGST/SGST), under SAC 998314. The Client provides its exact GST registration
+name and address and notifies any change before invoicing; GST charged on the basis of details supplied is not reissued
+for the Client's later change of details except as the law requires. Shotlin issues a tax invoice for each milestone;
+payment is made only to the Shotlin bank account stated on the invoice and confirmed by Shotlin in writing, by a
+traceable method (NEFT/RTGS/IMPS/UPI).
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                      PAGE 4 OF 30
+                                                        SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+2.6 Tax deducted at source
+If the law requires the Client to deduct TDS on any payment, the Client deducts only the amount so required, deposits it
+on time, and delivers the TDS certificate to Shotlin within the statutory period. The amount of TDS is credited towards the
+invoice when the deposit is evidenced. The Client shall not gross-down any milestone for any other reason. Shotlin may
+charge for any shortfall caused by an incorrect or unsupported deduction after the reconciliation described in clause 3.4.
+
+
+2.7 What the fee does not include
+The fee covers the work in Annexure A only. It excludes server, domain, cloud, email, SMS, WhatsApp, e-sign,
+monitoring, backup-storage, AI and other paid API or token charges and other third-party charges (clauses 6.3 and 6.6),
+taxes other than GST on Shotlin's invoices, and every item marked Deferred in Annexure A.
+
+
+DIGIDAB / SECTION 03
+
+Payment discipline & release gates
+3.1 Payment window
+M1 is payable on signing. M2 and M3 are payable within three (3) calendar days after Shotlin's milestone notice and
+valid invoice, and are not deferred by a review that finds only minor items. The Client may withhold payment only for a
+documented Material Non-conformity reported within the review window (clause 5.2), and only until that item is fixed and
+re-verified; the balance of the milestone invoice that is not affected by the dispute stays payable.
+
+
+3.2 Late payment
+An undisputed amount unpaid after its due date carries simple interest at 1% per month (pro rata per day) until cleared, in
+addition to the remedies in clause 3.3. Interest is a genuine pre-estimate of Shotlin's financing cost and is not a penalty.
+
+
+3.3 Pause mechanics
+If an undisputed invoice remains unpaid seven (7) calendar days after its due date, Shotlin may give written notice and,
+after a further two (2) Business Days, pause further development, deployment, release, handover and non-essential
+support until the amount clears. The pause is reversible: work resumes within two (2) Business Days of cleared funds,
+and dates move by the length of the pause plus reasonable remobilisation time. Shotlin will not pause for an amount that
+is the subject of a good-faith documented dispute under clause 3.4.
+
+
+3.4 Disputed invoice
+A genuine dispute must be raised in writing within the review window, identifying the Annexure D item or Annexure A
+function that fails, with steps to reproduce or screenshots. The Client pays the undisputed part on time. The parties
+resolve the disputed part under clause 12.7. Tax differences (for example TDS shown against an invoice) are reconciled
+lawfully and in good faith.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                  PAGE 5 OF 30
+                                                            SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+3.5 Milestone-gated release table
+What each party receives, and when, is fixed in advance so neither side depends on trust alone:
+
+ Gate                  Client receives                                                 Shotlin receives / retains
+
+ On M1 cleared         Project plan, Decision Register, access to the shared project   Kickoff; Shotlin keeps all source in its
+                       channel, weekly Staging demos from Staging URL                  own repository
+
+ On M2 cleared         Staging with test accounts for all four roles, test evidence,   Continued build and deployment
+                       read-only walkthroughs of the schema and API                    preparation on the Client's server using
+                       documentation (OpenAPI)                                         least-privilege access
+
+ On Go-live (M3        Production on the Client's server under a limited operating     The capsule passphrase and repository
+ notice)               licence (clause 9.6); the Sealed Handover Capsule in            transfer are withheld until M3 clears
+                       encrypted form (clause 9.5); training session
+
+ On M3 cleared         Passphrase, repository ownership transfer to the Client's       Full consideration; warranty period
+                       account, assignment of Project Work (clause 9.1), credential    begins (clause 7)
+                       rotation and Shotlin access revoked
+
+
+3.6 No hidden kill switch
+Shotlin shall not insert, and warrants it has not inserted, any remote shut-off, licence-key expiry, time-bomb, undisclosed
+back door, data lock-in or mechanism that disables the Platform or the Client's data. A payment default is remedied only
+by the contractual steps in clauses 3.2, 3.3, 9.6 and 12, never by technical sabotage. Shotlin will not delete Client data,
+seize or lock Client accounts or disturb Client-owned infrastructure. Critical security and data-protection duties continue
+during any pause.
+
+
+DIGIDAB / SECTION 04
+
+Delivery timeline
+4.1 Delivery baseline
+Shotlin will complete the work in 25 days (calendar days) counted from Effective Kickoff as Day 1, following the day-by-
+day plan in Annexure C: M2 target on Day 12, production deployment from Day 20, and Go-live with M3 notice by Day
+25. The plan is a committed target, conditional on clause 4.4; it is not a guarantee against third-party delay (for example
+server provisioning, domain DNS, email-provider approval).
+
+
+4.2 Effective Kickoff
+Effective Kickoff is the first Business Day after all of the following: (a) this Agreement is signed by both parties; (b) M1 is
+cleared; (c) the essential inputs in clause 4.5 are received.
+
+
+4.3 Visibility
+Shotlin shares a short written progress note and Staging link at least every three (3) days, flags decisions needed and
+any risk to dates, and keeps the Acceptance Log (clause 5.6) current.
+
+
+4.4 Revised dates
+Dates move by the length of any delay caused by a late Client input or access, a Client-side third party (hosting provider,
+DNS, email provider, bank), an approved Change Request, a payment pause under clause 3.3 or force majeure (clause
+12.1). Shotlin records each extension in the Acceptance Log and shares the revised plan.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                         PAGE 6 OF 30
+                                                          SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+4.5 Essential inputs and deadlines
+ Client input                                             Needed by
+
+ Legal details, billing address, authorised contact and   Before kickoff
+ notice email/mobile; signed Agreement; M1 payment
+
+ Decisions on the Annexure E items; nominated single      Day 3
+ approval owner (Paras Soni or delegate)
+
+ Brand assets: DigiDab logo, brand colours                Day 5
+ confirmation (Specification 4.3), privacy-policy and
+ terms text, invoice company profile (legal name,
+ GSTIN, PAN, address, bank details, invoice prefix)
+
+ Client-owned server (VPS) with SSH access for            Day 14
+ Shotlin's deploy user, OS and size per Annexure B.7,
+ domain and DNS control, sender-email/SMTP
+ credentials
+
+ CA confirmations for GST rate, TDS rate/section per      Day 10
+ brand and invoice series (Specification 14.3)
+
+ AI provider account and API key (Claude, OpenAI or       Day 10
+ Gemini, vision-capable) with usage billing enabled;
+ Telegram bot token; at least 10 sample screenshots of
+ real order, payment and content proofs (personal data
+ may be masked)
+
+ Bank bulk-upload file format (if the payout file is      Day 10
+ wanted), sample brands/creators/SKUs for the import
+ templates
+
+ UAT participants available; written acceptance or        Per clause 5
+ defect list within the review windows
+
+
+
+DIGIDAB / SECTION 05
+
+Acceptance & go-live
+5.1 Milestone submission
+Shotlin sends a written readiness notice listing the deliverables, the Staging or Production URL, test accounts, evidence
+against the Annexure D items, and known limitations. The Client nominates one approval owner who consolidates all
+feedback.
+
+
+5.2 Review window
+The Client has two (2) Business Days from receipt of accessible evidence to (a) accept in writing, or (b) list Material
+Non-conformities, each with the Annexure D or Annexure A reference, steps to reproduce and expected behaviour.
+Shotlin acknowledges the same day, corrects the items and resubmits only those items for a fresh one (1) Business Day
+review.
+
+
+5.3 Punch list versus blockers
+Minor, cosmetic or preference items are placed on a punch list and fixed within the warranty period; they never hold up
+acceptance or payment. A request that changes agreed behaviour is a Change Request (clause 6.4), not a defect.
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                 PAGE 7 OF 30
+                                                        SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+5.4 Deemed acceptance
+If a complete and accessible submission has been made and the Client neither accepts nor lists a Material Non-
+conformity within the review window, Shotlin sends one written reminder; if there is still no response after one (1) further
+Business Day, the milestone is deemed accepted for invoicing, scheduling and payment. Use of the delivered system in
+live operations after a notice is evidence of acceptance of the part used. Deemed acceptance does not waive latent
+Defects, which remain covered by clause 7.
+
+
+5.5 Go-live definition
+Go-live occurs when all of the following are true on the Client's Production server: (a) the Platform is reachable on the
+Client's domain over valid TLS; (b) each of the four roles can sign in and lands on its own dashboard; (c) every item
+marked "Go-live critical" in Annexure D passes in Production; (d) the automated daily database backup has run once and
+a test restore has been shown; (e) the deployment runbook, environment-variable template and README are delivered;
+(f) the Client's approval owner has confirmed the demonstration in writing or by deemed acceptance. Stabilisation
+window: M3 falls due when 48 consecutive hours pass after Go-live without an open Material Non-conformity (or earlier
+on the Client's written confirmation). Failures caused by the Client's server, DNS, email provider, expired credentials or
+unauthorised changes do not count as Platform failures but Shotlin will reasonably assist in diagnosing them.
+
+
+5.6 Evidence-based Acceptance Log
+Shotlin maintains an Acceptance Log in the shared project folder: for every Annexure D item, a test ID, environment, date
+and time (IST), evidence (screenshot, recording or automated test result), the person who verified it, and the Client's
+confirmation. A confirmation given by email, project channel or the platform's own review screen by the approval owner
+counts as written acceptance. The Acceptance Log, and not recollection or informal comments, is the exclusive record of
+what has been accepted and when.
+
+
+DIGIDAB / SECTION 06
+
+Responsibilities, changes & third-party costs
+6.1 Shotlin responsibilities
+Assign qualified personnel and apply professional skill and care; engineer the agreed scope as described in Annexure B;
+keep the Client informed; implement the security and access controls in the Specification section 13 and Annexure B;
+write the automated tests listed in Annexure D; test and correct Material Non-conformities; deploy using Client-authorised
+access; deliver the handover package; and perform the warranty. Shotlin will not intentionally insert malicious code or
+undisclosed access mechanisms.
+
+
+6.2 Client responsibilities
+Provide correct legal and tax details, authorised contacts, brand assets, business rules and decisions on time (clause 4);
+own and pay for the server, domain, email and other provider accounts; supply compliant credentials and access; have its
+CA confirm GST, TDS, invoice-series and e-invoicing questions; lawfully source and use all brand, creator, personal and
+financial data entered into the Platform; run its own operations, user support, creator relations, marketplace compliance
+and tax filings; and take its own offsite copy of backups.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                   PAGE 8 OF 30
+                                                        SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+6.3 Server and third-party services
+The Client contracts directly with its hosting provider, domain registrar, email/SMTP provider, error-monitoring service and
+any later provider (WhatsApp Business API, e-sign, accounting software) and pays their charges. The Telegram bot
+account and token are created and owned by the Client; Telegram's Bot API is free to use but its terms, file-size and rate
+limits, availability and any changes are outside Shotlin's control. Shotlin configures the agreed interfaces from the
+credentials the Client supplies. Provider approval, outages, limits, pricing, policy changes and rejection are outside
+Shotlin's control; Shotlin will reasonably assist but does not guarantee approval or third-party availability. Server minimum
+specification: 2 vCPU, 4 GB RAM, 80 GB SSD and Ubuntu LTS (Annexure B.7); an under-sized server is a Client
+dependency.
+
+
+6.4 Change control
+Anything outside Annexure A, any change to approved behaviour, any new integration, role, module, report or screen,
+any redesign after approval, and any decision that reverses a Decision Register entry is a Change Request. Shotlin
+responds in writing with the scope difference, cost plus GST and effect on the timeline; no paid change starts without
+written approval. Clarification of in-scope behaviour and correction of Defects are not chargeable changes. Where a
+Change Request is approved, the dates move by the agreed effect.
+
+
+6.5 Feedback and approvals
+The Client gives consolidated feedback through its single approval owner. An approval of a design or workflow locks it as
+the baseline for estimating later change; correction of deviations remains free.
+
+
+6.6 AI services, API keys and usage charges
+Shotlin builds the AI screenshot and message intake and guided bot replies described in Annexure A.3 as software; the
+fee covers that development. The fee does not include, and Shotlin does not supply, pay for or guarantee, any third-party
+AI or paid API service, including large-language-model and vision services (for example Claude, ChatGPT/OpenAI or
+Gemini) and any other API, or any API key, token, credit, subscription, quota or usage charge for them. The Client opens
+and owns the provider account, supplies the API key, pays all usage and subscription charges directly to the provider,
+and accepts the provider's terms, rate limits, pricing changes, outages and data-handling policies. Shotlin configures the
+integration with one provider that the Client chooses and supplies a key for; switching or adding a provider afterwards is a
+Change Request. API keys are stored only as server-side secrets, never in source code, and are the Client's to rotate or
+revoke.
+
+Assistive output. AI extraction and replies are assistive and can be wrong or incomplete. Every extracted field is a draft
+until a person confirms it, and the Client's staff remain responsible for checking figures, order IDs, UTRs and other data
+before relying on them. Shotlin does not warrant the accuracy, completeness or availability of AI output, which depends
+on image quality and the provider, and has no liability for provider charges or output errors that a person confirms.
+Images and text are sent to the chosen provider only as needed for extraction; the Client is responsible for the provider's
+data terms, for lawful use, and for telling its people not to send identity or bank documents (clause 8.6). Any other AI or
+paid API feature is a Change Request.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                   PAGE 9 OF 30
+                                                                 SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+DIGIDAB / SECTION 07
+
+Warranty, support & service levels
+7.1 Free defect-correction period
+For 30 calendar days from Go-live (the Warranty Period), Shotlin corrects Defects in the accepted Annexure A scope at
+no extra charge, and clears the punch list from clause 5.3. The Warranty Period does not cover new features, redesign,
+data entry, operations staffing, server administration, third-party outages or charges, or issues caused by unauthorised
+changes to code, database or server.
+
+
+7.2 Severity and response targets
+ Severity                        Example                                                                     Initial response target
+
+ S1 - critical                   Production unavailable, login failing for a role, money ledger              Within 4 working hours, same
+                                 wrong, suspected data exposure                                              Business Day where reported
+                                                                                                             before 5 pm IST
+
+ S2 - major                      Material in-scope function impaired, workaround exists                      Within 1 Business Day
+
+ S3 - normal                     Minor defect, display issue, guidance                                       Within 2 Business Days
+
+Targets are for first response during Business Days, 10:00-18:00 IST; they are not guaranteed resolution times. Shotlin gives an estimated
+remediation time after diagnosis.
+
+
+7.3 Support process
+The Client reports issues in writing through the nominated channel with steps, screenshots and affected role/brand (no
+passwords). Shotlin reproduces the issue, prioritises by impact and deploys approved fixes to Production through the
+same release process, recording each in the changelog. The Client remains responsible for first-line end-user support.
+
+
+7.4 Uptime target (not a guarantee)
+The Specification states a 99.5% uptime target. The Platform is designed and monitored with that target in mind, but
+because it runs on the Client's own server and network, availability depends on the Client's hosting provider and
+operations. The 99.5% figure is a design and monitoring target, not a warranty or service credit commitment by Shotlin.
+
+
+7.5 After the Warranty Period
+Ongoing maintenance, hosting administration and new features may be agreed separately at then-current rates. The
+Client owns the Platform and may appoint any maintainer; the handover package is designed to make that possible
+(clause 9.4).
+
+
+DIGIDAB / SECTION 08
+
+Confidentiality, data protection & security
+8.1 Mutual confidentiality
+Each party holds the other's confidential technical, commercial, financial, identity and operational information (including
+brand lists, rate cards, margins, salaries, creator details and the Specification) in confidence, uses it only for this project,
+limits access to staff and subcontractors bound by equivalent duties, and protects it with reasonable care. Exceptions:
+lawfully public, already known, independently developed, lawfully received from a third party, or required by law (with
+notice where lawful). The duty survives for three (3) years after termination; trade secrets and personal data stay
+protected as long as the law requires.
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                                    PAGE 10 OF 30
+                                                         SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+8.2 Data roles under the DPDP Act, 2023
+For personal data entered into the Platform (brand contacts, staff and agent KYC, creator names, handles, contact, PAN
+and bank/UPI details, Aadhaar last four digits), the Client is the Data Fiduciary: it decides purposes, lawful basis,
+notices, consent, retention, grievance handling and creator/agent rights. Shotlin acts as Data Processor only to the
+extent it handles such data during build, deployment, testing and support, on the Client's documented instructions, with
+staff access restricted, no unrelated use and no sale or reuse. Shotlin engages sub-processors only under equivalent
+protection and tells the Client of any material sub-processor.
+
+
+8.3 Security measures built into the Platform
+As detailed in Annexure B.6 and Specification section 13: HTTPS with HSTS, argon2-hashed passwords, 2FA for Super
+Admin and Admin, server-side authorisation on every route with per-role and per-brand data scoping, encryption at rest
+for sensitive fields with logged "Reveal", private file storage with 15-minute signed links and virus scanning, rate limiting
+and lockout, append-only audit log, daily encrypted backups with 30-day retention and a documented monthly restore
+test, and separation of development, staging and production with no real data outside production. No system is immune
+from vulnerabilities; production security also depends on the Client's server administration, provider configuration and
+user behaviour. Shotlin does not provide a formal third-party security audit or certification.
+
+
+8.4 Incidents and rights requests
+If Shotlin becomes aware of an actual or suspected breach affecting Client personal data, it notifies the Client without
+undue delay and in any case within 72 hours of confirmation, shares the known facts, contains the issue and assists
+remediation. The Client decides on notices to authorities and individuals unless Shotlin has its own legal duty. Shotlin
+assists with reasonable access, correction and erasure requests using the Platform's features (soft-delete, trash restore,
+permanent delete by Super Admin) to the extent supported.
+
+
+8.5 Test data and data return
+Only fictitious data is used on development and Staging, and no live creator, brand or financial data is used in
+demonstrations, portfolio or AI tooling. On termination or handover Shotlin exports Client data in a usable format, revokes
+its own access and deletes residual copies it holds, subject to lawful retention and ordinary backup cycles.
+
+
+8.6 Messaging apps (Telegram)
+Messages and files sent through Telegram pass through and are stored on Telegram's own servers under Telegram's
+terms and are not end-to-end encrypted when sent to a bot. The Client decides who may be linked as a sender, instructs
+its agents, vendors and creators not to send identity or bank documents (PAN, Aadhaar, bank details, KYC scans)
+through the bot, and is responsible for the lawfulness of what its people send. Shotlin is responsible only for the
+Platform's handling of items after the bot receives them (scanning, private storage, access control, audit log) and for
+revoking bot access on request. Where AI intake is switched on, images and messages are also transmitted to the AI
+provider the Client has chosen, under that provider's terms (clause 6.6).
+
+
+DIGIDAB / SECTION 09
+
+Ownership, source code & handover
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                    PAGE 11 OF 30
+                                                         SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+9.1 Assignment of Project Work
+Subject to receipt of the full fee and GST (and any approved Change Requests for the relevant work), Shotlin assigns to
+the Client, with effect from that payment and from creation of the relevant work, all transferable copyright in the bespoke
+source code, user-interface designs, scripts, database schema and migrations, seed and test code, and project
+documentation created specifically for the DigiDab Control Room under this Agreement (Project Work), including the
+rights to reproduce, adapt, modify, host, distribute, sublicense and transfer it worldwide for the full term of copyright,
+without further royalty. The assignment is for the whole of India and worldwide, for the full term of copyright; non-exercise
+of any right does not cause it to lapse, to the extent the law permits; and Shotlin will not assert moral rights in any way
+that restricts the Client's lawful use of the Project Work. The code repository will sit in the Client's own account
+(Specification 16.5).
+
+
+9.2 Background technology and open source
+Shotlin retains its pre-existing general-purpose libraries, tools, templates, know-how and reusable components not made
+exclusively for the Client, and grants the Client a perpetual, worldwide, irrevocable, royalty-free, transferable licence to
+use, modify and maintain any such component as embedded in the Platform. Open-source and third-party components
+remain under their own licences; the handover package contains a dependency and licence register. Shotlin does not
+assign rights it does not own.
+
+
+9.3 Client materials and data
+The Client keeps all rights in its brand, content, business rules, Specification and data from the outset and grants Shotlin
+a limited licence to use them for this project. No Client data is reused or published by Shotlin.
+
+
+9.4 Handover package
+On M3 cleared: the repository in the Client's account with full history; Docker/Compose files and deployment scripts;
+environment-variable template (no secrets in the repository); database schema and migrations; seed script (4 demo
+users, 3 demo brands, campaigns, creators, payments on Staging); automated tests; README with setup, environment
+variables, deployment, backup and restore; OpenAPI API documentation; architecture notes (Annexure B as built);
+changelog; licence register; editable design tokens/assets; and one recorded training/walk-through session (up to 2
+hours). The Client can run or appoint another developer without a separate source-code purchase. No essential runtime
+component is withheld.
+
+
+9.5 Sealed Handover Capsule (escrow-style safeguard)
+At Go-live, Shotlin places a complete encrypted archive of the source code, scripts and documentation on the Client's
+own server (the Capsule). The Client therefore physically holds everything but cannot open it until M3 clears; Shotlin
+discloses the passphrase within one (1) Business Day of M3 clearing. To protect the Client equally, Shotlin deposits the
+passphrase in a sealed note with a neutral custodian, to be mutually agreed in writing before Go-live, who releases it to
+the Client if (a) M3 has cleared and Shotlin fails to disclose it within five (5) Business Days, or (b) Shotlin is unreachable
+or ceases business before the transfer. The Capsule is re-created and re-deposited for any later material release.
+
+
+9.6 Operating licence before full payment
+Between Go-live and cleared M3, the Client has a non-exclusive, non-transferable licence to operate the deployed
+Platform on its server for its own business, but no ownership, no right to disclose or transfer the source code and no right
+to have third parties modify it. If M3 stays unpaid for more than fourteen (14) days after its due date and notice, Shotlin
+may terminate that operating licence in writing and claim the unpaid fee, interest and costs through clause 12; it may not
+do so by technical disablement (clause 3.6). Client data and credentials always remain the Client's, and Shotlin will give a
+reasonable written export of the Client's data on request.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                     PAGE 12 OF 30
+                                                          SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+DIGIDAB / SECTION 10
+
+Protective & fairness mechanisms
+These clauses keep a fast, fixed-price project predictable for both parties. Each protects Shotlin from open-
+ended scope and payment risk, and each gives the Client a matching assurance.
+
+
+10.1 Scope-freeze baseline and fingerprint
+The parties freeze the Specification as the requirements baseline. The Client's document DigiDab Dashboard Spec
+v2.pdf (version 2.0, 18 December 2026, 27 pages) has the SHA-256 fingerprint:
+7f4c84ef9940886872e7e7f857d4879d36e38abb46fdda7a1f4a1abc497c3cb1
+
+Later versions, edits, comments, chat messages or new documents are not part of the baseline unless adopted by a
+Change Request. Annexure A states how the baseline is delivered. Client assurance: any ambiguity is read in favour of
+the function the Specification states expressly, within the baseline depth in Annexure A.6.
+
+
+10.2 Spec-conflict resolution and interpretation notes
+Where the Specification is internally inconsistent, silent or ambiguous (for example, Specification 15.3 itself replaces the
+preview's Orders log with Creator Activities), Shotlin records its proposed reading in a short Interpretation Note in the
+Decision Register. The Client has two (2) Business Days to object in writing; otherwise the reading is final for this project.
+The order of precedence in clause 1.4 applies.
+
+
+10.3 Decision register with default options
+Annexure E lists the open [CONFIRM] questions in Specification 14.3 and others, each with a Default Option that
+Shotlin builds unless the Client records a different decision in writing before the relevant module is built. A later
+configuration-level change (for example a threshold, permission toggle or label) is made without charge; any other later
+change is a Change Request. Client assurance: defaults are conservative (least access, the Specification's own
+examples, configurable values) and are changeable by settings where the Specification provides for it.
+
+
+10.4 AI-assisted development disclosure
+Shotlin may use AI coding assistants and automation tools to speed up routine work. Shotlin's engineers design the
+architecture, review, test and take full professional responsibility for everything delivered; AI use does not reduce any
+warranty or confidentiality duty. Shotlin will not submit Client confidential or production data to public AI services, will not
+permit Client materials to be used for training models, and will run dependency and licence checks recorded in the
+licence register. The Client acknowledges that code of any origin may resemble open-source patterns and that open-
+source licences are tracked as in clause 9.2.
+
+
+10.5 Compliance guardrails
+As the Specification section 10.4 requires, the Platform is built with hard rules: no task type, field or payout rule links
+creator payment to a marketplace review or star rating; paid-partnership disclosure (#ad / #collab or the platform's paid-
+partnership label) must be confirmed on every content submission before an Admin can approve it; the Ratings Monitor
+only records public ratings for reporting; purchases are logged only for real, onboarded creators. AI intake never creates
+a review-related task or field, never approves content or payments, and the disclosure confirmation remains a person's
+confirmation. Shotlin will not build, and may decline, any change that facilitates fake or incentivised reviews, undisclosed
+paid promotion, misleading consumer claims or other unlawful practice, and is not in breach for declining. The Client
+alone is responsible for lawful use of the Platform, for marketplace policies and for advertising-code compliance; Shotlin
+gives no legal advice on them.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                       PAGE 13 OF 30
+                                                          SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+10.6 Tax and finance logic - reliance
+GST rate, TDS rate and section, invoice series, e-invoicing thresholds, rounding rules and similar tax settings are
+implemented as configurable settings per the Specification and the Client's CA confirmations. Shotlin tests the
+calculations as specified (Annexure D) but is not a tax adviser; the Client's CA is responsible for the correctness of tax
+treatment and returns, and for reconciling the Platform's reports before filing or relying on them.
+
+
+10.7 Credential and access custody
+The Client owns all server, domain, email and other provider accounts. Shotlin uses a named, least-privilege, revocable
+user (SSH key, not a shared root password), keeps no secrets in source control, and uses only for this project. On
+handover Shotlin returns control, and the Client rotates all credentials Shotlin held; Shotlin's access is revoked within
+seven (7) days of cleared M3 or the end of the Warranty Period, whichever is later, unless a support plan is agreed.
+
+
+10.8 Non-solicitation
+During this Agreement and for twelve (12) months afterwards, and to the extent permitted by law, the Client shall not
+directly solicit for employment or engagement Shotlin's staff or subcontractors who worked on the project, other than
+through general advertising. Shotlin gives the same undertaking for the Client's staff.
+
+
+10.9 Portfolio and credit
+Shotlin may state that it built the Platform and show the name, logo and non-confidential screenshots of the user interface
+with fictitious data, unless the Client objects in writing in respect of a specific item within seven (7) days of request.
+Shotlin will never show Client data, financial figures, brand names or creator details, and the Client may by written notice
+require a small "Built by Shotlin" footer credit to be shown or omitted.
+
+
+10.10 Mutual fairness commitments
+Shotlin commits to: written scope and price before any paid change; no hidden costs; weekly visibility; honest early
+warning of schedule risk; and no technical lock-in. The Client commits to: timely decisions; payment on the agreed dates;
+and good-faith review limited to the Annexure D and Annexure A standards.
+
+
+DIGIDAB / SECTION 11
+
+Risk allocation, termination & remedies
+11.1 Warranties
+Shotlin warrants professional performance, that accepted deliverables materially conform to Annexure A subject to clause
+7, that it may assign the bespoke Project Work it creates, and that it has not knowingly inserted malicious code. The
+Client warrants that all materials, data and accounts it supplies are lawful and that it has authority to use and share them.
+No further warranty is given, including uninterrupted operation, a particular business, financial or tax result, or
+marketplace acceptance.
+
+
+11.2 Limitation of liability
+To the extent permitted by law, neither party is liable for indirect, special, consequential or punitive loss, loss of profit,
+opportunity, goodwill or data not caused by that party's gross negligence. Each party's aggregate liability under or in
+connection with this Agreement is capped at the base project fee actually paid or payable (INR 42,000), except for the
+Client's payment obligations, fraud or wilful misconduct, breach of confidentiality or data-protection duties caused by
+gross negligence or wilful misconduct, and liabilities that cannot lawfully be limited. A party must notify a warranty or
+liability claim within ninety (90) days of becoming aware of it.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                       PAGE 14 OF 30
+                                                          SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+11.3 Third-party claims
+Each party indemnifies the other for reasonable direct loss and third-party claims to the extent caused by its own material
+breach, unlawful conduct or infringement by the materials it supplied, subject to clause 11.2 and prompt notice,
+reasonable cooperation and control of defence by the indemnifying party. Shotlin may replace or modify an infringing
+bespoke component at its cost.
+
+
+11.4 Termination and cure
+Either party may terminate for material breach not cured within fourteen (14) calendar days of written notice, or in case of
+insolvency or unlawful performance, or by mutual written agreement. The Client may terminate for convenience on
+fourteen (14) days' written notice, subject to clause 11.5.
+
+
+11.5 Termination reconciliation
+Amounts for accepted milestones, reasonable documented work performed on incomplete phases at Shotlin's then-
+current rates, pro rata to the work completed, and approved non-cancellable costs remain due, limited to the agreed
+consideration, with no penalty or blanket forfeiture. Any unearned advance is returned within thirty (30) days after the
+accounts are agreed. On payment of the reconciled amount the paid completed bespoke work is assigned to the Client
+under clause 9.1 for that work, and the Client's data is exported to it. Clauses on confidentiality, IP, liability, payment and
+dispute resolution survive.
+
+
+DIGIDAB / SECTION 12
+
+General provisions & dispute resolution
+12.1 Force majeure
+Neither party is in breach to the extent performance is prevented by events beyond reasonable control (natural disaster,
+government action, widespread power, internet or cloud outage, civil disruption, epidemic). The affected party notifies
+promptly, mitigates and resumes. Accrued payment obligations are not excused. If substantial performance is prevented
+for more than 30 consecutive days, either party may terminate the affected work with fair reconciliation under clause 11.5.
+
+
+12.2 Notices and communications
+Notices go to the email address or postal address in the completed party particulars, as updated in writing: Shotlin and
+the Client at the email addresses written on the signature page. Operational approvals may be given by the authorised
+representatives through the agreed project channel or email, and are recorded in the Acceptance Log.
+
+
+12.3 Personnel and assignment
+Shotlin may use qualified staff and subcontractors under its responsibility and confidentiality duties. Neither party may
+assign the Agreement without the other's written consent, except by lawful succession; the Client's right to use and
+transfer the assigned Project Work is unaffected.
+
+
+12.4 Entire agreement; amendments
+This Agreement supersedes earlier proposals, messages and discussions about the project. Amendments must be in
+writing signed or electronically approved by both parties. A void or unenforceable term is limited to the lawful extent and
+the rest continues. Delay in enforcing a right is not a waiver.
+
+
+12.5 Electronic signature and counterparts
+The Agreement may be executed in counterparts and by electronic signature (including Aadhaar eSign or another method
+valid under the Information Technology Act, 2000), each of which is valid and binding; exchanged scanned or electronic
+copies are originals for evidence.
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                      PAGE 15 OF 30
+                                                           SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+12.6 Stamp duty
+Stamp duty on this Agreement, if any, is payable under the law of the State where it is executed or first received, and is
+borne equally by the parties. The parties will have the stamping position confirmed by qualified Indian counsel before
+execution; an unstamped or insufficiently stamped instrument may not be admissible in evidence until duty and any
+penalty are paid.
+
+
+12.7 Good-faith escalation
+A dispute is first escalated by written notice to the parties' authorised representatives, who meet or call within five (5)
+Business Days and try in good faith to settle it within fifteen (15) calendar days. Undisputed payments and feasible
+ongoing obligations continue.
+
+
+12.8 Governing law and arbitration
+Indian law governs. An unresolved dispute is referred to a sole arbitrator mutually appointed under the Arbitration and
+Conciliation Act, 1996; failing agreement within fifteen (15) days, the statutory appointment mechanism applies. The seat
+and venue of arbitration is Kolkata, West Bengal, conducted in English. The courts at the seat have jurisdiction over
+arbitration-related matters, subject to mandatory law. Either party may seek urgent interim relief from a competent court.
+
+
+12.9 Survival
+                                                           SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+Clauses 2, 3, 8, 9, 10.4 to 10.9, 11 and 12 and all accrued rights survive expiry or termination.
+
+
+
+DIGIDAB / ANNEXURE A
+
+Annexure A - platform scope
+A.1 How to read this annexure
+The Specification describes a very large product across 16 sections and four delivery phases. This Agreement fixes a
+price of INR 42,000 and a period of 25 days, so Annexure A states exactly how each Specification section is delivered.
+Three labels are used:
+
+ INCLUDED  built as the Specification describes, at baseline depth (A.6). INCLUDED - LITE built with the narrower
+behaviour stated in the row. DEFERRED not part of the fixed fee; available as a priced Change Request (clause 6.4).
+
+
+A.2 The four roles
+                       Lands
+ Role                               What the role is for (Specification sections 2, 5-8)
+                       on
+
+ Super Admin           /super-      Whole-business view: company P&L, salaries, margins, rate cards, thresholds, users of all
+ (Founder)             admin        roles, audit log, "View as" (read-only, logged), approvals above Admin limits, buffer unlock,
+                                    write-offs, full export.
+
+ Admin (Manager)       /admin       Day-to-day operations in the assigned scope: brands, campaigns, creators, tasks, approvals,
+                                    buffers at risk, brand queries; limited finance (draft invoices, record payments, approve
+                                    claims up to a limit); no net profit, salaries, margins or audit log.
+
+ Agent                 /agent       Mobile-first, task-first view: today's tasks, assigned campaigns and creators, quick-log with
+                                    proof, submissions, reimbursement claims; no finance, no other agents' data, no export.
+
+ Brand (Owner /        /brand       Client portal for one brand only: campaigns, approved content gallery, reports, billing and
+ Viewer)                            buffer ledger, TDS certificates, requests and support. Viewers are read-only. Internal notes,
+                                    costs, margins and creator personal data are never returned.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                          PAGE 16 OF 30
+                                                         SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+A.3 Delivery map: Specification section to deliverable
+ Spec §           Status              What Shotlin delivers
+
+ 1 Overview,       INCLUDED           One database, one login, one design system; end-to-end traceability of every rupee
+ goals                                (brand payment, buffer, campaign spend, reimbursement, service fee, GST/TDS, net
+                                      profit); audit trail.
+
+ 2 Roles and       INCLUDED           RBAC with server-side checks on every request; data scoping by brand, agent
+ access                               assignment and Admin scope; role hierarchy rules; Brand Viewer invites (default 3,
+                                      configurable); "View as" read-only and audited; Appendix A permission matrix
+                                      implemented as the permission table.
+
+ 3 Login, 2FA,     INCLUDED           Single email + password login with automatic role redirect and 403 + redirect on wrong-
+ users                                role URLs; generic errors; 5-failure 15-minute lockout with email and IP throttling; TOTP
+                                      2FA (mandatory Super Admin/Admin, optional Brand Owner, email OTP for Agents on
+                                      new device and as fallback); 48-hour invite links; password policy and common-password
+                                      block; argon2 hashing; role-based session timeouts; force sign-out; suspension signs out
+                                      immediately; "Request access" lead form.
+
+ 4 Layout,         INCLUDED           Sidebar (bottom tab bar on mobile), top bar with date range, global search/command
+ components,                          palette (Ctrl/Cmd+K), notification bell, greeting strip and per-role primary action; KPI
+ design                               cards, sortable/filterable tables with CSV/Excel export by permission, status chips, health
+                                      badge, buffer bar with 80% marker, activity timeline, internal vs client comment tabs, file
+                                      upload (types, 50 MB, virus scan, 15-minute signed URLs), empty/loading/error states;
+                                      DigiDab blue palette, INR Indian format, IST; usable at 390 px width. Dark mode is
+                                       DEFERRED .
+
+
+ 5 Super           INCLUDED           Command Centre with 8 KPIs; revenue-vs-profit, revenue by brand, collections ageing
+ Admin                                and pipeline charts; risk and attention panels (churn risk, overdue receivables with
+                                      confirmed reminder, approvals queue, team pulse); Quick Financials; Brands (all tabs),
+                                      Pricing and Rate Cards with versioning and discount limits, Finance, Users and Team
+                                      Performance, Settings, Audit Log. "Revenue by division" is built as a division filter and
+                                      chart per the Decision Register. Integrations: SMTP email INCLUDED ; accounting export
+                                      (Tally/Zoho) and Google Drive DEFERRED .
+
+ 6 Admin           INCLUDED           Admin home KPIs and panels, brand onboarding within scope, campaign management
+                                      and status changes, creators database, limited finance actions, approvals inbox, agent
+                                      workload and reassignment, team management.
+
+ 7 Agent           INCLUDED           Today, My Campaigns, Creators, Submissions, Claims, Profile; Quick Log flow with the
+                                      seven task types and required proof; masked creator PAN/bank (last 4); no export or
+                                      delete.
+
+ 8 Brand           INCLUDED           Overview, Campaigns, Content Gallery, Reports, Billing (invoice list, buffer ledger,
+ portal                               payment proof upload, TDS certificate upload, statement of account PDF), Products,
+                                      Requests and Support (campaign request, tickets, messages), Documents, Team and
+                                      Settings; marketplace rating snapshot.
+
+ 9 Workflows       INCLUDED           Brand onboarding steps, campaign lifecycle with automatic Awaiting-payment and
+                                      Paused transitions, submission approval with mandatory rejection reason, reimbursement
+                                      and payout flow with buffer deduction and ledger line.
+
+ 10 Money          INCLUDED           Buffer wallet with 80% warning and 100% lock/auto-pause/unlock; service fee from rate
+ rules                                card; GST 18% default configurable with CGST+SGST for Haryana (state code 06) and
+                                      IGST otherwise from the brand GSTIN; TDS rate configurable per brand; net receivable =
+                                      fee + GST - TDS expected; sequential per-financial-year numbering (for example DD/26-
+                                      27/0001) with credit-note-only cancellation; health score with editable weights and churn
+                                      flags; compliance guardrails (clause 10.5).
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                        PAGE 17 OF 30
+                                                         SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+ 11                INCLUDED - LITE    In-app plus email for the events in the Specification table, daily 9:00 AM IST digest, per-
+ Notifications                        user muting with critical events locked. Alerts to linked users are also sent through the
+                                      Telegram bot (row "Telegram bot" below). WhatsApp and push notifications are
+                                       DEFERRED .
+
+
+ Telegram bot      INCLUDED - LITE    One Telegram bot, created by the Client through Telegram's BotFather so the Client
+ (Client                              owns the bot and its token, connected to the Platform by an HTTPS webhook on the
+ requirement,                         Client's domain. Linking: an Admin issues a one-time link code; the agent, vendor or
+ not in                               creator sends it to the bot and is then a linked sender; messages from unlinked senders
+ Specification)                       are rejected and logged. Inbound: linked senders send text, photos/screenshots and
+                                      documents (PDF, JPG, PNG, XLSX, CSV, MP4 within Telegram's Bot API file limit of 20
+                                      MB); each item is virus-scanned, stored in private storage and shown in a "Telegram
+                                      Inbox" with sender, time and original message. Admin and Agent can attach an item as
+                                      proof to a campaign, creator, task, claim or submission; nothing is auto-approved.
+                                      Outbound: task assigned/overdue, submission rejected, claim paid, buffer-lock and
+                                      similar alerts are sent to linked users who have not muted them (critical alerts cannot be
+                                      muted). Controls: every message and attachment is audit-logged and respects role
+                                      scope (an Agent sees only their own conversations). AI screenshot and message
+                                      intake: when a linked sender sends a screenshot, photo, PDF or free-text message, an
+                                      AI vision/language model (through the Client's own API key, clause 6.6) reads it and fills a
+                                      draft record with the fields the Specification requires for that task type (section 7.3): for
+                                      example marketplace, order ID, order date, amount, UTR/reference, post URL, platform,
+                                      delivery date, disclosure tag seen yes/no and creator handle. The draft appears in the
+                                      Telegram Inbox and in the sender's Quick Log with a confidence flag per field and the
+                                      source image beside it. A person (the sender, then the Admin where the Specification
+                                      requires approval) must confirm or correct it before it becomes a record; nothing is
+                                      created, approved, paid or reconciled automatically, no amount reaches the ledger
+                                      without human confirmation, and duplicate order IDs and UTRs are flagged. Guided
+                                      chatbot replies: the bot replies in the chat to acknowledge receipt, show what it read,
+                                      ask for any missing field (for example which campaign or creator), confirm the saved
+                                      record, and answer simple commands about the sender's own tasks, claims and
+                                      campaigns from live Platform data. Replies on records and money come from the
+                                      database, not from free AI text, so the bot cannot invent figures; if it is unsure it says so
+                                      and hands over to a person by creating a ticket. If no AI key is configured, the same flow
+                                      runs in manual mode. Not included: group-chat or channel management, voice
+                                      transcription, a general-purpose open-ended AI assistant, bulk or marketing messages,
+                                      and any guarantee of extraction accuracy (clause 6.6). Telegram's terms, limits, bot-API
+                                      changes and availability are outside Shotlin's control.
+
+ 12 Data           INCLUDED           All listed tables in PostgreSQL with migrations; money in integer paise; times in UTC
+ model                                shown in IST; append-only audit log.
+
+ 13 Security       INCLUDED           As in Annexure B.6. Error monitoring uses the Client's own account if it wants one (Sentry
+ and NFRs                             or equivalent); uptime and performance targets are design targets verified on seeded
+                                      data (clause 7.4).
+
+ 14 Phases         INCLUDED - LITE    Phases 1-3 in full and, from Phase 4, the Super Admin analytics charts, PDF reports and
+ and                                  brand-portal polish. Phase 4 items WhatsApp notifications, accounting export and PWA
+ acceptance                           install are DEFERRED ; the e-sign item is DEFERRED . Acceptance is Annexure D.
+
+ 15.1-15.2         INCLUDED           Filtered business timeline with role-scoped, client-safe views; notifications page with
+ Activity feed,                       All/Unread/Critical tabs and preferences.
+ notifications
+ page
+
+ 15.3-15.4         INCLUDED           Creator Activities in place of the preview's Orders log (as the Specification directs);
+ Orders,                              Ratings Monitor with weekly manual/CSV entry and trend lines, never linked to creators,
+ ratings                              orders or payouts.
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                         PAGE 18 OF 30
+                                                          SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+ 15.5 Reports      INCLUDED           Campaign report, Brand monthly summary, Statement of account, P&L, GST (GSTR-1-
+                                      ready CSV), TDS, Team, Payouts; PDF with DigiDab branding and Excel export; weekly
+                                      scheduled email as LITE (one fixed weekly schedule per brand).
+
+ 15.6-15.7         INCLUDED - LITE    Top-up form with duplicate-UTR warning, pending-verification queue, exit refund; payouts
+ Buffer top-                          queue with statuses, bulk selection and a bank upload file in one bank format supplied by
+ up, payouts                          the Client; payee bank change needs Super Admin approval. Penny-drop or bank API
+                                      verification is DEFERRED (manual verification only).
+
+ 15.8              INCLUDED - LITE    Propose-approve-record flow and rules table (never based on reviews, ratings or order
+ Bonuses                              counts); no automatic score-based calculation beyond displaying the metrics.
+
+ 15.9-15.10        INCLUDED           Monthly GST summary, filing status, TDS expected vs reflected, certificate tracking, P&L
+ GST, TDS,                            views with drill-down and Excel export; an IRN/QR field exists. E-invoice portal
+ P&L                                  integration is DEFERRED .
+
+ 15.11 Tasks       INCLUDED           List, Kanban and Calendar views; single and recurring tasks; required proof types;
+                                      overdue escalation (agent at due time, Admin after 4 hours, Super Admin digest).
+
+ 15.12-15.13       INCLUDED           Seven-step onboarding wizard with GSTIN format validation and state-code auto-fill;
+ Onboard,                             Users and Access with scope and custom permission toggles.
+ users
+
+ 15.14 Bulk        INCLUDED - LITE    CSV/XLSX for brands, SKUs, creators, payments, historical activities and ratings:
+ import                               template, column mapping, validation preview, error file, import log and 24-hour rollback.
+
+ 15.15             INCLUDED - LITE    Repository with type, party, dates, status and file versions; expiry alerts at 30 and 7 days;
+ Contracts                            one merge-field template to PDF per contract type supplied by the Client. E-sign
+                                      integration is DEFERRED .
+
+ 15.16 Agent       INCLUDED           KYC record with Aadhaar last four digits only, encrypted document storage,
+ KYC                                  Pending/Verified/Rejected, every view logged.
+
+ 15.17             INCLUDED - LITE    Template registry (name, category, language, variables, approval status), preview, event
+ WhatsApp                             mapping and opt-in/opt-out records. Sending through a WhatsApp Business API provider
+ templates                            is DEFERRED .
+ (registry only;
+ Telegram is
+ the delivery
+ channel)
+
+ 15.18 Bot         INCLUDED - LITE    Knowledge base of Q&A and documents, unanswered-question capture, brand-scoped
+ training                             read-only keyword/FAQ lookup and human hand-over ticket. The Telegram intake
+                                      assistant is included (Telegram bot row above); a separate LLM-powered knowledge bot
+                                      for brands and a WhatsApp bot are DEFERRED .
+
+ 15.19 API         INCLUDED           Keys with scopes and expiry, shown once, stored hashed, revocable, last-used logged;
+ keys                                 OpenAPI documentation.
+
+ 15.20 Audit,      INCLUDED           All settings listed, including thresholds, weights, timeouts, password policy, retention,
+ settings                             holidays list.
+
+ 16.1-16.4         INCLUDED           Money, people, data and UX edge cases as listed, including partial/over-payment, credit
+ Edge cases                           notes, per-paisa rounding with rupee round-off, FY rollover, reassignment wizards, soft
+                                      delete with 30-day trash, duplicate detection, concurrency warning, confirmation dialogs
+                                      and role-scoped search. First-login product tour is DEFERRED .
+
+ 16.5              INCLUDED           PostgreSQL, seed script, automated tests (permissions, money, numbering), README,
+ Engineering                          API docs, changelog, repository in the Client's account (clause 9.4).
+ handover
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                          PAGE 19 OF 30
+                                                           SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+A.4 Specification statements that are not requirements
+The Specification's "Out of scope for v1" list stays out: native mobile apps (responsive web only), automatic marketplace
+order pull (manual entry and CSV only), and payroll processing (records only). References to the current preview build, to
+other DigiDab divisions or future projects, and open [CONFIRM] questions are not requirements until decided under
+clause 10.3.
+
+
+A.5 Deferred items and change-request path
+ Deferred item                                           Why it is outside the fixed fee
+
+ Telegram group/channel features, voice                  Beyond the baseline Telegram bot and AI intake; AI usage is paid by the
+ transcription, open-ended AI assistant, bulk            Client (clause 6.6)
+ messaging
+
+ WhatsApp sending and WhatsApp/in-portal AI bot          Needs a WhatsApp Business API provider account, template approval,
+                                                         opt-in compliance and per-message fees. Any AI model, API key or
+                                                         token (Claude, ChatGPT or similar) and its usage charges are the
+                                                         Client's own, clause 6.6
+
+ Accounting export (Tally/Zoho Books) and Google         Third-party account setup, mapping to the Client's chart of accounts
+ Drive integration
+
+ E-sign provider integration; e-invoice (IRN/QR)         Provider choice not made; turnover threshold and CA confirmation
+ portal integration                                      pending
+
+ PWA install and push notifications; dark mode; first-   Nice-to-have items in the Specification
+ login tours
+
+ Marketplace API order pull; penny-drop bank             Out of scope for v1 per the Specification
+ verification; payroll
+
+ Multi-division / multi-tenant operation beyond a        Depends on Annexure E decisions
+ division filter; extra payout bank formats; extra
+ report templates
+
+Shotlin will quote each deferred item within three (3) Business Days of a request, and may schedule it after Go-live
+without affecting the 25-day delivery of the included scope.
+
+
+A.6 Baseline depth
+"Baseline depth" means each listed function works end to end for its roles with sensible validation, empty/error states and
+the data and permissions in the Specification, using the shared design system. It does not include bespoke illustration or
+animation, pixel-perfect adaptation of every state in the preview, exhaustive browser or device matrices beyond the
+current Chrome, Safari and Edge and a 390 px mobile width, load testing beyond the Specification's targets on seeded
+data, third-party security certification, data migration of historical records other than through the bulk import tool, or
+content writing. For AI intake, baseline depth means the extraction works on legible screenshots of the task types in
+Specification 7.3 using the provider the Client supplies; accuracy depends on the image quality and the provider.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                        PAGE 20 OF 30
+                                                                              SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+DIGIDAB / ANNEXURE B
+
+Annexure B - architecture & technology guide
+This annexure explains, in plain language, how the DigiDab Control Room will be built, why each technology was
+chosen, and how it keeps money, data and access safe. The Specification (section 16.5) says to keep the
+preview's stack unless the developer recommends a change and documents it: Shotlin recommends the stack
+below, and the Client approves it by signing. Equivalent components may be substituted by mutual written
+approval without reducing agreed functionality.
+
+
+B.1 The big picture in one paragraph
+Think of the system as a well-run office building. People (the four roles) enter through one front door (a secure web
+address). A receptionist (the web server) checks the visitor is on a safe, encrypted line. A security desk (the permission
+layer) checks who they are and exactly which floors and rooms they may enter, on every single visit, not just at the door.
+Behind that, departments (business modules) do the work: brands, campaigns, tasks, money, reports. Everything they
+do is written into one strictly ruled ledger book (the PostgreSQL database), documents go to a locked archive room
+(private file storage), slow chores (emails, PDFs, daily digests) are handled by a back-office worker, and a CCTV
+record (the audit log) notes who did what, and cannot be erased.
+
+
+B.2 Layered system architecture
+ 1 PEOPLE (ONE LOGIN, FOUR DASHBOARDS)
+
+     Super Admin (Founder)                         Admin (Manager)                             Agent (phone-first)                            Brand client portal
+
+
+
+  DIGIDAB'S OWN SERVER (VPS) - everything below runs in Docker containers that DigiDab owns
+
+                       2 EDGE: Nginx reverse proxy - HTTPS/TLS (Let's Encrypt), HSTS, rate limiting, security headers
+                                  "the receptionist": only encrypted traffic gets in; abuse is throttled before it reaches the application
+
+
+                    3a WEB APP                                                3b API - Node.js + NestJS (TypeScript), REST + OpenAPI
+              React + TypeScript (Vite)                        Session check > Role guard > Data-scope filter > Business rule > DB transaction + audit entry
+              One shell, four role views,
+                                                                   Auth,                 Brands,                 Tasks,              Money ledger,         Reports,
+           responsive from 390 px phones
+                                                                 Users, 2FA             Campaigns               Approvals             GST/TDS             Notify, Audit
+
+
+
+
+  4 DATA AND BACKGROUND WORK
+
+           PostgreSQL 16                            Private file store                        Background worker                              Backup and monitor
+     system of record: users, brands,       S3-compatible bucket; proofs, KYC,        job queue inside PostgreSQL (pg-boss):           nightly encrypted dump, 30-day
+       campaigns, ledger in integer          invoices; 15-minute signed links;           emails, 9 AM digest, PDF reports,             retention, monthly restore test;
+       paise, append-only audit log           virus scan (ClamAV) on upload               health scores, KPI cache refresh                 uptime and error alerts
+
+
+  5 DELIVERY PIPELINE
+
+             Git repository in DigiDab's account > automated tests (permissions, money, numbering) > Docker images > one-command deploy
+
+
+  6 OUTSIDE SERVICES (DIGIDAB'S OWN ACCOUNTS)
+
+       Email (SMTP) and Telegram Bot API                    Offsite backup, error monitoring (optional)                      AI vision provider (Client's API key)
+
+
+Figure B.2 - Layered architecture. Everything inside the dashed boundary runs on the Client's own server.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                                                              PAGE 21 OF 30
+                                                                           SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+B.3 How a single request is kept safe (why Brand A can never see Brand B)
+
+
+     1 Browser                2 Session              3 Role guard             4 Data scope                 5 Rules                  6 Database               7 Audit
+     user clicks             who are you?            allowed route?           brand_id / agent            buffer, limits           one transaction         who, when
+
+
+
+Step 4 is the key: the server itself adds the filter "this brand only" or "this agent's campaigns only" to the database query. The browser is never trusted to say
+what it may see, so editing a URL or calling the API directly returns 403 or nothing. Automated tests prove this for every role (Annexure D).
+
+
+
+
+B.4 How money flows (every rupee traceable)
+
+     Brand pays               Buffer wallet            Campaign cost          80% warn / 100% lock                   Invoice                     Payouts and P&L
+ UTR, proof, dup check         ledger credit            approved, debit           auto-pause, alerts             fee + GST - TDS              reimbursements, net profit
+
+
+
+
+Rules that make the numbers trustworthy:
+(1) every step is a new ledger row; rows are never edited or deleted, corrections are new reversing rows;
+(2) all amounts are whole paise (integers), never decimals, so there are no rounding drifts;
+(3) a balance is the sum of its rows, checked by tests; (4) an invoice is cancelled only by a credit note;
+(5) the 80%/100% thresholds and GST/TDS rates are settings, not hard-coded;
+(6) every dashboard number clicks through to the rows that produce it, and totals must match.
+
+
+
+
+B.5 Technology stack and why each choice
+ Part                         Choice                              What it does for DigiDab, and why it is the right fit
+
+ Database                     PostgreSQL 16                       Money needs a database that never loses or double-counts a rupee.
+                                                                  PostgreSQL gives all-or-nothing transactions, strict constraints and proven
+                                                                  reliability; the Specification itself asks for a relational database for the ledgers.
+                                                                  It is free and runs well on a single modest server.
+
+ API (back end)               Node.js + NestJS in                 A structured, modular framework: one module per business area, a built-in
+                              TypeScript                          guard system for role checks, and typed code that catches mistakes before
+                                                                  they reach production. Auto-generated OpenAPI docs satisfy the API-
+                                                                  documentation requirement. Large talent pool, so DigiDab can hire
+                                                                  maintainers easily.
+
+ Web app (front               React + TypeScript                  One application with four role views, fast on phones, and component-based
+ end)                         (Vite), responsive CSS              so the Specification's shared KPI cards, tables and chips are built once and
+                              design system                       reused. Vite produces small, quick bundles for the under-2-second dashboard
+                                                                  target.
+
+ Authentication               Secure session                      Matches Specification section 3: nobody, including the founder, can read a
+                              cookies, argon2                     password; account lockout; 2FA for powerful roles. Cookies are HttpOnly and
+                              hashes, TOTP                        SameSite to resist script theft and forged requests.
+                              (authenticator app) and
+                              email OTP
+
+ Permissions                  Central permission                  One place defines who may View/Create/Edit/Delete/Approve/Export what, so
+                              table (Appendix A) +                rules are consistent and testable rather than scattered in screens.
+                              route guards + scoped
+                              queries
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                                                           PAGE 22 OF 30
+                                                          SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+ Files                 S3-compatible private       Proofs, KYC scans and invoices must never be public. Files are private,
+                       bucket (MinIO on the        scanned on upload, and opened through 15-minute signed links, exactly as
+                       server, or the Client's     the Specification requires.
+                       cloud bucket) +
+                       ClamAV
+
+ Background jobs       pg-boss queue in            Emails, the 9 AM digest, report PDFs and health-score refresh run off the
+                       PostgreSQL                  main request path. Using the database as the queue avoids an extra Redis
+                                                   server to run and secure, which keeps the single-server setup simple and
+                                                   cheap.
+
+ PDFs and              Headless Chromium for       Invoices, statements and reports look like DigiDab's brand because they are
+ exports               branded PDFs;               rendered from the same design system as the screens.
+                       XLSX/CSV libraries
+
+ Telegram bot          Telegram Bot API over       Gives DigiDab a free, familiar chat channel for agents and vendors: they send
+                       an HTTPS webhook            messages, screenshots and documents to one bot; the Platform verifies the
+                       (Node.js, same API)         sender is linked, scans and stores each file privately, and shows it in an inbox
+                                                   for staff to attach as proof. Alerts and guided replies go back the same way.
+                                                   Nothing new to host, and no per-message fees.
+
+ AI intake             Provider-neutral            Reads screenshots and free-text messages and turns them into draft records
+                       adapter to a vision-        so staff do not retype them. The model only proposes: output is validated
+                       capable AI API (Claude,     against the Specification's field rules, duplicates are flagged, and a person
+                       OpenAI or Gemini)           confirms before anything is saved. The adapter keeps DigiDab free to change
+                       using the Client's key      provider, and the Platform keeps working in manual mode if no key is set.
+                                                   Usage fees go to the provider, not to DigiDab's server or to Shotlin.
+
+ Email                 SMTP (any provider the      No lock-in to a vendor; the Client picks and pays the provider.
+                       Client chooses)
+
+ Packaging             Docker and Docker           The whole system ships as containers, so staging and production are
+                       Compose                     identical, deployment is one command, and a new developer can run it locally
+                                                   in minutes.
+
+ Web server / TLS      Nginx + Let's Encrypt       Industry-standard, free certificates with auto-renewal; HTTPS everywhere
+                                                   with HSTS.
+
+ Quality pipeline      Git (Client's account),     Permission, money and numbering tests run automatically; schema changes
+                       CI test runs, migrations,   are versioned migrations; the seed script fills staging with 4 demo users, 3
+                       seed script                 brands and sample data so each dashboard can be reviewed with real-
+                                                   looking content.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                          PAGE 23 OF 30
+                                                                  SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+B.6 Security design
+  Threat                              Built-in control
+
+  Someone guesses or steals           Argon2 hashing, password policy and common-password block, 5-failure lockout with email, IP
+  a password                          throttling, mandatory 2FA for Super Admin and Admin, new-device OTP for Agents, forced sign-
+                                      out and immediate suspension.
+
+  One user reads another's            Server-side role guard plus brand/agent scope filter on every query; Internal comments are
+  data                                excluded from Brand responses by design; automated cross-brand and cross-role tests.
+
+  Sensitive details leak (PAN,        Encrypted at rest, masked in the interface (last 4), "Reveal" only for Super Admin and logged;
+  bank, UPI, KYC)                     private storage and signed links.
+
+  Staff misuse or deny                Append-only audit log (login, create/edit/delete, approvals, exports, "View as") with before/after
+  actions                             values, IP and device; nobody can delete it.
+
+  Double payment or lost              Integer paise, ledger rows only added, duplicate-UTR check, confirmation dialogs on money
+  money record                        actions, concurrency warning on simultaneous edits.
+
+  Bad file uploaded                   Type and size allow-list (PDF, JPG, PNG, XLSX, CSV, MP4 up to 50 MB), virus scan, private
+                                      storage.
+
+  Server loss or mistaken             Nightly encrypted backups with 30-day retention, tested monthly; soft delete with 30-day trash;
+  deletion                            versioned file storage.
+
+  Real data leaking into              Separate development, staging, production; staging uses fictitious seed data only.
+  testing
+
+Security is a layered effort and no system is immune; see clause 8.3 on shared responsibility for the server and provider configuration.
+
+
+B.7 Environments and deployment on the Client's own server
+  Item                         Plan
+
+  Server                       Client-owned Linux VPS (Ubuntu LTS) with root or sudo access given to a named, revocable Shotlin
+                               deploy user by SSH key. Minimum 2 vCPU, 4 GB RAM, 80 GB SSD. Provider and region chosen by
+                               the Client (an Indian region is recommended for data location).
+
+  Domain and TLS               Client-owned domain with DNS access (example in the Specification: app.digidab.in, or another
+                               domain chosen by the Client); Let's Encrypt certificate auto-renewed.
+
+  Environments                 Development (Shotlin); Staging (Shotlin-hosted for the build, later movable to the Client's server) with
+                               fictitious data; Production on the Client's server with real data only.
+
+  Release method               Tested Docker images deployed by script with an automatic database backup beforehand and a one-
+                               command rollback to the previous release.
+
+  Backups                      Nightly encrypted database dump plus file-store snapshot kept for 30 days on the server, with a
+                               recommended copy to the Client's offsite bucket; a restore is rehearsed before Go-live and
+                               documented for the monthly test.
+
+  Monitoring                   Health-check endpoint, uptime alert to a Client address, container and disk alerts, optional error
+                               tracking in the Client's account.
+
+  Hand-back                    On M3 cleared: repository ownership, credential rotation, deploy user revoked or kept only under a
+                               support plan (clauses 9.4 and 10.7).
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                                      PAGE 24 OF 30
+                                                        SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+B.8 Why this is the best fit for DigiDab (and what it is not)
+
+   Why this design
+      Correct money first: relational database, integer paise, append-only ledgers and tests on GST/TDS/buffer
+      rules, because DigiDab's whole value is trustworthy rupee tracking.
+      Safe by design: permissions checked on the server and scoped in every query, not hidden in the interface, so
+      brands, agents and managers see only what they should.
+      Fast and simple to run: one server, a handful of containers, no exotic services, so hosting is cheap,
+      deployment is one command and any competent developer can take over.
+      Yours to keep: standard, widely used open-source tools; code in DigiDab's account; no proprietary lock-in and
+      no kill switch.
+      Room to grow: the modular structure lets WhatsApp, further Telegram features, accounting export, marketplace
+      APIs and a PWA be added later as separate modules without rebuilding the core.
+
+
+
+   Honest limits
+   One server is not a high-availability cluster: a hosting outage or hardware failure means downtime until restored
+   from backup. Separate microservices, read replicas, multi-region failover, load-balanced scaling and a formal
+   penetration test or security certification are scale options, not part of this fixed-price launch. They can be added
+   later by Change Request when volumes justify them.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                   PAGE 25 OF 30
+                                                        SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+DIGIDAB / ANNEXURE C
+
+Annexure C - 25-day plan & milestone gates
+Day 1 is the Effective Kickoff day (clause 4.2). The Specification's four phases are compressed and overlapped; client
+review windows run in parallel. Dates move under clauses 4.4 and 6.4. Days are calendar days.
+
+ Day           Focus (Spec phase)            Work and evidence                                                 Gate
+
+ 1-2           Discovery lock                Decision Register and defaults (Annexure E), data model           M1 cleared
+                                             finalised, permission table from Appendix A, design tokens        before Day 1
+                                             (navy #0B1F4B, blue #1E5EFF, light #EEF3FF),
+                                             environments, server access check, project plan
+
+ 3-6           Foundation (Phase 1)          Login, role redirect, invites, password rules, TOTP 2FA,          Staging demo #1
+                                             sessions, users and access, audit log, shared layout and
+                                             components, seed script v1
+
+ 5-9           Core records (Phase 1)        Brands and onboarding wizard, SKUs, campaigns with
+                                             lifecycle, creators database, contacts, rate cards, bulk import
+                                             for these
+
+ 8-12          Operations (Phase 2)          Agent dashboard, tasks (list/Kanban/calendar), quick-log          M2 target: Day
+                                             with proofs, submissions and approvals, Admin dashboard           12 - Staging with
+                                             panels, activity feed, in-app notifications                       all four roles
+
+ 12-17         Money (Phase 3)               Buffer wallet and ledger with 80%/100% logic, top-ups,            Staging demo
+                                             invoices with GST/TDS and numbering, credit notes,                #2; server ready
+                                             payments, reimbursements and payouts, expenses and                by Day 14
+                                             salaries, P&L, GST and TDS pages, brand billing tab; money
+                                             tests
+
+ 16-20         Insight and portal (Phases    Super Admin Command Centre and charts, health score and           Feature
+               2-4)                          churn flags, reports and PDFs, brand portal screens, email        complete Day 20
+                                             and Telegram notifications and digest, Telegram bot inbox
+                                             with AI screenshot intake and guided replies, ratings
+                                             monitor, contracts, KYC, WhatsApp template registry, bot
+                                             knowledge base, API keys, settings
+
+ 19-22         QA and UAT                    Permission and cross-brand tests, money tests, accessibility      Acceptance Log
+                                             and 390 px checks, performance on seeded data, security           populated
+                                             checks, Client UAT against Annexure D, fixes
+
+ 20-25         Deployment and go-live        Production on the Client's server, TLS, domain, backups and       Go-live and M3
+                                             restore rehearsal, production configuration, Go-live checks,      notice: Day 25;
+                                             README and runbooks, training session, Sealed Handover            48-hour
+                                             Capsule placed                                                    stabilisation
+                                                                                                               follows
+
+
+   Reading the schedule
+   The schedule is compressed on purpose and depends on the Client providing the inputs in clause 4.5 on time,
+   including server access by Day 14 and the CA confirmations by Day 10. Late inputs extend the plan under clause
+   4.4. Deferred items in Annexure A.5 are not in the plan.
+
+
+
+C.2 Milestone summary
+ Milestone          Amount incl. GST (INR)     Delivered evidence                                Released on payment
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                       PAGE 26 OF 30
+                                                              SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+ M1 - start                           16,354.80     Signed Agreement, plan, Decision Register          Kickoff
+
+ M2 - first                           16,354.80     Staging with four roles, Foundation and            Continued build; deployment
+ deliverables                                       Operations modules, Acceptance Log                 on the Client's server
+                                                    entries
+
+ M3 - go-live                         16,850.40     Live Production, Annexure D go-live-critical       Capsule passphrase,
+                                                    items passed, 48-hour stabilisation                repository transfer, IP
+                                                                                                       assignment
+
+ Total                                49,560.00
+
+
+
+DIGIDAB / ANNEXURE D
+
+Annexure D - acceptance checklist
+Each item is tested on Staging for M2 where the relevant module exists, and in Production for M3. Items marked GL are
+Go-live critical (clause 5.5). D.1 reproduces the Client's own acceptance list (Specification 14.2); D.2 adds Shotlin's
+delivery checks. Results are recorded in the Acceptance Log (clause 5.6).
+
+ ID           Test (Specification 14.2)                                                                     GL           Evidence
+
+ D1.1         Each of the four roles lands on its own dashboard after login; typing another role's URL      GL           Recording +
+              gives 403 and redirects home.                                                                              test run
+
+ D1.2         A Brand A user cannot see anything of Brand B, tested through the interface and direct        GL           Automated
+              API calls.                                                                                                 test
+
+ D1.3         An Agent sees only assigned campaigns and creators; no finance endpoint is                    GL           Automated
+              reachable.                                                                                                 test
+
+ D1.4         An Admin cannot see net profit, salaries, rate-card margins or the audit log.                 GL           Automated
+                                                                                                                         test
+
+ D1.5         Buffer at 80%: warnings sent. At 100%: campaigns auto-pause and agents are alerted.           GL           Test run +
+              A qualifying payment unlocks.                                                                              recording
+
+ D1.6         Invoice GST split is correct for a Haryana GSTIN (CGST+SGST) and a non-Haryana                GL           Automated
+              GSTIN (IGST); numbering is sequential; the credit-note flow works.                                         test + sample
+                                                                                                                         PDFs
+
+ D1.7         Every number on every dashboard is clickable to its records and totals match.                              Walk-through
+
+ D1.8         Internal comments never appear in the brand portal or in brand API responses.                 GL           Automated
+                                                                                                                         test
+
+ D1.9         Content cannot be approved without the disclosure confirmation; no task or payout             GL           Test run +
+              field references reviews.                                                                                  schema
+                                                                                                                         review
+
+ D1.10        The audit log records login, edits, approvals, exports and "View as" with before/after        GL           Sample
+              values.                                                                                                    extracts
+
+ D1.11        Agent and Brand dashboards are fully usable on a 390 px phone screen.                                      Screenshots
+
+ D1.12        Password reset, lockout after 5 failures and 2FA for Super Admin and Admin all work.          GL           Recording
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                              PAGE 27 OF 30
+                                                            SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+D.2 Shotlin delivery checks
+ ID        Test                                                                                       GL    Evidence
+
+ D2.1      Money calculations: GST split, TDS expected, net receivable, buffer lock/unlock, over-     GL    Automated
+           payment to buffer, partial payments, rounding line; ledger balance equals sum of rows            tests
+           for a seeded test month.
+
+ D2.2      Seed script creates 4 demo users, 3 demo brands, campaigns, creators and payments                Staging walk-
+           on Staging only.                                                                                 through
+
+ D2.3      Production on the Client's domain with valid TLS; the four demo accounts do not exist      GL    Browser
+           in Production.                                                                                   check
+
+ D2.4      Backup job has run; a restore to a scratch database is demonstrated.                       GL    Log +
+                                                                                                            recording
+
+ D2.5      File upload: allowed types accepted, test virus file rejected, signed link expires in 15   GL    Test run
+           minutes, private files not reachable by direct URL.
+
+ D2.6      Included modules in Annexure A.3 open, create/edit data and respect roles, at baseline           Walk-through
+           depth.
+
+ D2.7      Dashboard pages load in under 2 seconds on seeded 12-month data; typical API                     Measured
+           responses under 500 ms.                                                                          sample
+
+ D2.8      Telegram bot: a linked sender sends text, a photo and a PDF and they appear in the         GL    Recording +
+           Telegram Inbox, virus-scanned and attachable as proof; an unlinked sender is rejected;           test run
+           an outbound alert reaches a linked user; an Agent cannot see another sender\'s
+           messages; the bot acknowledges receipt and asks for a missing field.
+
+ D2.9      AI intake, using the Client's API key and the sample screenshots supplied: for each              Test run +
+           legible sample of an order, payment or content proof, a draft record is produced with            recording
+           the Specification 7.3 fields, per-field confidence and the source image; a person must
+           confirm before saving; duplicate order ID/UTR is flagged; nothing is auto-approved;
+           with no key configured the manual flow works. Items the model cannot read are
+           flagged for manual entry and do not fail the test.
+
+
+
+D.3 Final handover evidence
+Repository inventory and versions; build, deploy and rollback instructions; environment-variable template; database
+migrations and backup/restore notes; OpenAPI and architecture documents; licence register; test results; credential-
+ownership confirmation; support contact; Warranty Period start date; training session record; and, after M3, the Capsule
+passphrase receipt and revocation of Shotlin access.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                  PAGE 28 OF 30
+                                                                SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+DIGIDAB / ANNEXURE E
+
+Annexure E - decision register
+These are the open [CONFIRM] questions from Specification 14.3 and elsewhere. Shotlin builds the Default Option
+unless the Client records a different decision before the relevant module is built (clause 10.3). Items marked CA must be
+confirmed by the Client's chartered accountant. The Client records its decision and date in the last column.
+
+                                                                                                                        Client decision /
+ #      Question (Spec ref.)                       Default Option Shotlin will build
+                                                                                                                        date
+
+ 1      Should Admins see campaign-level           Hidden by default; the "Can see campaign revenue" permission
+        revenue (6.2, 14.3)?                       toggle (15.13) lets the Super Admin grant it per Admin.
+
+ 2      Do all divisions run on this one           Single platform with an optional division field and filter on
+        platform (5.2, 14.3)?                      brands and reports; no separate tenants.
+
+ 3      Brand access before or only after first    After agreement upload and first buffer payment recorded (as
+        payment (3.4, 14.3)?                       written in 3.4); a switch in Settings can open it earlier.
+
+ 4      Should brands see agent names or           Only the assigned account manager.
+        only the account manager (8.5, 14.3)?
+
+ 5      Admin limits: maximum discount and         Discount 10% and reimbursement Rs. 5,000 each, as the
+        reimbursement approval without             Specification's examples; both are editable settings.
+        Super Admin (5.3, 6.3, 14.3).
+
+ 6      GST rate, TDS rate/section per brand,      GST 18%; TDS 1% (as shown in the preview) editable per
+ CA     invoice series (10.2, 14.3).               brand; series DD/26-27/0001, resetting each 1 April. Client's CA
+                                                   to confirm.
+
+ 7      WhatsApp notifications in Phase 2 or       The Client will use a Telegram bot instead, with AI screenshot
+        Phase 4 (14.3)?                            intake using the Client's own AI key (Annexure A.3, clause 6.6);
+                                                   WhatsApp sending stays deferred (Annexure A.5), template
+                                                   registry only.
+
+ 8      Domain and sender email (14.3).            Domain: as notified by the Client; Sender: as notified by the
+                                                   Client. Until given, Staging uses a Shotlin test domain.
+
+ 8a     AI provider for screenshot intake (6.6).   Provider-neutral; first configured with the vision-capable
+                                                   provider (Claude, OpenAI or Gemini) for which the Client
+                                                   supplies a key.
+
+ 9      Admin access to GST and TDS (6.1).         Campaign-level view only; company GST/TDS pages for Super
+                                                   Admin only.
+
+ 10     Agent access before KYC verified           Agent can sign in but cannot log activities until KYC is Verified.
+        (15.16).
+
+ 11     E-invoicing (IRN/QR) applicability         IRN/QR fields only; no portal integration.
+ CA     (15.9).
+
+ 12     Payout bank file format (15.7).            None until the Client supplies one bank's format; then one
+                                                   format is built.
+
+ 13     Existing preview source or export          Not used; built from the Specification.
+        (clause 1.6).
+
+ 14     Hosting provider, region and server        Ubuntu LTS VPS, 2 vCPU / 4 GB / 80 GB, Indian region
+        size (B.7).                                recommended.
+
+ 15     Neutral custodian for the Capsule          A mutually agreed advocate or CA, named in writing before Go-
+        passphrase (clause 9.5).                   live.
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                                 PAGE 29 OF 30
+                                                             SHOTLIN DIGITAL PRODUCT STUDIO / DIGIDAB CONTROL ROOM AGREEMENT
+
+
+
+
+DIGIDAB / ACCEPTANCE & SIGNATURE
+
+Acceptance & signature page
+By signing, the parties confirm that they have read, understood and agreed the defined deliverables and the scope limits
+in Annexure A, the total of INR 49,560.00 inclusive of GST at 18% (INR 42,000.00 + INR 7,560.00), the milestone
+structure (INR 16,354.80 / 16,354.80 / 16,850.40), the 25-day delivery plan, the acceptance and release mechanics, the
+ownership assignment on full payment, the Client's responsibility for server and third-party costs, and the warranty
+period. This Agreement becomes effective on the date of the last signature.
+
+ FOR THE CLIENT - SONI ENTERPRISES (DIGIDAB)                          FOR SHOTLIN DIGITAL PRODUCT STUDIO
+
+
+  Legal name: Soni Enterprises (trading as DigiDab)                    Name: Sayan Mondal
+  GSTIN: 06LFNPS1389M1ZC (Haryana, 06)                                 Designation: Proprietor
+  Authorised signatory: Paras Soni                                     GSTIN: 19HATPM4170H1Z1 (West Bengal, 19)
+  Designation: Founder                                                 Ground Floor, Old No. 39374, Holding 379/N, Banipur
+  Registered address: 1968A, Market Road, Karnal, Haryana              Palpara Ward 13, S.N. Dey Road, Habra, North 24
+  Email / phone: info@digidab.in                                       Parganas, West Bengal - 743233
+                                                                       Website: shotlin.com
+                                                                       Email / phone: sayan@opslin.com / +91 97758 45587
+
+
+ CLIENT SIGNATURE / SEAL                                              SHOTLIN SIGNATURE / SEAL
+
+
+
+
+ ______________________________                                       ______________________________
+ Execution date: ____________________                                 Execution date: ____________________
+
+Agreement ID: SHOTLIN / DIGIDAB / DEVELOPMENT / V1.0. Effective date: last signature date. Each party may retain an identical signed
+counterpart, in paper or electronic form (clause 12.5). Witness (optional): ______________________
+
+
+
+
+CONFIDENTIAL | SHOTLIN GSTIN 19HATPM4170H1Z1 | CLIENT GSTIN 06LFNPS1389M1ZC                                             PAGE 30 OF 30
+

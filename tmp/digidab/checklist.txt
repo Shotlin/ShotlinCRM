@@ -1,0 +1,503 @@
+DigiDab Platform: Future-Proof Checklist
+ Dec 19, 2026 · Paras Soni
+
+Based on the analysis of the Shotlin deck (19 Dec 2026). Every item has a checkbox.
+Priority: P0 = do it at the design stage, P1 = ship with launch, P2 = when scaling.
+
+
+1. Money tracking: Brand funds and Agent funds kept separate
+(NEW, P0)
+Money received from a brand and the amount assigned to an agent are two separate
+ledgers. The company must always be able to see how much a client has paid in total, and
+how much each agent/employee currently holds.
+
+
+1.1 Brand Funding Ledger (money received from clients)
+   For every brand: total payment received (gross)
+   TDS deducted (1% / 2% / 10%), GST, and the net amount credited to the bank
+   Payment date, mode, UTR/reference number, and which campaign it is for
+   Brand-wise outstanding (amount still due) and payment timeline (30/45/60/90 days)
+   Brand’s total funded vs total spent vs remaining buffer
+   Ability to split one payment across multiple campaigns
+
+
+1.2 Agent Wallet Ledger (amount assigned to agents)
+   A separate wallet for every agent/employee: assigned, earned, advance given, held
+   (review pending), paid, current balance
+   Allocation from a brand fund to an agent is a separate entry from the brand payment.
+   Link the two, but never mix them
+   Agent-wise limit: the maximum amount an agent can hold at one time, with an alert
+   when the limit is crossed
+   Traceability of which brand/campaign fund an agent’s amount came from
+   Separate tracking of advances and bonuses, with a recovery schedule
+
+
+1.3 Company Overview (for Super Admin and Accountant)
+   On one screen: total client funding received
+   Total held by agents/employees (with agent-wise breakup)
+   Unallocated with the company (fee, GST, TDS, free pool)
+
+
+
+
+                                                                                       1 / 12
+   Reconciliation rule: Total received = Held by agents + Paid out + Company fee + GST +
+   TDS + Unallocated. This must always match; otherwise raise a red alert
+   Brand-wise and agent-wise drill-down
+   Date filters: day, week, month, quarter, custom
+
+
+1.4 Ledger safety rules
+   Double-entry ledger: every movement has entries on both sides (debit and credit)
+   Entries are never edited or deleted. Mistakes are corrected with a reversal entry
+   Every entry records who, when and why (audit trail)
+   Daily closing balance snapshot
+   Automatic alert on any mismatch between brand payments and agent allocations
+
+
+2. Accountant Role (NEW, P0)
+A separate Accountant role alongside Super Admin, which manages only accounts, not
+system settings.
+
+
+2.1 What the Accountant can do
+   Record brand payments and TDS/GST entries
+   Prepare agent payout runs (draft)
+   Enter advances, bonuses and deductions
+   GST invoices, credit notes, GSTR-3B report
+   View P&L, EBITDA and aging reports
+   Export to Tally / Zoho Books / Excel
+
+
+2.2 What the Accountant cannot do
+   API keys, model settings, bot training
+   Change users and roles
+   View agents’ raw KYC documents (Aadhaar/PAN); masked only
+   Delete or edit the audit log
+   Operations side of brands/campaigns (approving claims, orders)
+
+
+2.3 Controls
+   Maker-checker: the Accountant creates the payout, Super Admin approves it (above a
+   threshold, e.g. ₹50,000)
+   Audit log of every Accountant action
+
+
+
+                                                                                       2 / 12
+    2FA mandatory
+    Ability to create new roles (granular permissions), e.g. a view-only auditor
+
+
+3. API Security: Rate Limits and Spend Alerts (NEW, P0)
+Goal: if an API key leaks, the bot gets spammed or a loop starts running, it should be
+detected immediately and no money should burn.
+
+
+3.1 Rate limiting
+    Requests per minute / hour / day limit on every API key
+    Separate limits per user (agent, admin)
+    IP-wise limits, and lockout on repeated login attempts
+    Per-agent flood limit on the Telegram bot and the WhatsApp number (e.g. 30 free-text
+    messages/day, cap on images per minute)
+    Proper 429 response and a log entry when a limit is crossed
+    Verify the secret token on webhooks (Telegram webhook secret, WhatsApp X-Hub-
+    Signature-256 check) so no one can send fake requests
+
+
+3.2 Spend alerts (per model, per key)
+    Daily and monthly spend cap for every model (Qwen4, DeepSeek, Sonnet)
+    Alerts at 50%, 80% and 100%
+    At 100%, auto-pause or fallback (only OCR runs, AI switched off)
+    Log of every call: model, tokens, rupee cost, which user/feature made the call
+    Alerts to Super Admin on Telegram and WhatsApp (plus a dashboard banner)
+
+
+3.3 Anomaly detection (to catch theft or leaks)
+    Spend spike: today’s spend is more than 3x the average of the last 7 days
+    Unusual number of calls within one hour
+    API use from a new IP or country
+    Sudden traffic at odd hours of the night
+    Excessive tokens from a single user
+    Retry loop detection (the same job failing repeatedly)
+
+
+3.4 Key management
+    Kill switch: disable a key in one click
+    Key rotation schedule (90 days) with rotation reminders
+
+
+
+                                                                                         3 / 12
+   Separate keys per environment (staging and production)
+   Also set a hard limit on the provider side (OpenRouter key limit)
+   Keep keys encrypted; never expose them in the frontend or in logs
+   Audit entry whenever a key is used
+
+
+4. Platform and Business Risk (P0)
+   Brand-wise and platform-wise risk dashboard (which brand’s reviews are getting
+   flagged)
+   Agent account health: how many reviews were deleted, which IDs were restricted
+   Review re-check: check again 7 / 15 / 30 days after posting whether the review is still
+   live
+   Payout reversal / clawback rule if a review is removed
+   Legal review and an indemnity clause in contracts
+
+
+5. Architecture and Reliability (P0 / P1)
+   tenant_id in the schema from day one (for multi-tenant / white-label)
+   Channel abstraction: no direct dependency on Telegram, so WhatsApp or an app can
+   be added later
+   Agent-side WhatsApp Business API channel and fallback (full plan in section 14)
+   Disaster recovery: RPO/RTO targets, offsite backup (R2), a tested restore process
+   Plan for the 10 PM deadline if the server goes down
+   Database replica or standby
+   Scale plan: at 2,000+ orders/day, when will KVM4 run out of capacity
+   Load test for the 10 PM rush (queue latency)
+
+
+6. Fraud and Abuse (P1)
+   Agent collusion detection (multiple agents from the same device/IP)
+   Duplicate KYC (same Aadhaar/PAN/bank account on two agents)
+   Cooling period and admin approval on bank account changes
+   Agent blacklist and re-onboarding rules
+   Brand export reconciliation mandatory (not optional), because AI detection of edited
+   screenshots is not reliable
+
+
+
+
+                                                                                         4 / 12
+7. Dispute and Exception Handling (P1)
+   Order not delivered / RTO
+   Brand rejected or refunded the order
+   Agent ordered the wrong product
+   Ticket workflow for payout disputes between agent and admin
+   Payout hold and release rules during a dispute
+
+
+8. Finance Depth (P1)
+   Credit notes and invoice cancellation
+   Agent TDS (194C / 194H, whichever applies) and Form 16A
+   Bulk payout bank integration (RazorpayX / Cashfree)
+   Brand aging report (30/60/90 overdue) and reminders
+   E-invoicing (IRN) if turnover crosses the threshold
+   Tally / Zoho Books export
+
+
+9. Data Privacy and Compliance, DPDP Act 2023 (P0)
+   Consent capture and privacy policy
+   KYC document encryption at rest, field-level masking
+   Never store raw Aadhaar (masked or in a vault)
+   Data retention and deletion policy (when an agent leaves)
+   Breach response plan
+
+
+10. Observability and Testing (P1)
+   Error tracking (Sentry), structured logs
+   Alerts for stuck BullMQ jobs, queue health
+   Production dashboard for OCR accuracy (not just during the pilot)
+   Accuracy-drop alert if the Amazon / Flipkart UI changes
+   Staging environment and automated tests
+
+
+11. After Scale (P2)
+   Public API and webhooks (for brands/partners)
+   Automatic order import from Seller Central / Seller Hub
+
+
+
+                                                                       5 / 12
+    Model abstraction: model names in config, automatic failover if a provider goes down
+    Multi-language: Hindi, Punjabi, Marathi, Tamil, plus voice notes (Whisper-type)
+    Agent tiers, leaderboard rewards, referral bonus, earnings forecast
+    Offline upload queue (in the PWA, sends when the network returns)
+    Brand viewer portal: weekly PDF report, campaign ROI, share link
+    IP/device login alerts, session management, granular permissions
+
+
+Suggested Phase Plan
+
+ Phase                  What to do
+
+ Design stage (now)     Funds ledger (section 1), Accountant role (2), API
+                        security (3), tenant_id , DPDP, review re-check,
+                        dispute workflow
+
+ With launch            Observability, backup restore test, agent fraud
+                        checks, bank payout integration, maker-checker
+
+ After 3 to 6 months    Public API, brand portal, multi-language, auto
+                        reconciliation
+
+
+
+
+12. Filter System, Based on the Side Panel (NEW, P0)
+Every module in the deck’s side panel (Home, Analytics, Operations, Finance, Admin)
+needs filters. Rule: one global filter bar at the top, and each module’s own filters below it.
+
+
+12.1 Global filter bar (same on every page)
+    Date range: Today, Yesterday, 7 days, 30 days, Month, Quarter, Financial Year, Custom
+    Brand (multi-select)
+    Platform: Amazon / Flipkart / Meesho (multi-select)
+    Campaign (selecting a brand shows only that brand’s campaigns)
+    Agent (multi-select, with search)
+    Status chips: Open, Claimed, Verified, Review due, Payable, Paid, Cancelled
+    Filters applied once carry across all modules (sticky), with a “Clear all” button
+    Active filters shown as chips at the top, removable in one click
+
+
+12.2 Module-wise filters
+Home
+
+
+
+                                                                                            6 / 12
+   Date, Brand, Platform (summary cards update from these)
+   Live feed filter: Orders, Claims, Payments, Alerts, Critical only
+
+Analytics
+
+   Date, Brand, Platform, Agent, Product/SKU
+   Compare mode: this period vs previous period (week over week, month over month)
+   Group by: Day / Week / Month / Brand / Agent / Platform
+   Cancellation reason filter, review rating filter (1 to 5 stars)
+
+Operations: Campaigns
+
+   Status: Draft, Running, Paused, Completed, Overdue
+   Brand, Platform, Start/End date, Budget range, Buffer % (above 80%, at 100%)
+
+Operations: Orders
+
+   Order status, Agent, Brand, Platform, SKU, Amount range
+   Proof status: OCR passed, AI fallback, Manual queue, Rejected
+   Risk score: Low / Medium / High
+   Duplicate flagged, Reconciled with brand export / Not reconciled
+   Search by order ID or buyer name
+
+Operations: Reviews
+
+   Due today, Due in 3 days, Overdue (day 17+), Critical
+   Review status: Pending, Posted, Verified, Removed by platform
+   Rating, Agent, Brand, Platform
+
+Operations: Agents
+
+   KYC status: Pending, Approved, Rejected
+   Health score range, Active / Inactive / Blocked
+   Telegram / WhatsApp linked / not linked
+   Agents with late proofs, agents with payouts on hold
+
+Finance
+
+   Payment status: Received, Partial, Overdue (30/45/60/90 aging buckets)
+   TDS rate (1% / 2% / 10%), GST invoice sent / not sent
+   Payout status: Draft, Pending approval, Approved, Paid, Failed
+   Wallet filter: balance held by agent (range), advance pending
+   Ledger entry type: Brand payment, Allocation, Advance, Bonus, Payout, Reversal
+   GST / TDS ledgers by financial year and month
+
+
+
+
+                                                                                    7 / 12
+Admin
+
+   Audit log: User, Action type, Module, Date, IP
+   API usage: Model, Key, Feature, Spend range, Errors only
+   Users: Role (Super Admin / Accountant / Manager / Agent), Active / Disabled
+
+
+12.3 Filter features
+   Saved views: save a filter combination with a name (e.g. “Perfora overdue reviews”)
+   Share saved views with the team, or keep them private
+   Filters saved in the URL, so a shared link opens the same view
+   Export of filtered data: CSV / Excel / PDF (exports exactly what is filtered)
+   Global search bar (order ID, agent, brand, UTR number, from anywhere)
+   Live count after filtering (“128 orders match”)
+   Role-based filter visibility: Accountant sees only finance filters, agents see only their
+   own data
+   Server-side filtering and pagination for large data (so it never slows down)
+   Default filter per role (Manager’s default: today + their own brands)
+
+
+13. Add-on Audit: What Else Can Be Added
+Re-checking the deck surfaced these extra features that are currently missing. Each has a
+priority and the reason it matters.
+
+
+13.1 Making operations faster
+   Smart slot allocation (P1): agents with good health scores get slots or high-value
+   brands first. Right now it is only first-come-first-served
+   Campaign pacing alerts (P1): target vs actual orders daily, alert if behind
+   Campaign clone / template (P1): copy an old campaign to create a new one
+   Pause / resume campaign (P1): stop it in one click when the brand asks
+   Bulk actions (P1): approve, reject or reassign many orders at once
+   Waitlist (P2): when a slot frees up, auto-offer it to the next agent
+   Internal notes on orders and agents (P1): admin comments, tags, attachments
+   Random quality audit (P1): admin re-checks a sample of verified orders
+   Agent availability / leave (P2): who is available today, who is on leave
+
+
+
+
+                                                                                          8 / 12
+13.2 Review quality
+   Review text similarity check (P0): catch very similar reviews that could get flagged
+   by the platform
+   Review guidelines and sample points (P1): what the agent should and should not
+   write (a proper source for the bot’s “What should I write in the review?”)
+   Review live duration tracking (P0): how many days a review stayed live, removal rate
+   per brand and agent
+   Rating distribution per product (P2): insight worth showing to the brand
+
+
+13.3 Finance and profit
+   Brand credit limit (P0): no new campaign runs once outstanding dues exceed a set
+   amount
+   Auto payment reminders to brands (P1): before and after the due date
+   Cash flow forecast (P1): incoming vs outgoing money, next 30 days
+   True net profit (P1): real profit after subtracting salaries, server, API costs and
+   platform fees from the fee
+   Brand-wise and agent-wise profitability (P1): how much was saved on each brand
+   Payout slip PDF to agents (P1): breakup of earned, advance, held, payable
+   Payout calendar (P2): when each agent gets paid
+   Expense tracking (P2): office expenses, salaries, tools
+   Budget vs actual (P2): monthly plan vs actual numbers
+
+
+13.4 Notifications and communication
+   In-app notification center (P1): bell icon on the dashboard, read/unread
+   Push notifications on the PWA (P1): deadline, payout and review reminders to agents
+   Scheduled reports (P1): nightly digest, weekly P&L on Telegram, WhatsApp or email
+   Do-not-disturb and quiet hours (P2): no non-critical alerts at night
+   Agent announcements / broadcast (P1): one message to all agents or a filtered set
+
+
+13.5 Agent experience
+   Agent onboarding checklist (P1): KYC, Telegram / WhatsApp link, training, first task
+   Training and FAQ section (P2): how to take screenshots, how to fix mistakes
+   Referral program (P2): bonus when an agent brings in a new agent
+   Earnings forecast (P2): expected earnings from this week’s pending orders
+   Dark mode and low-data mode (P2)
+
+
+
+
+                                                                                         9 / 12
+13.6 Admin and platform tools
+   “View as agent” / impersonate (read-only) (P1): for support, with audit log
+   Approval workflows (P1): large payouts, bank changes, raising a brand’s credit limit
+   Feature flags (P1): show a new feature to a few users first
+   Demo / sandbox mode (P2): dummy data for training or brand demos
+   Import templates (P1): bulk upload brands, SKUs and agents via CSV/Excel
+   Undo window (P2): a wrong bulk action can be reversed for up to 5 minutes
+   Changelog and system status page (P2): what was updated, what is running
+   DPDP data request tool (P1): agents can download or delete their own data
+
+
+13.7 Brand side
+   Brand viewer portal (P1): shows only their own campaigns, progress and reviews,
+   never margins or agents
+   Auto weekly PDF report to brands (P1)
+   Brand scorecard (P2): payment behaviour, campaign history, churn risk
+
+
+14. WhatsApp Business API (NEW, P0 / P1)
+WhatsApp runs as a second agent channel alongside Telegram, built on the channel
+abstraction from section 5, so every bot flow works on both.
+
+
+14.1 Setup (P1)
+   Choose the route: Meta Cloud API directly, or a BSP (Gupshup, Interakt, AiSensy, etc.)
+   Meta Business verification, a dedicated number, and display name approval
+   Separate numbers and access tokens for staging and production
+   One agent profile linked to both Telegram and WhatsApp, with a preferred channel
+   setting
+
+
+14.2 Agent bot on WhatsApp (P1)
+   Same flows as Telegram: claim slot, upload order/review proof, check status, see
+   wallet balance
+   Interactive buttons and list messages instead of free text where possible
+   Download proof images from Meta right away and store them on our side (media links
+   expire)
+   Respect the 24-hour service window: free-form replies only inside it, approved
+   templates outside it
+
+
+
+                                                                                      10 / 12
+   Opt-out handling (“STOP”) and re-opt-in
+
+
+14.3 Message templates (P1)
+   Approved templates for: deadline reminder, review due, payout credited, payout on
+   hold, KYC pending, new slot available
+   Templates tagged by category (utility vs marketing), since pricing differs by category
+   Templates in Hindi and English, more languages later
+   Alert when Meta rejects or pauses a template
+
+
+14.4 Cost and limits (P0)
+   Per-message cost logged by category, agent and feature, shown next to AI API spend
+   (section 3.2)
+   Daily and monthly WhatsApp spend cap, with alerts at 50%, 80% and 100%
+   Messaging limit tier tracking (unique users per 24 hours), alert before hitting it
+   Quality rating monitoring, with an alert if it drops
+   Automatic fallback to Telegram (or SMS) when WhatsApp is down, limited or over
+   budget
+
+
+14.5 Security and compliance (P0)
+   Verify the X-Hub-Signature-256 header on every webhook call
+   Access token encrypted, never in the frontend or logs, rotated on schedule
+   Explicit WhatsApp opt-in captured and logged (DPDP and WhatsApp policy)
+   Message log retention and deletion in line with section 9
+   Per-number rate limit and flood protection (section 3.1)
+
+
+14.6 Delivery tracking and filters (P1)
+   Store delivery status per message: sent, delivered, read, failed
+   Retry rules for failed messages, then fallback channel
+   Channel filter (Telegram / WhatsApp / App) in Orders, Agents and Admin API usage
+   WhatsApp delivery status filter in Admin
+
+
+14.7 Brand side (P2)
+   Payment reminders and the weekly report sent to brands on WhatsApp via templates
+   Brand opt-in and a separate brand-facing template set
+
+
+
+
+                                                                                        11 / 12
+My Top 8 Recommendations (Do These First)
+
+#    Feature                                 Why
+
+1    Review live duration tracking           The most direct signal of platform risk
+
+2    Review text similarity check            Prevents reviews from getting flagged
+
+3    Brand credit limit                      Stops work running without payment
+
+4    Saved views and global filters          Speeds up daily work
+
+5    Smart slot allocation                   Rewards good agents, improves quality
+
+6    True net profit (including API costs)   Shows the real margin
+
+7    Approval workflows                      Prevents both fraud and mistakes
+
+8    Brand viewer portal and weekly report   Brand retention
+
+
+
+
+                                                                                       12 / 12
+

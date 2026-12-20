@@ -1006,3 +1006,19 @@ export const agentPriceRequests = pgTable('agent_price_requests', {
   createdAt: createdAt(),
   answeredAt: timestamp('answered_at', { withTimezone: true }),
 });
+
+// A customer says they paid. A founder approves it on WhatsApp before anything is receipted.
+export const paymentClaims = pgTable('payment_claims', {
+  id: serial('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+  leadId: text('lead_id').notNull().references(() => leads.id, { onDelete: 'cascade' }),
+  messageId: text('message_id').notNull().unique(),
+  amount: integer('amount').notNull().default(0),
+  utr: text('utr').notNull().default(''),
+  // pending -> approved | rejected; approved -> need_details -> invoiced
+  status: text('status').notNull().default('pending'),
+  decidedBy: text('decided_by').notNull().default(''),
+  invoiceId: text('invoice_id'),
+  createdAt: createdAt(),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+});

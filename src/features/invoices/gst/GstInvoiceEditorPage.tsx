@@ -45,6 +45,7 @@ type Form = {
   reference: string;
   advanceRef: string;
   advanceNote: string;
+  roundAdvanceToRupee?: boolean;
   lines: LineForm[];
   taxRatePct: string;
   sac: string;
@@ -137,6 +138,7 @@ function formFromInvoice(loaded: Loaded): Form {
     category: invoice.project.category ?? '',
     reference: invoice.project.reference ?? '',
     advanceRef: invoice.project.advanceRef ?? '',
+    roundAdvanceToRupee: invoice.project.roundAdvanceToRupee,
     advanceNote: invoice.project.advanceNote ?? '',
     lines: invoice.lines.map((line) => ({
       id: `line-${Math.random().toString(36).slice(2)}`,
@@ -181,6 +183,7 @@ function bodyFromForm(form: Form) {
       category: optional(form.category),
       reference: optional(form.reference),
       advanceRef: form.docType === 'final' ? optional(form.advanceRef) : undefined,
+      roundAdvanceToRupee: form.roundAdvanceToRupee,
       advanceNote: form.docType === 'advance' ? optional(form.advanceNote) : undefined,
     },
     lines: form.lines.map((line) => ({
@@ -424,7 +427,7 @@ export function GstInvoiceEditorPage() {
       paymentTerms: '',
       paymentStatus: '',
       customer: { name: '', address: '', cityStatePin: '', placeOfSupply, stateCode: form.stateCode },
-      project: { name: '' },
+      project: { name: '', roundAdvanceToRupee: form.roundAdvanceToRupee },
       lines,
       projectTaxableMinor: form.docType !== 'regular' && form.projectTaxable.trim() ? toMinor(form.projectTaxable) : undefined,
       advanceTaxableMinor: form.docType !== 'regular' && form.advanceTaxable.trim() ? toMinor(form.advanceTaxable) : undefined,
@@ -479,6 +482,7 @@ export function GstInvoiceEditorPage() {
         category: optional(form.category),
         reference: optional(form.reference),
         advanceRef: form.docType === 'final' ? optional(form.advanceRef) : undefined,
+        roundAdvanceToRupee: form.roundAdvanceToRupee,
         advanceNote: form.docType === 'advance' ? optional(form.advanceNote) : undefined,
       },
       lines: form.lines.map((line) => {

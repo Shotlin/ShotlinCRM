@@ -16,6 +16,9 @@ export type ReportDoc = {
   stateName: string;
   stateCode: string;
   project: string;
+  description?: string;
+  reference?: string;
+  clientId?: string;
   taxRatePct: number;
   taxableMinor: number;
   cgstMinor: number;
@@ -31,9 +34,11 @@ export type ReportDoc = {
 
 export type ReportExpense = { date: Date; gstMinor: number; itcEligible: boolean };
 
-export type Bucket = { count: number; taxableMinor: number; cgstMinor: number; sgstMinor: number; igstMinor: number; taxMinor: number; grossMinor: number };
+export type Bucket = { count: number; taxableMinor: number; cgstMinor: number; sgstMinor: number; igstMinor: number; taxMinor: number; collectedTaxMinor: number; grossMinor: number };
 
 export type DocRow = {
+  description: string;
+  lastReceivedOn: string | null;
   docNo: string;
   docType: ReportDoc['docType'];
   client: string;
@@ -44,6 +49,9 @@ export type DocRow = {
   taxableMinor: number;
   taxMinor: number;
   grossMinor: number;
+  balanceMinor: number;
+  paymentStatus: 'Unpaid' | 'Partially paid' | 'Paid';
+  collectedTaxMinor: number;
   receivedMinor: number;
 };
 
@@ -54,6 +62,8 @@ export type Adjustment = {
   advanceDocNo: string | null;
   advanceTaxableMinor: number;
   gstAlreadyPaidMinor: number;
+  creditedInvoices: string[];
+  unmatchedTaxableMinor: number;
   advanceQuarter: string | null;
 };
 
@@ -110,7 +120,15 @@ export const fyOf = (date: Date) => {
 };
 const quarterOfMonth = (month: number) => QUARTERS.find((q) => (q.months as readonly number[]).includes(month))!;
 
-export const emptyBucket = (): Bucket => ({ count: 0, taxableMinor: 0, cgstMinor: 0, sgstMinor: 0, igstMinor: 0, taxMinor: 0, grossMinor: 0 });
+export const emptyBucket = (): Bucket => ({ count: 0, taxableMinor: 0, cgstMinor: 0, sgstMinor: 0, igstMinor: 0, taxMinor: 0, collectedTaxMinor: 0, grossMinor: 0 });
+// Cumulative receipts against each counted document, independent of the filing date.
+// Allocate once per invoice to avoid rounding each part payment separately.
+function collectedTax(doc: ReportDoc) {
+  if (doc.grandMinor <= 0 || doc.receivedMinor <= 0) return 0;
+  if (doc.receivedMinor >= doc.grandMinor) return doc.taxMinor;
+  return Math.round((doc.receivedMinor / doc.grandMinor) * doc.taxMinor);
+}
+
 function add(bucket: Bucket, doc: ReportDoc) {
   bucket.count += 1;
   bucket.taxableMinor += doc.taxableMinor;
@@ -118,6 +136,7 @@ function add(bucket: Bucket, doc: ReportDoc) {
   bucket.sgstMinor += doc.sgstMinor;
   bucket.igstMinor += doc.igstMinor;
   bucket.taxMinor += doc.taxMinor;
+  bucket.collectedTaxMinor += collectedTax(doc);
   bucket.grossMinor += doc.grandMinor;
 }
 
@@ -148,7 +167,16 @@ export function buildGstReport(docs: ReportDoc[], expenses: ReportExpense[], fy:
     }
     counted.push({ doc, date: result.date, quarter: quarterOfMonth(ist(result.date).month).id });
   }
-  const quarterOfAdvance = new Map(counted.filter((c) => c.doc.docType === 'advance').map((c) => [c.doc.docNo, c.quarter]));
+  const advancesByNumber = new Map(counted.filter((c) => c.doc.docType === 'advance').map((c) => [c.doc.docNo, c]));
+
+  // A paid milestone can reference a final invoice explicitly. Never infer a
+  // credit from a shared serial number, date or amount.
+  const credits = new Map<string, ReportDoc[]>();
+  for (const { doc } of counted) {
+    if (doc.docType === 'final' || !doc.clientId || doc.receivedMinor < doc.grandMinor) continue;
+    const target = doc.reference?.match(/\bCredited in (SL\/INV\/\d{2}-\d{2}\/\d+)\b/i)?.[1].toUpperCase();
+    if (target) credits.set(target, [...(credits.get(target) ?? []), doc]);
+  }
 
   const nowParts = ist(now);
   const quarters: QuarterReport[] = QUARTERS.map((q) => {
@@ -188,16 +216,36 @@ export function buildGstReport(docs: ReportDoc[], expenses: ReportExpense[], fy:
       stateMap.set(doc.stateCode, entry);
       rows.push({
         docNo: doc.docNo, docType: doc.docType, client: doc.client, kind, stateName: doc.stateName,
+        description: doc.description || doc.project,
+        lastReceivedOn: doc.receivedMinor > 0 && doc.lastPaidAt ? isoDate(doc.lastPaidAt) : null,
+        balanceMinor: Math.max(0, doc.grandMinor - doc.receivedMinor),
+        paymentStatus: doc.receivedMinor <= 0 ? 'Unpaid' : doc.receivedMinor < doc.grandMinor ? 'Partially paid' : 'Paid',
         countedOn: isoDate(date), monthKey: isoDate(date).slice(0, 7),
-        taxableMinor: doc.taxableMinor, taxMinor: doc.taxMinor, grossMinor: doc.grandMinor, receivedMinor: doc.receivedMinor,
+        taxableMinor: doc.taxableMinor, taxMinor: doc.taxMinor, grossMinor: doc.grandMinor, collectedTaxMinor: collectedTax(doc), receivedMinor: doc.receivedMinor,
       });
       if (doc.docType === 'final' && doc.advanceTaxableMinor > 0) {
-        const advanceDocNo = doc.advanceRef?.match(/SL\/ADV\/\d{2}-\d{2}\/\d+/)?.[0] ?? null;
+        const references = [...new Set(doc.advanceRef?.match(/SL\/ADV\/\d{2}-\d{2}\/\d+/g) ?? [])];
+        const advanceDocNo = references[0] ?? null;
+        const linked = advanceDocNo ? advancesByNumber.get(advanceDocNo) : undefined;
+        const matched = linked && (doc.gstin ? doc.gstin === linked.doc.gstin : doc.client === linked.doc.client)
+          ? linked : undefined;
+        const matchedBase = Math.min(doc.advanceTaxableMinor, matched?.doc.taxableMinor ?? 0);
+        const candidates = new Map((credits.get(doc.docNo) ?? []).map(m => [m.docNo, m]));
+        for (const ref of references.slice(1)) {
+          const other = advancesByNumber.get(ref);
+          if (other) candidates.set(ref, other.doc);
+        }
+        const milestones = [...candidates.values()].filter(m =>
+          m.docNo !== advanceDocNo && (doc.clientId ? m.clientId === doc.clientId : m.client === doc.client) && m.gstin === doc.gstin && m.taxRatePct === doc.taxRatePct);
+        const remainder = doc.advanceTaxableMinor - matchedBase;
+        const reconciled = remainder > 0 && milestones.reduce((sum, m) => sum + m.taxableMinor, 0) === remainder;
         adjustments.push({
           docNo: doc.docNo, client: doc.client, countedOn: isoDate(date), advanceDocNo,
           advanceTaxableMinor: doc.advanceTaxableMinor,
-          gstAlreadyPaidMinor: Math.round((doc.advanceTaxableMinor * doc.taxRatePct) / 100),
-          advanceQuarter: advanceDocNo ? (quarterOfAdvance.get(advanceDocNo) ?? null) : null,
+          gstAlreadyPaidMinor: matchedBase === matched?.doc.taxableMinor ? matched.doc.taxMinor : Math.round(matchedBase * (matched?.doc.taxRatePct ?? 0) / 100),
+          creditedInvoices: reconciled ? milestones.map(m => m.docNo).sort() : [],
+          unmatchedTaxableMinor: reconciled ? 0 : remainder,
+          advanceQuarter: matched?.quarter ?? null,
         });
       }
     }
@@ -223,6 +271,9 @@ export function buildGstReport(docs: ReportDoc[], expenses: ReportExpense[], fy:
   }
 
   const referenced = new Set(counted.filter((c) => c.doc.docType === 'final').map((c) => c.doc.advanceRef?.match(/SL\/ADV\/\d{2}-\d{2}\/\d+/)?.[0]).filter(Boolean));
+  for (const q of quarters) for (const adjustment of q.adjustments) {
+    for (const number of adjustment.creditedInvoices) referenced.add(number);
+  }
   const openAdvances: OpenAdvance[] = counted
     .filter((c) => c.doc.docType === 'advance' && !referenced.has(c.doc.docNo))
     .map((c) => ({ docNo: c.doc.docNo, client: c.doc.client, project: c.doc.project, countedOn: isoDate(c.date), quarter: c.quarter, taxableMinor: c.doc.taxableMinor, gstMinor: c.doc.taxMinor }));

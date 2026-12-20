@@ -1,0 +1,11 @@
+# Signed agreements, projects and collections
+
+For an audit, list all pages of deal_documents within the workspace. Filter kind agreement. Cross-check document_signatures where role is client, original version and digest, status client_signed or signed and historical manual signed dates. signed_on may be empty on a real digital signature. Report imported records with no signature evidence separately. Exclude test records and signed proposals from real agreement counts. Preserve evidence and never apply a customer signature.
+
+Find projects by agreement_id and project_milestones by document_id OR project_id. Join invoice_id, then cross-check other invoices by exact client, lead, GSTIN, service, references and dates. A bill for an unrelated project cannot close this one. De-duplicate shared invoice IDs. Separate missing invoice, draft only, advance request awaiting payment, issued but unpaid, partially paid, paid and cancelled. Check for off-platform receipts before creating replacements. Return client, reference, signer/date IST, next contractual milestone, gross, evidence, action and private CRM record link. Do not auto-issue on audit.
+
+For authorised kickoff use createProjectFromAgreement or the [project endpoint](routes.md). Check startsOn, duration, calendar versus working days and prerequisites. Reuse an existing project. Verify active state, signing evidence, start, target, final deadline and milestone links. Preserve contract terms and the signed file. A client signature, cleared advance, kickoff, UAT acceptance, delivery and go-live are separate events.
+
+For a partial advance keep the original agreed milestone visible and in progress. Record the exact amount with its date. Show the shortfall explicitly. The standard milestone helper derives future credits from scheduled amounts. Reconcile the actual vouched base and gross before issuing the balance. Verify that the project and finance views agree even when a receipt covers part of one milestone.
+
+Subscription month one uses the agreed advance and balance. Track renewals from documented go-live where the contract specifies it. Record plan events once with their version and verify against the ledger. Do not invent a buyout, subscription start or handover to satisfy a form. Read [commercial terms](terms.md).

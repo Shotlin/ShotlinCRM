@@ -51,3 +51,59 @@ describe('GST report', () => {
     expect(r.quarters[2].netPayableMinor).toBe(0);
   });
 });
+
+it('distinguishes GST on two part payments from output tax and the unpaid extras', () => {
+  const common = { client: 'Shop', issuedAt: d('2026-12-19') };
+  const advance = doc({ ...common, docNo: 'SL/ADV/26-27/105', docType: 'advance', taxableMinor: 2000000, receivedMinor: 2360000, lastPaidAt: d('2026-10-06'), issuedAt: d('2026-10-03') });
+  const final = doc({ ...common, docNo: 'SL/INV/26-27/105', docType: 'final', taxableMinor: 4000000, receivedMinor: 4300000, advanceTaxableMinor: 2000000, advanceRef: advance.docNo });
+  const extra = doc({ ...common, docNo: 'SL/INV/26-27/106', docType: 'regular', taxableMinor: 2200000 });
+  const report = buildGstReport([advance, final, extra], [], '26-27');
+  expect(report.year).toMatchObject({ grossMinor: 9676000, taxMinor: 1476000, collectedTaxMinor: 1015932 });
+  expect(report.quarters[2].docs.map(row => row.collectedTaxMinor)).toEqual([360000, 655932, 0]);
+  expect(report.netPayableMinor).toBe(1476000);
+  const mismatch = buildGstReport([advance, { ...final, advanceTaxableMinor: 5644068 }], [], '26-27');
+  expect(mismatch.quarters[2].adjustments[0]).toMatchObject({ unmatchedTaxableMinor: 3644068, gstAlreadyPaidMinor: 360000 });
+});
+
+it('keeps unpaid final invoices in output GST without reporting cash collected', () => {
+  const final = doc({ docNo: 'SL/INV/26-27/105', docType: 'final', issuedAt: d('2026-12-19'), client: 'Shop', taxableMinor: 355932 });
+  for (const [receivedMinor, paymentStatus, collectedTaxMinor] of [[0, 'Unpaid', 0], [210000, 'Partially paid', 32034], [420000, 'Paid', 64068]] as const) {
+    const report = buildGstReport([{ ...final, receivedMinor }], [], '26-27');
+    expect(report.quarters[2].docs[0]).toMatchObject({ paymentStatus, receivedMinor, collectedTaxMinor, balanceMinor: 420000 - receivedMinor });
+    expect(report.year.collectedTaxMinor).toBe(collectedTaxMinor);
+    expect(report.netPayableMinor).toBe(64068);
+  }
+});
+
+it('keeps matching ADV and INV serials separate and reconciles only explicitly credited payments', () => {
+  const common = { client: 'Shop', clientId: 'shop', issuedAt: d('2026-12-19') };
+  const advance = doc({ ...common, docNo: 'SL/ADV/26-27/105', docType: 'advance', taxableMinor: 2000000, receivedMinor: 2360000, lastPaidAt: d('2026-10-06'), issuedAt: d('2026-10-03') });
+  const final = doc({ ...common, docNo: 'SL/INV/26-27/105', docType: 'final', taxableMinor: 355932, advanceTaxableMinor: 5644068, advanceRef: advance.docNo + ' + part payments' });
+  const extra = doc({ ...common, docNo: 'SL/INV/26-27/106', docType: 'regular', taxableMinor: 2200000 });
+  const credited = { ...common, docType: 'regular' as const, reference: 'Credited in ' + final.docNo };
+  const second = doc({ ...credited, docNo: 'SL/INV/26-27/108', taxableMinor: 2372882, grandMinor: 2800000, receivedMinor: 2800000, lastPaidAt: d('2026-11-22') });
+  const third = doc({ ...credited, docNo: 'SL/INV/26-27/109', taxableMinor: 1271186, grandMinor: 1500000, receivedMinor: 1500000, lastPaidAt: d('2026-12-05') });
+  const quarter = (last: ReportDoc) => buildGstReport([advance, final, extra, second, last], [], '26-27').quarters[2];
+  const q = quarter(third);
+  expect(q.docs.filter(row => row.balanceMinor > 0).map(row => row.docNo)).toEqual([final.docNo, extra.docNo]);
+  expect(q.docs[0]).toMatchObject({ lastReceivedOn: '2026-10-06', paymentStatus: 'Paid' });
+  expect(q.adjustments[0]).toMatchObject({ creditedInvoices: [second.docNo, third.docNo], unmatchedTaxableMinor: 0 });
+  expect(q.total).toMatchObject({ taxMinor: 1476000, collectedTaxMinor: 1015932, grossMinor: 9676000 });
+  for (const changes of [{clientId: 'another'}, {receivedMinor: 0}, {reference: 'Credited in SL/INV/26-27/1050'}]) {
+    expect(quarter({ ...third, ...changes }).adjustments[0].unmatchedTaxableMinor).toBe(3644068);
+  }
+});
+
+it('keeps three advances open until the referenced balance draft is actually issued', () => {
+  const common = {client: 'Shop', clientId: 'shop', issuedAt: d('2026-12-20')};
+  const receipts = [[105,2000000,2360000],[108,2372882,2800000],[109,1271186,1500000]].map(([n,taxableMinor,grandMinor]) =>
+    doc({...common, docType:'advance', docNo:'SL/ADV/26-27/'+n, taxableMinor, grandMinor, receivedMinor:grandMinor, lastPaidAt:common.issuedAt}));
+  const final = doc({...common, docType:'final', docNo:'SL/INV/26-27/110', taxableMinor:355932, advanceTaxableMinor:5644068, advanceRef:receipts.map(r=>r.docNo).join(', ')});
+  const draft = buildGstReport([...receipts,{...final,status:'draft'}], [], '26-27');
+  expect(draft.openAdvances).toHaveLength(3);
+  expect(draft.year.taxMinor).toBe(1015932);
+  const issued = buildGstReport([...receipts,final], [], '26-27');
+  expect(issued.openAdvances).toHaveLength(0);
+  expect(issued.year.taxMinor).toBe(1080000);
+  expect(issued.quarters[2].adjustments[0].unmatchedTaxableMinor).toBe(0);
+});

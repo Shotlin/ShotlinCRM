@@ -44,7 +44,7 @@ export function callDone(outcome: string | null | undefined, at: Date | null | u
   if (outcome !== 'talked' || !at) return '';
   const when = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(at);
   const told = note.replace(/\s+/g, ' ').trim().slice(0, 600);
-  const sent = proposal === 'sent' ? ' The founder has sent them the proposal.' : proposal === 'wanted' ? ' The founder will send the proposal himself: do not write one or promise a date.' : '';
+  const sent = proposal === 'sent' ? ' The founder has sent them the proposal.' : proposal === 'wanted' ? ' They want a proposal: set proposal "send" once you know their modules and single or multi vendor.' : '';
   return `${sent} A founder already spoke with this customer on a call (recorded ${when}). Do not say a founder will call and do not offer or confirm that call again; only fix a new call if they ask for one.${told ? ` Team notes from the call, private, never quote them: ${told}` : ''}`;
 }
 

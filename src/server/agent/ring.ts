@@ -34,7 +34,7 @@ async function ringOnce(workspaceId: string, founder: { leadId: string; name: st
 }
 
 // Both founders' numbers are stored with and without "+", so compare digits only.
-const recentCalls = (phone: string) =>
+export const recentCalls = (phone: string) =>
   db.select({ direction: whatsappCalls.direction, answeredAt: whatsappCalls.answeredAt }).from(whatsappCalls)
     .where(sql`replace(${whatsappCalls.phone}, '+', '') = ${phone.replace(/\D/g, '')}`).orderBy(desc(whatsappCalls.startedAt)).limit(10);
 

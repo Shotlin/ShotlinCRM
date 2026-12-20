@@ -1,0 +1,82 @@
+{
+  "sample": true,
+  "reference": "SAMPLE-01",
+  "issued": "Illustrative copy",
+  "project": "Fieldnote booking platform",
+  "client": [
+    "Example Services (fictional)",
+    "Demo Representative · Owner",
+    "Sample address, India",
+    "demo@example.com",
+    "GSTIN pending confirmation"
+  ],
+  "provider": [
+    "Shotlin Digital Product Studio",
+    "Sayan Mondal · Proprietor",
+    "Ground Floor, Old No. 39374, Holding 379/N, Banipur Palpara Ward 13, S.N. Dey Road, Habra, North 24 Parganas, West Bengal 743233",
+    "GSTIN 19HATPM4170H1Z1",
+    "sayan@opslin.com · +91 97758 45587"
+  ],
+  "summary": "Customers book a local service online. Providers manage availability and appointments. The operations team resolves exceptions and reconciles payments.",
+  "mode": "subscription",
+  "fee": 5000,
+  "tax": 18,
+  "advance": 2500,
+  "buyout": 75000,
+  "target": 20,
+  "maximum": 30,
+  "basis": "calendar",
+  "reviewDays": 10,
+  "retention": 60,
+  "modules": [
+    [
+      "Customer website",
+      "Customers browse services, select a provider and available slot, enter their address and receive a booking reference. They can view status and request cancellation under the client’s policy.",
+      "Place a test booking. Confirm the reference and time appear in the customer’s history."
+    ],
+    [
+      "Provider dashboard",
+      "Approved providers publish prices and hours, accept appointments and record completion. Each provider sees only its own bookings.",
+      "Accept the booking, mark it complete and confirm another provider cannot open it."
+    ],
+    [
+      "Operations console",
+      "Authorised staff approve providers, manage service areas and prices, review booking history and export transaction records.",
+      "Find the completed booking and match its amount and status to the exported record."
+    ]
+  ],
+  "inputs": "The client supplies branding, approved service categories, prices, service areas, policies, domain access and an authorised payment account.",
+  "limits": "The agreed scope covers responsive web access. Native mobile apps, hardware, historic data migration and additional languages require a written change.",
+  "support": "Shotlin provides managed hosting, ordinary storage, backups, monitoring and in-scope defect fixes during paid service. The parties agree capacity and backup settings before launch. Critical issues have a one-working-day acknowledgement target and other defects two working days.",
+  "fixedRights": "",
+  "extraPages": [],
+  "general": [
+    [
+      "Confidentiality and security",
+      "Both parties restrict access to non-public information. Shotlin uses business data only to provide the agreed service, applies reasonable safeguards and promptly informs the client of material incidents. The client supplies lawful instructions and required notices and consents. Confidentiality survives termination."
+    ],
+    [
+      "Responsibilities",
+      "The client manages operating licences, service accuracy, refunds, customer support, tax information and vendor payments. Shotlin delivers the agreed software and corrects reproducible in-scope defects. Commercial results and uninterrupted uptime are not guaranteed."
+    ],
+    [
+      "Breach and fees",
+      "Either party may terminate for material breach that remains uncured ten working days after written notice. Non-use alone does not entitle the client to a refund for delivered services. Materially undelivered services due to an uncured Shotlin breach are subject to proportionate credit or refund and applicable law."
+    ],
+    [
+      "Liability",
+      "Each party is responsible for proven direct loss caused by its breach. Where lawful, Shotlin’s total contractual liability is capped at fees paid in the preceding six billing months or since commencement if shorter. Indirect and consequential losses are excluded where permitted. Fraud, wilful misconduct and non-excludable liability remain outside these limits."
+    ],
+    [
+      "Disputes and delay",
+      "Indian law governs. The parties first seek written resolution for 15 working days. Unresolved disputes may go to a mutually appointed sole arbitrator seated in Kolkata, West Bengal, with proceedings in English. Events beyond reasonable control excuse the affected delay subject to notice and mitigation."
+    ],
+    [
+      "Document priority",
+      "Signed amendments take priority over this agreement, followed by approved operational schedules. Invalid provisions are severable. Both parties will address applicable execution and stamping requirements."
+    ]
+  ],
+  "kind": "proposal",
+  "validUntil": "Illustrative validity only",
+  "nextStep": "Confirm the preferred plan and service categories. We will prepare the agreement and kickoff checklist."
+}

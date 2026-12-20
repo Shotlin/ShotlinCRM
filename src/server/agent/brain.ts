@@ -5,10 +5,10 @@ import path from 'node:path';
 import { pickModel } from './model';
 
 export const leadGroups = ['premium', 'interested', 'new', 'not_buyer', 'bot'] as const;
-export type Decision = { reply: string; followUp?: string; group: (typeof leadGroups)[number]; handover: boolean; reason: string; costUsd?: number; model?: string; ready?: boolean; brief?: string; meetingTime?: string; meetingAt?: string; priceQuestion?: string };
+export type Decision = { reply: string; followUp?: string; group: (typeof leadGroups)[number]; handover: boolean; reason: string; costUsd?: number; model?: string; ready?: boolean; brief?: string; meetingTime?: string; meetingAt?: string; priceQuestion?: string; proposal?: string; proposalModules?: string; proposalVendor?: string; proposalBusiness?: string; proposalCustom?: string };
 export type Turn = { from: 'customer' | 'shotlin'; text: string };
 
-const schema = JSON.stringify({
+const baseSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['reply', 'group', 'handover', 'reason', 'ready', 'brief', 'meetingTime', 'meetingAt', 'priceQuestion'],
@@ -23,6 +23,13 @@ const schema = JSON.stringify({
     meetingAt: { type: 'string' },
     priceQuestion: { type: 'string' },
   },
+};
+// More fields the answer must carry, for the founder assistant's actions.
+export type ExtraFields = Record<string, { type: string; enum?: readonly string[] }>;
+const schemaWith = (extra: ExtraFields = {}) => JSON.stringify({
+  ...baseSchema,
+  required: [...baseSchema.required, ...Object.keys(extra)],
+  properties: { ...baseSchema.properties, ...extra },
 });
 
 export const knowledgePath = () => path.join(process.cwd(), 'docs', 'ai-brain', 'agent.md');
@@ -37,7 +44,7 @@ export function buildPrompt(customerName: string, turns: Turn[], task = 'Write t
 
 // Runs the Claude CLI with every tool switched off: it can only read text and answer with JSON.
 // It gets none of the CRM's secrets (database, WhatsApp token), only its own sign-in.
-export async function askClaude(customerName: string, turns: Turn[], task?: string, timeoutMs = 90_000, model = pickModel(turns), system = knowledgePath()): Promise<Decision> {
+export async function askClaude(customerName: string, turns: Turn[], task?: string, timeoutMs = 90_000, model = pickModel(turns), system = knowledgePath(), extra?: ExtraFields): Promise<Decision & Record<string, unknown>> {
   const cwd = await mkdtemp(path.join(tmpdir(), 'agent-'));
   const env: Record<string, string> = { PATH: process.env.PATH ?? '', LANG: 'C.UTF-8' };
   for (const key of ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY']) {
@@ -61,7 +68,7 @@ export async function askClaude(customerName: string, turns: Turn[], task?: stri
     '--setting-sources', '',
     '--no-session-persistence',
     '--output-format', 'json',
-    '--json-schema', schema,
+    '--json-schema', schemaWith(extra),
   ];
   try {
     const out = await new Promise<string>((resolve, reject) => {
@@ -85,10 +92,10 @@ export async function askClaude(customerName: string, turns: Turn[], task?: stri
   }
 }
 
-export function parseDecision(raw: string): Decision {
+export function parseDecision(raw: string): Decision & Record<string, unknown> {
   const result = JSON.parse(raw) as { is_error?: boolean; result?: string; structured_output?: unknown; total_cost_usd?: number };
   if (result.is_error) throw new Error(`Claude CLI error: ${String(result.result).slice(0, 200)}`);
-  const value = (result.structured_output ?? JSON.parse(result.result ?? '')) as Decision;
+  const value = (result.structured_output ?? JSON.parse(result.result ?? '')) as Decision & Record<string, unknown>;
   if (typeof value?.reply !== 'string' || !leadGroups.includes(value.group) || typeof value.handover !== 'boolean') {
     throw new Error('Claude CLI answered in an unexpected shape');
   }

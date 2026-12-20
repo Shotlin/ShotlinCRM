@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The fixed pages of Shotlin's standard proposal. Built into ../assets/static.pdf by scripts/proposal-static.ts.
+     The cover, the price page and custom features are drawn on the server (src/server/proposals/render.ts).
+     Footer date and page number are stamped on the server too. One <section> is one page, in this order. -->
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #111a33; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  section { width: 1280px; height: 720px; position: relative; background: #f6f8fd; padding: 0 46px; overflow: hidden; page-break-after: always; }
+  section::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: #2442b8; }
+  header { height: 72px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dfe4ee; padding-top: 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 30px; letter-spacing: -1.2px; }
+  .brand img { width: 34px; height: 34px; border-radius: 8px; }
+  .brand b { color: #2442b8; }
+  .label { font-size: 12.5px; font-weight: 700; letter-spacing: 1.4px; color: #3c4a63; text-transform: uppercase; }
+  footer { position: absolute; left: 46px; right: 46px; bottom: 0; height: 46px; border-top: 1px solid #dfe4ee; display: flex; align-items: center; }
+  footer span { font-size: 12.5px; font-weight: 700; letter-spacing: 1.4px; color: #3c4a63; }
+  h1 { font-size: 50px; letter-spacing: -1.8px; line-height: 1.05; margin-top: 24px; }
+  .sub { font-size: 19px; color: #4a5873; margin-top: 12px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 1.3px; color: #2442b8; text-transform: uppercase; }
+  .grid { display: grid; gap: 16px; margin-top: 26px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .card { background: #fff; border: 1px solid #d9e2f5; border-radius: 14px; padding: 20px 22px; }
+  .card h3 { font-size: 22px; letter-spacing: -0.5px; margin-top: 8px; }
+  .card p { font-size: 15.5px; color: #4a5873; line-height: 1.45; margin-top: 8px; }
+  .note { background: #e8effd; border-radius: 14px; padding: 16px 20px; margin-top: 14px; }
+  .note h4 { font-size: 16.5px; color: #2442b8; }
+  .note p { font-size: 15.5px; line-height: 1.45; margin-top: 4px; }
+  .split { display: grid; grid-template-columns: 395px 1fr; gap: 28px; margin-top: 26px; }
+  .shot { background: #eef1f6; border-radius: 18px; height: 440px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .phone { width: 196px; border: 7px solid #1b1d22; border-radius: 30px; overflow: hidden; background: #fff; }
+  .phone img { display: block; width: 100%; }
+  .shot small { font-size: 12.5px; color: #4a5873; }
+  .steps { display: flex; flex-direction: column; justify-content: center; }
+  .step { display: grid; grid-template-columns: 42px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid #dfe4ee; }
+  .step:last-of-type { border-bottom: 0; }
+  .num { width: 40px; height: 32px; border-radius: 16px; background: #e8effd; color: #2442b8; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .step h3 { font-size: 23px; letter-spacing: -0.4px; }
+  .step p { font-size: 16px; color: #4a5873; line-height: 1.45; margin-top: 4px; }
+  .phones { display: flex; gap: 26px; justify-content: center; margin-top: 22px; }
+  .phones figure { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .phones .phone { width: 178px; }
+  .phones figcaption { font-size: 14px; font-weight: 700; color: #3c4a63; }
+  .free { display: inline-block; background: #e3f6ea; color: #17733b; font-weight: 700; font-size: 13px; letter-spacing: 1px; padding: 5px 10px; border-radius: 99px; margin-left: 10px; vertical-align: 8px; }
+  .card ul { margin-top: 10px; padding-left: 18px; }
+  .card li { font-size: 15px; color: #4a5873; line-height: 1.5; }
+  .link { color: #2442b8; font-weight: 700; text-decoration: none; }
+  .cta { background: #111a33; color: #fff; border-radius: 18px; padding: 24px 28px; margin-top: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .cta h3 { font-size: 24px; }
+  .cta p { font-size: 15.5px; color: #c7d0e3; margin-top: 6px; }
+  .cta a { background: #fff; color: #111a33; font-weight: 700; font-size: 16px; padding: 12px 18px; border-radius: 12px; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- ecosystem -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">What you get</span></header>
+  <h1>Everything your business needs</h1>
+  <p class="sub">One brand, one system: apps for your customers, your stores, your riders and you.</p>
+  <div class="grid g3">
+    <div class="card"><span class="eyebrow">Customers</span><h3>Customer app and website</h3><p>An Android and iPhone app under your own name, logo and colours, plus a branded website. Every module you choose sits in the same app.</p></div>
+    <div class="card"><span class="eyebrow">Stores and partners</span><h3>Vendor app</h3><p>For your own store (single vendor) or every partner store (multi vendor): listings, stock, incoming orders, billing and khata book.</p></div>
+    <div class="card"><span class="eyebrow">Delivery</span><h3>Rider app</h3><p>Riders receive assigned pickups, navigate to the customer and confirm the handover.</p></div>
+    <div class="card"><span class="eyebrow">Business owner</span><h3>Admin dashboard</h3><p>One web dashboard to run every module: stores, products, orders, riders, offers, payments and reports.</p></div>
+    <div class="card"><span class="eyebrow">In the shop</span><h3>POS billing <span class="free">FREE</span></h3><p>Counter billing for retail, restaurant and medical stores, included at no extra cost.</p></div>
+    <div class="card"><span class="eyebrow">Behind it</span><h3>One shared backend</h3><p>The apps, website, POS and dashboard share the same records, so nobody types an order twice.</p></div>
+  </div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- grocery -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Module / Grocery</span></header>
+  <h1>Groceries from nearby stores</h1>
+  <p class="sub">Customers browse products, place an order and see where it is.</p>
+  <div class="split">
+    <div class="shot"><div class="phone"><img src="img/grocery.jpg" alt=""></div><small>Actual FullMart demo screen · Sample data</small></div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><div><h3>Discover products</h3><p>Browse nearby stores, search the catalogue and check product names, prices and availability.</p></div></div>
+      <div class="step"><span class="num">02</span><div><h3>Place and track an order</h3><p>Add groceries to the cart, choose a delivery address, check out and follow order updates.</p></div></div>
+      <div class="step"><span class="num">03</span><div><h3>Manage each store</h3><p>The store maintains stock, updates listings and accepts orders in the vendor app. The delivery rider uses the rider app.</p></div></div>
+      <div class="note"><h4>To agree before launch</h4><p>Store delivery zones, stock rules and how grocery orders are assigned to riders.</p></div>
+    </div>
+  </div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- food -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Module / Food delivery</span></header>
+  <h1>Order food from local restaurants</h1>
+  <p class="sub">One place to browse restaurants, build a meal order and follow delivery.</p>
+  <div class="split">
+    <div class="shot"><div class="phone"><img src="img/food.jpg" alt=""></div><small>Actual FullMart demo screen · Sample data</small></div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><div><h3>Browse menus and order</h3><p>Customers choose a restaurant, browse its menu, add items to the cart and place an order.</p></div></div>
+      <div class="step"><span class="num">02</span><div><h3>Manage preparation and delivery</h3><p>Restaurants accept orders and update preparation in the vendor app. Riders take the order to the customer.</p></div></div>
+      <div class="step"><span class="num">03</span><div><h3>Run promotions</h3><p>Offers, discounts and coupons, configured once the eligibility and funding rules are approved.</p></div></div>
+      <div class="note"><h4>To agree before launch</h4><p>Delivery areas, whether food shares a delivery fleet with other modules, and how refunds or cancellations are handled.</p></div>
+    </div>
+  </div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- shop -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Module / Shop (E-commerce)</span></header>
+  <h1>An online store for any product</h1>
+  <p class="sub">A marketplace for fashion, electronics, mobiles and more, across many categories.</p>
+  <div class="split">
+    <div class="shot"><div class="phone"><img src="img/shop.jpg" alt=""></div><small>Actual FullMart demo screen · Sample data</small></div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><div><h3>Browse and compare</h3><p>Products organised by category, with search and filters.</p></div></div>
+      <div class="step"><span class="num">02</span><div><h3>Select and pay</h3><p>Product variations, prices, inventory, cart and online payment or pay on delivery.</p></div></div>
+      <div class="step"><span class="num">03</span><div><h3>Manage the order</h3><p>Order tracking, returns, replacements, refunds and customer reviews.</p></div></div>
+      <div class="note"><h4>To agree before launch</h4><p>Seller onboarding, shipping responsibility and the returns policy.</p></div>
+    </div>
+  </div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- services -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Module / Services</span></header>
+  <h1>Book a local professional</h1>
+  <p class="sub">Customers find a service, pick an appointment and follow their booking.</p>
+  <div class="split">
+    <div class="shot"><div class="phone"><img src="img/services.jpg" alt=""></div><small>Actual FullMart demo screen · Sample data</small></div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><div><h3>Find the right service</h3><p>Provider listings for services such as cleaning, electrical work, AC repair and plumbing.</p></div></div>
+      <div class="step"><span class="num">02</span><div><h3>Schedule and pay</h3><p>Customers select a slot. Service prices, payment and cancellation rules are set with your team.</p></div></div>
+      <div class="step"><span class="num">03</span><div><h3>Manage jobs in the vendor app</h3><p>Providers manage assigned bookings and availability. Customers rate the job after completion.</p></div></div>
+      <div class="note"><h4>To agree before launch</h4><p>Launch categories, service prices, provider onboarding and settlement rules.</p></div>
+    </div>
+  </div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- medical -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Module / Medical</span></header>
+  <h1>Medicines and pharmacy orders</h1>
+  <p class="sub">Healthcare products and prescriptions, from the pharmacy to the customer's door.</p>
+  <div class="split">
+    <div class="shot"><div class="phone"><img src="img/medical.jpg" alt=""></div><small>Actual FullMart demo screen · Sample data</small></div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><div><h3>Browse pharmacies and products</h3><p>Pharmacy listings, medicines and healthcare products with availability.</p></div></div>
+      <div class="step"><span class="num">02</span><div><h3>Prescription workflow</h3><p>Customers upload a prescription where required; the pharmacy verifies it before fulfilment.</p></div></div>
+      <div class="step"><span class="num">03</span><div><h3>Order and track</h3><p>Place an order, then follow pharmacy fulfilment and delivery progress.</p></div></div>
+      <div class="note"><h4>To agree before launch</h4><p>Pharmacy licensing, prescription review, restricted products and delivery rules with the responsible pharmacy.</p></div>
+    </div>
+  </div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- rides -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Module / Bike rides</span></header>
+  <h1>Book and track a bike ride</h1>
+  <p class="sub">A familiar bike-taxi flow with pickup, destination and a fare estimate.</p>
+  <div class="split">
+    <div class="shot"><div class="phone"><img src="img/rides.jpg" alt=""></div><small>Actual FullMart demo screen · Sample data</small></div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><div><h3>Request a ride</h3><p>Customers choose pickup and destination and see an estimated fare before booking.</p></div></div>
+      <div class="step"><span class="num">02</span><div><h3>Match and track</h3><p>Nearby drivers are matched by GPS. Drivers accept and manage trips in the driver app.</p></div></div>
+      <div class="step"><span class="num">03</span><div><h3>Complete the trip</h3><p>Customers follow the ride and see trip history and payment details.</p></div></div>
+      <div class="note"><h4>To agree before launch</h4><p>This module covers bike taxis. Autos, cabs and parcels appear in the demo and need separate approval.</p></div>
+    </div>
+  </div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- vendor -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Vendor application</span></header>
+  <h1>One vendor app for every store</h1>
+  <p class="sub">Each store opens the workspace that matches its business. Billing and khata book are included free.</p>
+  <div class="phones">
+    <figure><div class="phone"><img src="img/partner-grocery.jpg" alt=""></div><figcaption>Grocery and retail store</figcaption></figure>
+    <figure><div class="phone"><img src="img/partner-food.jpg" alt=""></div><figcaption>Restaurant</figcaption></figure>
+    <figure><div class="phone"><img src="img/partner-services.jpg" alt=""></div><figcaption>Service provider</figcaption></figure>
+  </div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- rider-admin -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Rider app / Admin dashboard</span></header>
+  <h1>Deliver on time, run it from one place</h1>
+  <p class="sub">A rider app for your delivery team and one web dashboard for you.</p>
+  <div class="grid g2">
+    <div class="card"><span class="eyebrow">Rider application</span><h3>From pickup to the customer's door</h3>
+      <ul><li>Receive assigned orders with pickup and delivery details</li><li>GPS navigation to the store and the customer</li><li>Confirm the handover with the agreed verification</li><li>See completed deliveries and earnings</li></ul></div>
+    <div class="card"><span class="eyebrow">Admin dashboard</span><h3>Every module in one dashboard</h3>
+      <ul><li>Approve stores and partners, manage products, menus and categories</li><li>Watch live orders, bookings and rider assignments</li><li>Commissions, payments and settlement records</li><li>Coupons, banners, notifications and business reports</li></ul></div>
+  </div>
+  <div class="note"><h4>To agree before launch</h4><p>Rider assignment rules, commission and settlement calculations, payouts, staff permissions and reports.</p></div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- pos -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">POS systems</span></header>
+  <h1>Counter billing, included free <span class="free" style="font-size:16px;vertical-align:14px">FREE</span></h1>
+  <p class="sub">Your stores sell at the counter and online from the same stock and the same records.</p>
+  <div class="grid g3">
+    <div class="card"><span class="eyebrow">Retail POS</span><h3>Grocery and retail stores</h3><p>Fast counter billing for walk-in customers, with the same products and stock as the online store.</p></div>
+    <div class="card"><span class="eyebrow">Restaurant POS</span><h3>Restaurants and cafes</h3><p>Billing, tables and kitchen screen for dine-in, takeaway and online orders, in one place.</p></div>
+    <div class="card"><span class="eyebrow">Medical POS</span><h3>Pharmacies</h3><p>Counter billing for medicines and healthcare products, alongside online pharmacy orders.</p></div>
+  </div>
+  <div class="note"><h4>Included at no extra cost</h4><p>The POS for your business type comes with the package. Printers, scanners and other hardware are bought by the client.</p></div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- hosting -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Operating terms / Hosting</span></header>
+  <h1>Hosting and maps under each option</h1>
+  <p class="sub">Both options include a Shotlin-provisioned server for your branded apps.</p>
+  <div class="grid g2">
+    <div class="card"><span class="eyebrow">One-time purchase</span><h3>Six months of hosting included</h3><p>Shotlin hosts the system for the first six months after go-live at no extra charge. After that, agree a renewal or move to your own server. Source code and ownership are yours.</p><p><b>Capacity target:</b> 10,000+ daily users for the agreed launch workload.</p></div>
+    <div class="card"><span class="eyebrow">Subscription</span><h3>Hosting included while active</h3><p>Shotlin provides the server and manages the code and infrastructure for as long as the subscription is active, with the app customised to your brand.</p><p><b>Capacity target:</b> 10,000 to 20,000 daily users for the agreed launch workload.</p></div>
+  </div>
+  <div class="note"><h4>Ola Maps in both options</h4><p>Shotlin integrates Ola Maps for pickup, routing and delivery. Ola Maps currently includes 1,00,000 monthly billable events per eligible API at no charge; the client funds usage beyond the provider's allowance. Capacity targets are tested against the agreed mix of orders and live location updates before launch.</p></div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- fees -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Operating terms / Client-paid fees</span></header>
+  <h1>App publishing and OTP costs</h1>
+  <p class="sub">The same third-party fees apply to both options. Your business pays the providers directly.</p>
+  <div class="grid g2">
+    <div class="card"><span class="eyebrow">Google Play</span><h3>US$25 one time</h3><p>Google Play Console registration to publish under your business account. Budget roughly ₹2,500; the rupee charge depends on the rate on the day of payment.</p></div>
+    <div class="card"><span class="eyebrow">Apple App Store</span><h3>US$99 per year</h3><p>Apple Developer Program membership, if you choose to publish the iPhone app under your business account.</p></div>
+    <div class="card"><span class="eyebrow">Option 1 / SMS OTP</span><h3>DLT registration and SMS credits</h3><p>Budget ₹5,000 plus taxes for registration with an operator such as Vi or Jio, and ₹2,000 to ₹3,000 for the first SMS top-up.</p></div>
+    <div class="card"><span class="eyebrow">Option 2 / WhatsApp OTP</span><h3>Free registration with Meta</h3><p>Verify the business and set up an approved login template. No DLT fee; the client pays for message usage.</p></div>
+  </div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+<!-- next -->
+<section>
+  <header><div class="brand"><img src="img/logo.png" alt="">shotlin<b>.</b></div><span class="label">Next discussion</span></header>
+  <h1>Agree what goes live first</h1>
+  <p class="sub">Confirm the launch scope, operating rules and commercial option.</p>
+  <div class="grid g2">
+    <div class="card"><span class="eyebrow">01 / Launch</span><h3>Scope and timeline</h3><p>Which modules launch first, and the date to plan for. Your branding: name, logo and colours.</p></div>
+    <div class="card"><span class="eyebrow">02 / Commercial option</span><h3>One-time or subscription</h3><p>Choose the option, then agree milestones, handover and support terms in writing. Work begins after both parties approve.</p></div>
+  </div>
+  <div class="cta"><div><h3>Try the FullMart demo</h3><p>The screens in this proposal come from the working FullMart demo with sample data.</p></div><a href="https://shotlin.in/fullmart">Open live demo ↗</a></div>
+  <footer><span>SHOTLIN / PROJECT PROPOSAL</span></footer>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,1099 @@
+Shotlin DigiDab Software Development
+Agreement V5.0
+ Dec 19, 2026 · Paras Soni
+
+Software design, development, deployment on the Client’s own server, intellectual-
+property assignment and 12 months of post-launch servicing for the DigiDab Control
+Room.
+
+Agreement ID: SHOTLIN / DIGIDAB / DEVELOPMENT / V5.0 · Document date: 20
+December 2026 · Effective date: date of last signature. This Agreement supersedes
+Version 4.0 and all earlier unsigned versions.
+
+
+Parties and commercial summary
+
+                   Service Provider                  Client
+
+ Name              Shotlin Digital Product Studio    Soni Enterprises (trade name /
+                                                     brand: DigiDab, “DigiDab India”)
+
+ Constitution      Sole proprietorship               Proprietorship
+
+ Represented       Sayan Mondal, Proprietor          Paras Soni, Founder
+ by
+
+ GSTIN             19HATPM4170H1Z1 (West Bengal,     06LFNPS1389M1ZC (Haryana, state
+                   state code 19)                    code 06)
+
+ Address           Ground Floor, Old No. 39374,      1968A, Market Road, Karnal,
+                   Holding 379/N, Banipur Palpara,   Haryana
+                   Ward 13, S.N. Dey Road, Habra,
+                   North 24 Parganas, West Bengal
+                   743233
+
+ Notice email      [to be confirmed by Shotlin]      info@digidab.in
+
+ Website           shotlin.in                        digidab.in
+
+
+
+ Commercial term                 Agreed value
+
+ Project fee (one time)          INR 42,000.00
+
+ GST at 18% (IGST, clause 2.5)   INR 7,560.00
+
+ Total project consideration     INR 49,560.00
+
+
+
+
+                                                                                        1 / 23
+ Commercial term               Agreed value
+
+ Payment structure             M1 33% on signing / M2 33% on first deliverables /
+                               M3 34% on go-live and stabilisation
+
+ Delivery period               30 calendar days from Effective Kickoff (clause 4)
+
+ Advance requests              Shotlin gives at least 24 hours’ written notice for
+                               anything it needs (clause 4.7)
+
+ Hosting                       On the Client’s own server and accounts; the Client
+                               owns and pays the infrastructure
+
+ Post-launch servicing         12 months of full-platform servicing from Go-live
+                               (clause 7)
+
+ Ownership                     Project source code, database schema and
+                               documentation assigned to the Client on full
+                               payment (clause 9)
+
+ Confidentiality               No Client data or detail may be shared outside the
+                               project (clause 8)
+
+ Scope baseline                DigiDab Control Room Four-Role Dashboard
+                               Specification v2.0 (18 December 2026, 27 pages),
+                               as defined by Annexures A and F
+
+
+The summary tables are for convenience. Where they differ from a numbered clause, the
+clause prevails.
+
+
+1. Parties, definitions and contract documents
+1.1 Parties and authority. This Software Development, Deployment and Servicing
+Agreement (Agreement) is made between Shotlin Digital Product Studio, a sole
+proprietorship acting through its proprietor Sayan Mondal, GSTIN 19HATPM4170H1Z1
+(Shotlin or Developer), and Soni Enterprises, trading as DigiDab, GSTIN
+06LFNPS1389M1ZC, acting through its authorised signatory Paras Soni (Client or
+DigiDab). Each party confirms that its signatory is duly authorised and has capacity to
+bind it.
+
+1.2 Purpose. Shotlin will design, build, integrate, test, deploy, hand over and service the
+DigiDab Control Room, a responsive web platform for DigiDab’s influencer-led e-
+commerce campaign operations, as described in Annexures A and F. The Client will supply
+decisions, content, accounts and access when requested under clause 4.7, and pay the
+consideration in three milestones.
+
+
+
+
+                                                                                          2 / 23
+1.3 Key definitions.
+
+ • Platform: the web application, API, database schema, background workers and
+    deployment scripts described in Annexures A, B and F.
+ • Specification: “DigiDab Control Room - Four-Role Dashboard Specification”, version
+    2.0 dated 18 December 2026, 27 pages, owner Paras Soni.
+ • Baseline Fingerprint: the SHA-256 value in clause 10.1.
+ • Staging: a restricted test deployment using fictitious data only.
+ • Production: the live deployment on the Client’s server.
+ • Go-live: the event defined in clause 5.5.
+ • Deliverable: a work product expressly included in Annexure A or F.
+ • Business Day: a day other than a Sunday or a public holiday in either West Bengal or
+    Haryana.
+ • Effective Kickoff: defined in clause 4.2.
+ • Material Non-conformity: a reproducible failure of an Annexure D checklist item, or of
+    an in-scope function, that prevents its core intended use. Cosmetic, wording,
+    alignment and preference items are not Material Non-conformities.
+ • Defect: a reproducible failure of an in-scope function against Annexure A or F.
+ • Change Request: defined in clause 6.4.
+ • Servicing Period: the 12 calendar months from Go-live (clause 7.5).
+ • Abandonment: defined in clause 11.5(b).
+ • Decision Register: Annexure E, as updated under clause 10.3.
+ • Acceptance Log: the record described in clause 5.6.
+1.4 Contract documents and precedence. This Agreement, Annexures A to F, any Change
+Request approved in writing by both parties, and the Decision Register form the whole
+contract. In a conflict, this order applies: (1) an approved Change Request for its stated
+subject; (2) the body of this Agreement; (3) Annexure F; (4) Annexures A, C and D; (5)
+Decision Register entries accepted under clause 10.3; (6) Annexure B; (7) the
+Specification. The Specification is a requirements reference to the extent consistent with
+Annexures A and F. Its screen illustrations, sample numbers and example names are not
+separate commitments.
+
+1.5 Independent contractor. Shotlin acts as an independent contractor, not as employee,
+agent, partner, accountant, tax adviser, legal adviser or fiduciary of the Client. The Client
+runs its business and makes its own commercial, tax, creator, marketplace and compliance
+decisions. Neither party may bind the other without written authority.
+
+
+
+
+                                                                                          3 / 23
+1.6 Existing preview build. Shotlin will build the Platform to the Specification and
+Annexures A and F. Any code, design or data from the Client’s existing preview build is a
+non-binding reference. The Client confirms it may lawfully share it. Shotlin has no duty to
+reproduce its defects, keep its stack or maintain compatibility with it.
+
+
+2. Commercial terms and three milestones
+2.1 Fixed consideration. The fixed project fee for the scope in Annexures A and F, the 30-
+day delivery and the 12-month Servicing Period is INR 42,000.00 (Rupees Forty-Two
+Thousand only), plus GST at 18% of INR 7,560.00, total INR 49,560.00 (Rupees Forty-Nine
+Thousand Five Hundred Sixty only). No fourth milestone or additional development fee
+applies, except for approved Change Requests under clause 6.4.
+
+
+Milestone         Share Base         GST 18%     Total       Trigger
+                        (INR)        (INR)       (INR)
+
+M1 - Advance      33%    13,860.00   2,494.80    16,354.80   On signing, before kickoff
+
+M2 - First        33%    13,860.00   2,494.80    16,354.80   Acceptance of first deliverables on
+deliverables                                                 Staging (clause 2.3)
+
+M3 - Go-live      34%    14,280.00   2,570.40    16,850.40   Go-live plus 48-hour stabilisation
+                                                             (clause 2.4), less any delay credit
+                                                             under clause 4.6
+
+Total             100%   42,000.00   7,560.00    49,560.00
+
+
+2.2 M1 - advance. M1 is due on signing and before kickoff. It reserves Shotlin’s capacity
+and starts discovery, design, architecture and engineering.
+
+2.3 M2 - first deliverables. M2 falls due on acceptance (actual or deemed under clause 5)
+of a working, integrated Staging release containing at least the Foundation and
+Operations modules (login, role-based dashboards, users and invites, 2FA, audit log,
+brands, SKUs, campaigns, creators, tasks, agent quick-log, approvals), accessible with
+test accounts for all four roles. M2 targets Day 8.
+
+2.4 M3 - go-live. M3 falls due when the Platform is live on the Client’s server and has
+completed the 48-hour stabilisation window under clause 5.5 without an open Material
+Non-conformity. On clearance of M3, ownership and the sealed source capsule are
+released under clause 9. M3 is not a recurring fee.
+
+2.5 GST and invoicing. Shotlin is registered in West Bengal (state code 19) and the Client
+in Haryana (state code 06). Subject to place-of-supply rules and confirmation by Shotlin’s
+tax adviser, Shotlin charges IGST at 18% under SAC 998314. Shotlin issues a tax invoice for
+each milestone. Payment is made only to the Shotlin bank account stated on the invoice
+and confirmed by Shotlin in writing, by a traceable method (NEFT, RTGS, IMPS or UPI).
+
+
+
+                                                                                                   4 / 23
+2.6 Tax deducted at source. Where the law requires TDS, the Client deducts it under the
+section confirmed by its chartered accountant, deposits it on time, and shares the challan
+within seven (7) days of payment. TDS is credited towards the invoice when the deposit is
+evidenced. If a deduction later proves excessive, the Client corrects it through its TDS
+return or pays the shortfall within fifteen (15) days of reconciliation. If Shotlin’s PAN or
+invoice details cause a mismatch, Shotlin bears the correction.
+
+2.7 What the fee does not include. Server, domain, cloud, email, SMS, Telegram,
+WhatsApp, e-sign, monitoring, backup storage, AI and other paid API or token charges and
+other third-party charges (clauses 6.3, 6.6 and 6.7); taxes other than GST on Shotlin’s
+invoices; and items marked Deferred in Annexure A unless delivered under the
+allowances in clause 6.4.
+
+
+3. Payment discipline and release gates
+3.1 Payment window. M1 is payable on signing. M2 and M3 are payable within seven (7)
+calendar days after acceptance (actual or deemed) and receipt of a valid tax invoice. The
+Client may withhold payment only for a documented Material Non-conformity reported
+within the review window, and only until it is fixed and re-verified. The unaffected balance
+stays payable.
+
+3.2 Late payment. An undisputed amount unpaid after its due date carries simple interest
+at 1% per month (pro rata per day), starting from the eighth (8th) day after the due date.
+Interest is a genuine pre-estimate of financing cost, not a penalty.
+
+3.3 Pause. If an undisputed invoice remains unpaid seven (7) calendar days after its due
+date, Shotlin may give written notice and, after two (2) further Business Days, pause
+development, deployment, release, handover and non-essential support until the amount
+clears. Work resumes within two (2) Business Days of cleared funds, and dates move by
+the length of the pause. Shotlin will not pause for an amount under a good-faith
+documented dispute. Critical security and data-protection duties continue during any
+pause.
+
+3.4 Disputed invoice. A dispute must be raised in writing within the review window,
+identifying the failing Annexure D item or Annexure A or F function, with steps to
+reproduce or screenshots. The Client pays the undisputed part on time. The disputed part
+is resolved under clause 12.7.
+
+3.5 Milestone-gated release.
+
+
+
+
+                                                                                         5 / 23
+ Gate              Client receives                        Shotlin retains
+
+ M1 cleared        Project plan, Decision Register,       All source in Shotlin’s repository
+                   project channel, Staging demos
+
+ M2 cleared        Staging with test accounts for all     Continued build and least-privilege
+                   four roles, test evidence, schema      deployment preparation
+                   and API walkthroughs
+
+ Go-live (M3       Production under the operating         Capsule passphrase and repository
+ notice)           licence (clause 9.6), encrypted        transfer until M3 clears
+                   Sealed Handover Capsule (clause
+                   9.5), training
+
+ M3 cleared        Passphrase, repository ownership,      Nothing; Shotlin access revoked
+                   IP assignment (clause 9.1),            except for servicing access under
+                   credential rotation                    clause 10.7
+
+
+3.6 No hidden kill switch. Shotlin shall not insert, and confirms it has not inserted, any
+remote shut-off, licence-key expiry, time-bomb, undisclosed back door, data lock-in or
+mechanism that disables the Platform or the Client’s data. A payment default is remedied
+only through clauses 3.2, 3.3, 9.6 and 12, never by technical action. Shotlin will not delete
+Client data, lock Client accounts or disturb Client-owned infrastructure.
+
+
+4. Delivery timeline
+4.1 Delivery baseline. Shotlin will deliver the full agreed scope, including Annexure F, and
+complete Go-live within thirty (30) calendar days from Effective Kickoff (Day 1). M2
+targets Day 8. The complete agreed functionality is on Staging for end-to-end testing by
+Day 23. Go-live is completed by Day 30, followed by the 48-hour stabilisation window
+under clause 5.5.
+
+4.2 Effective Kickoff. Effective Kickoff is the first Business Day after all of the following:
+(a) this Agreement is signed by both parties; (b) M1 is cleared; (c) the before-kickoff
+inputs in clause 4.5 are received.
+
+4.3 Visibility. Shotlin shares a short written progress note and the Staging link at least
+every two (2) days, flags decisions needed and any risk to dates, and keeps the
+Acceptance Log current.
+
+4.4 Revised dates. Dates move by the length of any delay caused by: a Client delay as
+defined in clause 4.7A; a Client-side third party (hosting provider, DNS, email provider,
+bank); an approved Change Request; a payment pause under clause 3.3; or force majeure
+
+
+
+
+                                                                                               6 / 23
+(clause 12.1). Shotlin records each extension in the Acceptance Log and shares the
+revised plan.
+
+4.5 Essential inputs and deadlines.
+
+
+ Client input                                          Needed by
+
+ Legal details, billing address, authorised contact    Before kickoff
+ and notice email; signed Agreement; M1 payment
+
+ Decisions on Annexure E items; nominated single       Day 2
+ approval owner (Paras Soni or delegate)
+
+ Brand assets: DigiDab logo, brand colours, privacy-   Day 3
+ policy and terms text, invoice company profile
+ (legal name, GSTIN, PAN, address, bank details,
+ invoice prefix)
+
+ CA confirmations for GST rate, TDS rate and           Day 7
+ section per brand, invoice series
+
+ AI provider account and API key with billing          Day 7
+ enabled; Telegram bot token; at least 10 sample
+ screenshots of real order, payment and content
+ proofs (personal data may be masked)
+
+ Bank bulk-upload file format (if wanted); sample      Day 7
+ brands, creators and SKUs for import templates
+
+ Client-owned server (VPS) with SSH access for         Day 10
+ Shotlin’s deploy user, per Annexure B.7; domain and
+ DNS control; sender email or SMTP credentials
+
+ UAT participants available; written acceptance or     From Day 20, per clause 5
+ defect list within review windows
+
+
+4.6 Delay credit. If Go-live is delayed beyond Day 30, as extended under clause 4.4, for
+reasons attributable to Shotlin, the Client receives a credit of 1% of the development fee
+(INR 420) for each full week of delay, deducted from M3, capped at 10% (INR 4,200). If the
+Shotlin-caused delay exceeds thirty (30) days beyond the revised date, the Client may
+terminate under clause 11.5(b). Delay credits are the Client’s only monetary remedy for
+delay. No credit applies to delays covered by clause 4.4.
+
+4.7 Advance requests. Whenever Shotlin needs anything from the Client (information,
+decisions, documents, content, samples, approvals, accounts, credentials, access or
+provider setup), Shotlin sends a written request to the Client’s approval owner at least
+
+
+
+
+                                                                                           7 / 23
+twenty-four (24) hours before it is needed. The request states exactly what is needed,
+why, the format, and the date and time it is needed by. The Client provides the item within
+that time, or tells Shotlin within the same 24 hours when it will be provided.
+
+4.7A Effect on dates. A delay counts as a Client delay under clause 4.4 only if Shotlin gave
+the 24-hour notice in clause 4.7 (or the item is listed with a deadline in clause 4.5) and the
+Client then missed the stated time. A request made with less than 24 hours’ notice does
+not extend any date or create a Client delay.
+
+4.7B Urgent exceptions. For an S1 incident or a security emergency, either party may
+request what is needed immediately, and both act as fast as reasonably possible.
+
+
+5. Acceptance and go-live
+5.1 Milestone submission. Shotlin sends a written readiness notice listing the
+deliverables, the Staging or Production URL, test accounts, evidence against the
+Annexure D items, and known limitations. The Client’s approval owner consolidates all
+feedback.
+
+5.2 Review window. The Client has four (4) Business Days for M2, and five (5) Business
+Days for Go-live, from receipt of accessible evidence, to (a) accept in writing, or (b) list
+Material Non-conformities, each with its Annexure reference, steps to reproduce and
+expected behaviour. Shotlin acknowledges the same day, corrects the items and
+resubmits them for a review of two (2) Business Days.
+
+5.3 Punch list versus blockers. Minor items go on a punch list and do not delay
+acceptance or payment. Shotlin fixes them under clause 7.
+
+5.4 Deemed acceptance. If a complete submission has been made and the Client neither
+accepts nor lists a Material Non-conformity within the review window, Shotlin sends one
+written reminder. If there is no response within two (2) further Business Days, the
+milestone is deemed accepted. Items marked GL in Annexure D are never deemed
+accepted unless the Acceptance Log records a passing test result for them. Live use is
+evidence of acceptance only of the specific function used, and only after five (5)
+Business Days of use without a reported Material Non-conformity. Deemed acceptance
+does not waive latent Defects, which remain covered by clause 7.
+
+5.5 Go-live definition. Go-live occurs when all of the following are true on the Client’s
+Production server: (a) the Platform is reachable on the Client’s domain over valid TLS; (b)
+each of the four roles can sign in and lands on its own dashboard; (c) every GL item in
+Annexure D (including the Annexure F tests) passes in Production; (d) the automated
+daily backup has run and a test restore has been shown; (e) the deployment runbook,
+environment-variable template and README are delivered; (f) the approval owner has
+confirmed the demonstration in writing or by deemed acceptance. M3 falls due when 48
+
+
+
+                                                                                               8 / 23
+consecutive hours pass after Go-live without an open Material Non-conformity, or earlier
+on the Client’s written confirmation. Failures caused by the Client’s server, DNS, email
+provider, expired credentials or unauthorised changes are not Platform failures, but
+Shotlin will help diagnose them.
+
+5.6 Acceptance Log. Shotlin keeps an Acceptance Log in the shared project folder
+recording, for every Annexure D item, a test ID, environment, date and time (IST),
+evidence, who verified it, and the Client’s confirmation. A confirmation by the approval
+owner through email, the project channel or the Platform’s review screen counts as
+written acceptance. The Acceptance Log is the record of what has been accepted and
+when.
+
+
+6. Responsibilities, change control and third-party costs
+6.1 Shotlin responsibilities. Assign qualified personnel and apply professional skill and
+care; engineer the agreed scope as described in Annexure B; keep the Client informed;
+implement the security and access controls in Specification section 13 and Annexure B;
+write the automated tests in Annexure D; test and correct Material Non-conformities;
+deploy using Client-authorised access; deliver the handover package; and provide
+servicing under clause 7. Shotlin will not insert malicious code or undisclosed access
+mechanisms.
+
+6.2 Client responsibilities. Provide correct legal and tax details, authorised contacts,
+brand assets, business rules and decisions on time (clauses 4.5 and 4.7); own and pay for
+the server, domain, email and other provider accounts; have its CA confirm GST, TDS,
+invoice-series and e-invoicing questions; lawfully source and use all data entered into the
+Platform; run its own operations, user support, creator relations, marketplace compliance
+and tax filings; and keep its own offsite copy of backups.
+
+6.3 Server and third-party services. The Client contracts directly with its hosting
+provider, domain registrar, email or SMTP provider, error-monitoring service and any later
+provider, and pays their charges. The Telegram bot account and token are created and
+owned by the Client. Shotlin configures the agreed interfaces from credentials the Client
+supplies. Provider approval, outages, limits, pricing and policy changes are outside
+Shotlin’s control, but Shotlin will reasonably assist. Minimum server: 2 vCPU, 4 GB RAM,
+80 GB SSD, Ubuntu LTS (Annexure B.7).
+
+6.4 Change control and allowances. In addition to the baseline, Shotlin delivers up to five
+(5) major features and six (6) new integrations without additional development fees, from
+kickoff to the end of the Servicing Period, with separate counts and no monthly resets. A
+major feature is a new workflow needing new database tables or a new role screen. An
+integration connects one external service through its API for one agreed use case.
+Anything smaller is a minor addition under clause 7.5. Shotlin classifies each request in
+
+
+
+                                                                                            9 / 23
+writing within three (3) Business Days. If the Client disagrees, the classification is settled
+under clause 12.7, and work on undisputed items continues meanwhile. Each item’s scope,
+acceptance tests and delivery date are agreed in writing, and remaining balances are
+shown in the Decision Register. Items beyond either limit, a new platform or a fundamental
+architectural rebuild need a separate written quote and both parties’ approval before
+work. Eligible Deferred items in Annexure A.5 may use these allowances.
+
+6.5 Feedback and revision rounds. Up to ten (10) revision rounds before Go-live are
+included. One round is one consolidated list from the approval owner and the resulting
+update. Each round is logged. Defect corrections and missing agreed work never count as
+rounds.
+
+6.6 AI services, API keys and usage charges. Shotlin builds the AI screenshot and
+message intake and guided bot replies in Annexures A and F as software, and the fee
+covers that development. The Client opens and owns the AI provider account, supplies
+the API key, pays all usage charges directly to the provider and accepts the provider’s
+terms. The Client may choose one provider, accessed directly (Claude, OpenAI or Gemini)
+or through OpenRouter. Switching or adding a provider afterwards is a Change Request.
+API keys are stored only as server-side secrets, never in source code. AI output is
+assistive: every extracted field is a draft until a person confirms it. Shotlin does not
+guarantee the accuracy of AI output beyond the benchmark in Annexure D, and has no
+liability for provider charges or for errors a person confirms.
+
+6.7 Training and testing credits. Before training begins, the Client provides a project-
+specific API key (for example OpenRouter) and pays the provider directly. Shotlin
+estimates INR 1,000 to INR 2,000 of credits for initial training, configuration and testing.
+Shotlin informs the Client when test usage reaches INR 1,500 and will not exceed INR
+2,500 without written approval. Training uses only approved, redacted or synthetic
+examples under clauses 8 and 10.4.
+
+
+7. Servicing, support and service levels
+7.1 Defect correction. Shotlin corrects all Defects reported during the build and the
+Servicing Period at no extra fee.
+
+7.2 Severity and targets.
+
+
+
+
+                                                                                           10 / 23
+ Severity    Example                     First response            Resolution target
+
+ S1 -        Production unavailable,     Within 4 working          Service restored or
+ critical    login failing for a role,   hours; same Business      workaround within 1
+             ledger wrong, suspected     Day if reported before    Business Day of first
+             data exposure               5 pm IST                  response; continuous
+                                                                   work until resolved
+
+ S2 -        Material function           Within 1 Business Day     Fix within 3 Business
+ major       impaired, workaround                                  Days
+             exists
+
+ S3 -        Minor defect, display       Within 2 Business Days    Next scheduled monthly
+ normal      issue, guidance                                       release
+
+
+Targets apply to Platform faults during Business Days, 10:00 to 18:00 IST. If S1 resolution
+misses its target three times in a calendar month, the Client may require a written root-
+cause report and remediation plan within five (5) Business Days.
+
+7.3 Support process. The Client reports issues in writing through the nominated channel
+with steps, screenshots and the affected role or brand (never passwords). Shotlin
+reproduces the issue, prioritises by impact, deploys approved fixes through the release
+process and records each in the changelog. The Client handles first-line end-user
+support.
+
+7.4 Uptime target. The Platform is designed and monitored for the Specification’s 99.5%
+uptime target. Because it runs on the Client’s own server, availability also depends on the
+hosting provider. The figure is a design and monitoring target, not a guarantee or service-
+credit commitment.
+
+7.5 Twelve months of full-platform servicing. For twelve (12) calendar months from Go-
+live, Shotlin services the entire Platform at no extra fee. This covers: (a) troubleshooting
+and correcting every reported issue and Defect in any module; (b) changes the Client
+requires within the Platform, including new fields, filters, screens, reports, validations,
+workflow adjustments, permission changes and automation; (c) everything the Platform
+itself requires to keep working safely, including security patches, dependency and
+framework upgrades, server and OS compatibility updates, SSL renewal checks, backup
+and restore checks, performance tuning, browser compatibility fixes, and adapting the
+Platform when Telegram, the AI provider, the email provider or another connected service
+changes its API or rules; (d) one review call per month to plan and prioritise requests.
+
+7.5A Fair use and planning. Change work under clause 7.5(b) is scheduled in monthly
+batches agreed with the approval owner, up to thirty (30) hours of development per
+calendar month. Unused hours carry forward for one month. Work beyond that, a new
+
+
+
+                                                                                           11 / 23
+platform, a fundamental rebuild or a new external integration uses the allowances in
+clause 6.4 or is quoted separately. Fixes under 7.5(a) and upkeep under 7.5(c) never count
+towards the hours. Data entry and third-party charges remain excluded.
+
+7.6 After the Servicing Period. Shotlin will offer annual maintenance at no more than INR
+3,500 per month plus GST for the first renewal year, on the same scope as clause 7.5.
+Either party may decline the renewal.
+
+
+8. Confidentiality, data protection and security
+8.1 Non-disclosure.
+
+(a) Shotlin, its proprietor, staff and subcontractors shall not share, disclose, publish, sell,
+copy or transfer any data or detail of the Client outside this project, in any form, to any
+person. This covers all Platform data; brand, client, creator, agent and vendor details;
+orders, payments, invoices, rate cards, margins, salaries and P&L; the Specification,
+workflows, business rules and dashboard designs; screenshots, recordings and demos;
+credentials and server details; and the fact and terms of this Agreement.
+
+(b) Shotlin uses Client information only to perform this Agreement. It shall not store
+Client data on personal devices, personal cloud accounts or public AI tools, and shall not
+reuse the Client’s Specification, workflows or business logic to build a similar platform for
+any other party.
+
+(c) Disclosure is permitted only where required by law, with prior written notice to the
+Client where lawful, and limited to what the law requires.
+
+(d) Within seven (7) days of termination or the end of the Servicing Period, Shotlin returns
+or permanently deletes all Client data and confidential information it holds and confirms
+this in writing, subject only to retention the law requires.
+
+(e) The Client keeps Shotlin’s pricing, proposals, know-how and internal methods
+confidential on the same terms.
+
+(f) These duties last for the term of this Agreement and five (5) years after it ends. For
+personal data, credentials and trade secrets they last indefinitely.
+
+(g) A breach of this clause is not subject to the liability cap in clause 11.2. The affected
+party may also seek an urgent injunction from a competent court in addition to
+arbitration.
+
+(h) Shotlin keeps its general skills, experience and pre-existing tools (clause 9.2),
+provided no Client information is used or revealed.
+
+
+
+
+                                                                                               12 / 23
+8.2 Data roles under the DPDP Act, 2023. For personal data entered into the Platform
+(brand contacts, staff and agent KYC, creator names, handles, contact, PAN, bank or UPI
+details, Aadhaar last four digits), the Client is the Data Fiduciary. Shotlin acts as Data
+Processor only while it handles such data during build, deployment, testing and servicing,
+on the Client’s documented instructions, with restricted staff access and no unrelated
+use, sale or reuse.
+
+8.3 Security measures built into the Platform. As detailed in Annexure B.6 and
+Specification section 13: HTTPS with HSTS; argon2-hashed passwords; 2FA for Super
+Admin and Admin; server-side authorisation on every route with per-role and per-brand
+data scoping; encryption at rest for sensitive fields with logged “Reveal”; private file
+storage with 15-minute signed links and virus scanning; rate limiting and lockout; append-
+only audit log; daily encrypted backups with 30-day retention and a documented monthly
+restore test; and separate development, staging and production environments with no
+real data outside production. Production security also depends on the Client’s server
+administration and provider configuration. Shotlin does not provide a formal third-party
+security certification.
+
+8.4 Incidents and rights requests. Each party alerts the other promptly, and in any case
+within twenty-four (24) hours, on learning of a suspected incident affecting project data,
+without waiting for confirmation. Each party shares available facts securely, preserves
+evidence, contains risks within its control and meets its own reporting duties. The Client
+coordinates user notices and rights requests. Shotlin gives reasonable technical help with
+access, correction and erasure.
+
+8.5 Test data and data return. Only fictitious data is used on development and Staging. No
+live creator, brand or financial data is used in demonstrations, portfolio or AI tooling. On
+termination or handover, Shotlin exports Client data in a usable format, revokes its own
+access and deletes residual copies under clause 8.1(d).
+
+8.6 Telegram. Messages and files sent through Telegram are stored on Telegram’s servers
+under Telegram’s terms and are not end-to-end encrypted when sent to a bot. The Client
+decides who may be linked as a sender and instructs its people not to send identity or
+bank documents through the bot. Shotlin is responsible for the Platform’s handling of
+items after the bot receives them, and for revoking bot access on request.
+
+8.7 Subcontractors. Shotlin names in writing any subcontractor who will access Client
+data or production systems, and the Client may object on reasonable grounds within
+three (3) Business Days. Shotlin remains fully responsible for its subcontractors, who
+must sign confidentiality terms at least as strict as clause 8.1.
+
+
+
+
+                                                                                         13 / 23
+9. Ownership, source code and handover
+9.1 Assignment of Project Work. Subject to receipt of the full fee and GST (and any
+approved Change Requests for the relevant work), Shotlin assigns to the Client all
+transferable copyright in the bespoke source code, user-interface designs, scripts,
+database schema and migrations, seed and test code, and project documentation created
+for the DigiDab Control Room under this Agreement, including Annexure F additions
+(Project Work). The assignment includes the rights to reproduce, adapt, modify, host,
+commercialise, distribute, sublicense and transfer it worldwide for the full term of
+copyright, without further royalty. Non-exercise of any right does not cause it to lapse, to
+the extent the law permits. Shotlin will not assert moral rights in a way that restricts the
+Client’s lawful use.
+
+9.2 Background technology and open source. Shotlin keeps its pre-existing general-
+purpose libraries, tools, templates and know-how not made exclusively for the Client, and
+grants the Client a perpetual, worldwide, irrevocable, royalty-free, transferable licence to
+use, modify and maintain any such component as embedded in the Platform. Open-source
+components remain under their own licences, listed in a dependency and licence register.
+
+9.3 Client materials and data. The Client keeps all rights in its brand, content, business
+rules, Specification and data from the outset, and grants Shotlin a limited licence to use
+them only for this project.
+
+9.4 Handover package. On M3 cleared: the repository in the Client’s account with full
+history; Docker and Compose files and deployment scripts; environment-variable
+template (no secrets in the repository); database schema and migrations; seed script;
+automated tests; README with setup, deployment, backup and restore; OpenAPI
+documentation; architecture notes as built; changelog; licence register; editable design
+tokens and assets; and one recorded training session of up to 2 hours. No essential
+runtime component is withheld.
+
+9.5 Sealed Handover Capsule. At Go-live, Shotlin places an encrypted release archive on
+the Client’s server. The parties appoint a neutral custodian (a mutually agreed advocate or
+CA) in writing before signing, to hold the passphrase under matching written
+instructions. Shotlin releases the passphrase within one (1) Business Day of cleared
+payment under clause 9.1. The custodian may release it: (a) on proof of that clearance and
+five (5) Business Days of non-delivery by Shotlin; or (b) on written evidence of
+Abandonment under clause 11.5(b) and five (5) further Business Days without Shotlin’s
+cure or written objection. If no custodian accepts, Shotlin holds the key securely on the
+same terms.
+
+9.6 Operating licence before full payment. Between Go-live and cleared M3, the Client
+has a non-exclusive, non-transferable licence to operate the deployed Platform for its own
+business. If an undisputed M3 amount stays unpaid for more than fourteen (14) days after
+
+
+
+                                                                                         14 / 23
+its due date and notice, Shotlin may terminate that licence in writing and claim the unpaid
+fee, interest and costs under clause 12. Shotlin may not terminate the licence for any
+amount under a good-faith dispute under clause 3.4, provided the Client has paid every
+undisputed amount. Termination is never by technical disablement (clause 3.6). Client
+data and credentials always remain the Client’s.
+
+9.7 GitHub handover. Shotlin creates a dedicated private GitHub organisation, pushes the
+complete repositories with history and tags the delivered release. Once full payment
+clears, Shotlin grants the Owner role to the Client’s verified nominee and confirms
+repository control, billing and recovery access. The parties then rotate credentials and
+remove Shotlin’s standing access, except servicing access under clause 10.7.
+
+
+10. Protective and fairness mechanisms
+10.1 Scope-freeze baseline. The Specification is frozen as the requirements baseline. The
+Client’s document “DigiDab Dashboard Spec v2.pdf” (version 2.0, 18 December 2026, 27
+pages) has the SHA-256 fingerprint:
+
+7f4c84ef9940886872e7e7f857d4879d36e38abb46fdda7a1f4a1abc497c3cb1
+
+Later versions, comments or messages are not part of the baseline unless adopted by a
+Change Request or under clause 7.5. Any ambiguity is read in favour of the function the
+Specification states expressly.
+
+10.2 Interpretation notes. Where the Specification is inconsistent, silent or ambiguous,
+Shotlin emails its proposed reading to the approval owner with the subject line
+“Interpretation Note”. The Client has three (3) Business Days to object, proposing an
+alternative reading within the baseline. If the parties cannot agree within two (2) further
+Business Days, the reading the Specification states most expressly applies.
+
+10.3 Decision register with defaults. Annexure E lists open decisions and default options.
+Shotlin uses each default unless the Client records another choice before the relevant
+module is built, and gives at least two (2) Business Days’ notice before building a module
+that relies on a default. Later changes follow clauses 6.4 and 7.5.
+
+10.4 AI-assisted development. Shotlin may use coding assistants with human review and
+remains responsible under clauses 7 and 11. No confidential or production data is
+submitted to public AI tools or used to train models. In production, only the minimum
+authorised inputs go to the Client-approved provider.
+
+10.5 Compliance guardrails. As Specification section 10.4 requires: no task type, field or
+payout rule links creator payment to a marketplace review or star rating; paid-partnership
+disclosure must be confirmed on every content submission before approval; the Ratings
+Monitor only records public ratings for reporting; purchases are logged only for real,
+onboarded creators. AI intake never approves content or payments. Shotlin may decline
+
+
+                                                                                         15 / 23
+any change that facilitates fake or incentivised reviews, undisclosed paid promotion or
+other unlawful practice, and is not in breach for declining. The Client is responsible for
+lawful use of the Platform and marketplace compliance.
+
+10.6 Tax and finance logic. GST, TDS, invoice series, e-invoicing thresholds and rounding
+are configurable settings based on the Client’s CA confirmations. Shotlin tests the
+calculations as specified but is not a tax adviser. The Client’s CA is responsible for the
+correctness of tax treatment and returns.
+
+10.7 Credentials, hosting and recovery. The Client controls hosting, accounts,
+permissions and recovery. At handover it rotates credentials and revokes standing Shotlin
+access. For servicing, it grants named, temporary, least-privilege access. Shotlin removes
+its credentials after use and remains responsible for the agreed backup configuration and
+initial restore demonstration.
+
+10.8 Personnel. Each party chooses its own staff. Neither party uses confidential
+personnel information outside this project.
+
+10.9 Portfolio and credit. Shotlin shall not use the Client’s name, logo, screenshots or any
+description of the Platform publicly without the Client’s prior written approval. Any
+approved example uses fictitious data only. The Client controls any footer credit.
+
+10.10 Mutual fairness commitments. Shotlin commits to written scope and price before
+any paid change, no hidden costs, regular visibility, early warning of schedule risk and no
+technical lock-in. The Client commits to timely decisions, payment on the agreed dates
+and good-faith review against Annexures A, D and F.
+
+
+11. Risk allocation, termination and remedies
+11.1 Commitments. Shotlin exercises reasonable professional skill and care, delivers the
+agreed functions and obtains the rights needed to transfer its bespoke work. The Client
+confirms its authority over supplied materials, data and instructions, and checks order
+evidence, tax settings, payments and campaign legality before acting. Shotlin does not
+promise uninterrupted access, commercial returns or marketplace approval. Each party
+answers for its own acts.
+
+11.2 Limitation of liability.
+
+(a) Each party’s total liability for all claims arising out of this Agreement is capped at 1.5
+times the development fee (INR 63,000), excluding GST and third-party charges.
+
+(b) Neither party is liable for indirect or consequential loss, lost profits or lost revenue.
+
+(c) Loss or corruption of Client data is recoverable within the cap only where it results
+from Shotlin’s breach of its backup, security or deployment obligations in Annexure B, and
+is limited to the reasonable cost of restoring the data from the most recent available
+
+
+
+                                                                                                16 / 23
+backup.
+
+(d) The cap does not apply to fraud, wilful misconduct, breach of clause 8 (confidentiality
+and data protection), the IP indemnity in clause 11.3A, or either party’s payment
+obligations.
+
+(e) Correction under clause 7 is the first remedy for Defects. Each party must notify
+issues promptly and mitigate loss. Statutory rights that cannot be excluded remain intact.
+
+11.3 Third-party services. To the extent permitted by law, Shotlin is not liable for third-
+party services, outages, policy or pricing changes, account restrictions, external security
+failures or acts of users or other vendors, except where caused by Shotlin’s breach. The
+Client manages provider accounts, lawful data use, campaign compliance and financial
+decisions.
+
+11.3A Mutual IP indemnity. Shotlin will defend and indemnify the Client against any third-
+party claim that the Project Work, as delivered, infringes that party’s copyright or
+breaches an open-source licence. The Client will defend and indemnify Shotlin against any
+third-party claim arising from Client materials, data, brand assets or instructions. Neither
+indemnity applies to modifications made by the other party or a third party after
+handover. The indemnified party must notify promptly, allow the indemnifying party to
+control the defence, and cooperate reasonably. Shotlin may, at its cost, modify or replace
+an affected component with a non-infringing equivalent of the same function.
+
+11.4 Termination and cure. Either party may terminate for material breach not cured
+within fourteen (14) calendar days of written notice, for insolvency or unlawful
+performance, or by mutual written agreement. The Client may terminate for convenience
+on fourteen (14) days’ written notice, subject to clause 11.5.
+
+11.5 Termination reconciliation.
+
+(a) If the Client terminates for convenience, or Shotlin terminates for the Client’s uncured
+breach, the Client pays for accepted milestones and documented proportional work on
+unfinished stages, without exceeding the agreed total, and receives the Project Work
+only for stages fully paid.
+
+(b) If the Client terminates for Shotlin’s uncured material breach, under clause 4.6, or
+because Shotlin stops work for ten (10) consecutive Business Days without a contractual
+reason (Abandonment), then on payment of all accepted milestones Shotlin delivers
+within five (5) Business Days the full repository as it stands, the current database schema
+and deployment scripts, and an assignment of that Project Work. Shotlin refunds any
+advance not matched by documented work.
+
+(c) Shotlin provides an itemised account within fifteen (15) days of termination and
+returns unearned advances within thirty (30) days of reconciliation. The Client always
+receives its data export. Payment, confidentiality, IP, liability and dispute terms survive.
+
+
+
+                                                                                           17 / 23
+12. General provisions and dispute resolution
+12.1 Force majeure. Neither party is in breach to the extent performance is prevented by
+events beyond reasonable control (natural disaster, government action, widespread
+power, internet or cloud outage, civil disruption, epidemic). The affected party notifies
+promptly, mitigates and resumes. Accrued payment obligations are not excused. If
+substantial performance is prevented for more than 30 consecutive days, either party
+may terminate the affected work with reconciliation under clause 11.5.
+
+12.2 Notices. Notices go to the email or postal addresses on the signature page, as
+updated in writing. Operational approvals may be given through the agreed project
+channel or email and are recorded in the Acceptance Log.
+
+12.3 Personnel and assignment. Shotlin may use qualified staff and subcontractors under
+its responsibility, subject to clause 8.7. Neither party may assign this Agreement without
+the other’s written consent, except by lawful succession. The Client’s right to use and
+transfer the assigned Project Work is unaffected.
+
+12.4 Entire agreement and amendments. This Agreement supersedes Version 4.0 and all
+earlier proposals, messages and discussions about the project. Amendments must be in
+writing and signed or electronically approved by both parties. A void term is limited to its
+lawful extent and the rest continues. Delay in enforcing a right is not a waiver.
+
+12.5 Electronic signature and counterparts. This Agreement may be signed in
+counterparts and by electronic signature valid under the Information Technology Act,
+2000, including Aadhaar eSign. Scanned or electronic copies are originals for evidence.
+
+12.6 Stamp duty. Stamp duty, if any, is payable under the law of the State where this
+Agreement is executed or first received, and is borne equally by the parties. The parties
+will have the stamping position confirmed by qualified Indian counsel before execution.
+
+12.7 Good-faith escalation. A dispute is first escalated by written notice to the authorised
+representatives, who meet or call within five (5) Business Days and try in good faith to
+settle it within fifteen (15) calendar days. Undisputed payments and ongoing obligations
+continue.
+
+12.8 Governing law and arbitration. Indian law governs. An unresolved dispute is referred
+to a sole arbitrator mutually appointed under the Arbitration and Conciliation Act, 1996;
+failing agreement within fifteen (15) days, the statutory appointment mechanism applies.
+The seat of arbitration is New Delhi. Hearings are held online by video conference unless
+both parties agree otherwise, in English. Each party bears its own costs, and the
+arbitrator’s fees are shared equally unless the award directs otherwise. Either party may
+seek urgent interim relief from a competent court.
+
+12.9 Survival. Clauses 2, 3, 8, 9, 10.4 to 10.10, 11 and 12 and all accrued rights survive expiry
+or termination.
+
+
+                                                                                              18 / 23
+Annexures
+Annexures A, B, D, E and F of Version 4.0 of this Agreement (document dated 19
+December 2026, pages 16 to 35) are attached as Schedule 1 and form part of this
+Agreement, as amended below. Annexure C is replaced in full. Where Schedule 1 refers to
+45 days, Day 12, Day 20, Day 28, Day 35, seven months, or the clause numbers of Version
+4.0, the timings and clauses of this Agreement apply instead.
+
+
+Annexure A - Platform scope
+Annexure A of Version 4.0 applies unchanged, with these amendments:
+
+ • A.5 Deferred items may be delivered under the allowances in clause 6.4, at the Client’s
+    request.
+ • A.5 quotes for Deferred items are given within three (3) Business Days of a request
+    and do not affect the 30-day delivery of the included scope.
+
+
+Annexure B - Architecture and technology guide
+Annexure B of Version 4.0 applies unchanged. Equivalent components may be
+substituted only by mutual written approval without reducing agreed functionality.
+
+
+Annexure C - 30-day plan and milestone gates
+Day 1 is the Effective Kickoff day (clause 4.2). Days are calendar days. Dates move only
+under clauses 4.4 and 4.7A.
+
+
+ Days    Focus              Work and evidence                 Gate
+
+ 1-2     Discovery lock     Decision Register and defaults,   M1 cleared before Day 1
+                            data model, permission table,
+                            design tokens (navy #0B1F4B,
+                            blue #1E5EFF, light #EEF3FF),
+                            environments, project plan
+
+ 2-4     Foundation         Login, role redirect, invites,    Staging demo 1 (Day 4)
+                            password rules, TOTP 2FA,
+                            sessions, users and access,
+                            audit log, shared layout and
+                            components, seed script
+
+ 3-6     Core records       Brands and onboarding wizard,
+                            SKUs, campaigns with lifecycle,
+                            creators database, contacts,
+                            rate cards, bulk import
+
+
+
+
+                                                                                           19 / 23
+Days    Focus         Work and evidence                  Gate
+
+5-8     Operations    Agent dashboard, tasks (list,      M2 target: Day 8, Staging
+                      Kanban, calendar), quick-log       with all four roles
+                      with proofs, submissions and
+                      approvals, Admin panels,
+                      activity feed, in-app
+                      notifications
+
+8-12    Money         Buffer wallet and ledger with      Server ready by Day 10
+                      80% and 100% logic, top-ups,
+                      invoices with GST and TDS and
+                      numbering, credit notes,
+                      payments, reimbursements,
+                      payouts, expenses, salaries,
+                      P&L, GST and TDS pages, brand
+                      billing; money tests
+
+11-15   Insight and   Super Admin Command Centre         Core demo (Day 14)
+        portal        and charts, health score,
+                      reports and PDFs, brand portal,
+                      email and Telegram
+                      notifications, Telegram inbox
+                      with AI intake and guided
+                      replies, ratings monitor,
+                      contracts, KYC, template
+                      registry, knowledge base, API
+                      keys, settings
+
+14-     Annexure F    Campaign slots and claims,         Intake and controls demo
+23      scope         Telegram group intake,             (Day 19); complete
+                      reminders and slot release,        functionality on Staging (Day
+                      service follow-up, multi-page      23)
+                      proof reading, confidence
+                      routing, fraud review, brand
+                      reconciliation, Accountant role,
+                      multi-item invoices, agent
+                      wallet, dashboards and
+                      management reports, Google
+                      Sheets sync, Cloudflare R2
+                      backups, bot controls
+
+
+
+
+                                                                                     20 / 23
+ Days    Focus                Work and evidence                 Gate
+
+ 21-27   QA and UAT           Permission and cross-brand        Acceptance Log populated
+                              tests, money tests, Annexure F
+                              verification records, 390 px
+                              checks, performance on
+                              seeded data, security checks,
+                              Client UAT, fixes
+
+ 25-     Deployment and       Production on the Client’s        Go-live by Day 30, then 48-
+ 30      go-live              server, TLS, domain, backups      hour stabilisation
+                              and restore rehearsal, Go-live
+                              checks, README and
+                              runbooks, operator training,
+                              GitHub organisation, Sealed
+                              Handover Capsule placed
+
+
+
+ Milestone        Amount incl. GST        Delivered evidence           Released on payment
+                  (INR)
+
+ M1 - start       16,354.80               Signed Agreement,            Kickoff
+                                          plan, Decision Register
+
+ M2 - first       16,354.80               Staging with four roles,     Continued build;
+ deliverables                             Foundation and               deployment on the
+                                          Operations modules,          Client’s server
+                                          Acceptance Log entries
+
+ M3 - go-live     16,850.40, less any     Live Production, all GL      Capsule passphrase,
+                  delay credit (clause    items passed, 48-hour        repository transfer, IP
+                  4.6)                    stabilisation                assignment
+
+ Total            49,560.00
+
+
+
+Annexure D - Acceptance checklist
+Annexure D of Version 4.0 applies, with this addition:
+
+ • D2.10 AI extraction benchmark (GL). On the pilot set under Annexure F3, at least
+    85% of required fields on legible samples are extracted correctly before human
+    correction. If the benchmark is missed, Shotlin tunes the pipeline and retests once at
+    no charge. A second miss caused by the chosen provider’s model, not the Platform’s
+    logic, does not block Go-live, provided the manual fallback passes.
+
+
+
+
+                                                                                                 21 / 23
+The verification records in Annexure F2 to F6 are Go-live checklist items under clause
+5.5(c).
+
+
+Annexure E - Decision register
+Annexure E of Version 4.0 applies, with these amendments:
+
+ • Item 8a: the AI provider may be accessed directly or through OpenRouter (clause 6.6).
+ • Item 15: the neutral custodian for the Capsule passphrase is named in writing before
+    this Agreement is signed.
+ • The remaining balances of the clause 6.4 allowances (5 major features, 6 integrations)
+    and the monthly servicing hours under clause 7.5A are shown in the register.
+
+
+Annexure F - Expanded scope and delivery tests
+Annexure F of Version 4.0 applies, with these timing changes:
+
+ • F1.2: “Days 1 to 12” becomes Days 1 to 8.
+ • F1.3: “Days 13 to 35” becomes Days 9 to 23. Core finance, reports and the portal are
+    demonstrated by Day 14. Campaign intake, proof checks, queues and finance controls
+    are demonstrated by Day 19. The complete agreed functionality is on Staging by Day
+    23.
+ • F1.4: “Days 36 to 45” becomes Days 24 to 30, with Go-live by Day 30.
+ • F1.5 and F6.1: the allowances run to the end of the 12-month Servicing Period.
+ • F6.3 and F6.4 are read together with clauses 9.1 and 9.7.
+
+
+Acceptance and signature
+By signing, the parties confirm that they have read, understood and agreed: the scope in
+Annexures A and F; the total of INR 49,560.00 inclusive of GST at 18% (INR 42,000.00 +
+INR 7,560.00); the milestones of INR 16,354.80 / 16,354.80 / 16,850.40; the 30-day delivery
+plan and 24-hour advance-request rule; the acceptance and release mechanics; strict
+confidentiality; ownership assignment on full payment; the Client’s responsibility for
+server and third-party costs; and the 12-month full-platform servicing period. This
+Agreement takes effect on the date of the last signature and supersedes Version 4.0 and
+all earlier versions.
+
+
+                 For the Client                      For Shotlin
+
+ Legal name      Soni Enterprises (trading as        Shotlin Digital Product Studio
+                 DigiDab)
+
+
+
+
+                                                                                          22 / 23
+                 For the Client                     For Shotlin
+
+ GSTIN           06LFNPS1389M1ZC (Haryana, 06)      19HATPM4170H1Z1 (West Bengal, 19)
+
+ Signatory       Paras Soni                         Sayan Mondal
+
+ Designation     Founder                            Proprietor
+
+ Address         1968A, Market Road, Karnal,        Ground Floor, Old No. 39374, Holding
+                 Haryana                            379/N, Banipur Palpara, Ward 13, S.N.
+                                                    Dey Road, Habra, North 24 Parganas,
+                                                    West Bengal 743233
+
+ Email / phone   parassoni@digidab.in /             ____________ / +91 97758 45587
+                 ____________
+
+ Signature /     Signed and sealed (shown below     ______________________
+ seal            the table)
+
+ Execution       20 December 2026                   20 December 2026
+ date
+
+
+Client signature and seal (Soni Enterprises, Paras Soni), 20 December 2026:
+
+
+
+
+Neutral custodian (clause 9.5): ______________________
+
+Witness: Yash Passi · Signature: ______________________ · Date: 20 December 2026
+
+Release condition. Shotlin releases usable source code, the archive key, GitHub
+ownership and bespoke rights only after the full project price, GST and approved charges
+for the relevant work clear under clause 9, except as clause 11.5(b) provides on Shotlin’s
+breach or Abandonment.
+
+
+
+
+                                                                                            23 / 23
+

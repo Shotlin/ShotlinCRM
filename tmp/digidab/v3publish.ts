@@ -1,0 +1,41 @@
+import {db} from './src/server/db/client';
+import {dealDocuments} from './src/server/db/schema';
+import {and,eq} from 'drizzle-orm';
+import {putPrivateMedia} from './src/server/storage';
+import {pool} from './src/server/db/client';
+import {applyCrmAction} from './src/server/services/crm/mutations';
+import {crmActionSchema} from './src/server/services/crm/schemas';
+import {createDeal,dealInputSchema,attachDealFile,saveSignFields} from './src/server/services/deals/store';
+import {loadSigningView} from './src/server/services/deals/signing';
+import {createShareLink,resolveShare} from './src/server/services/share/store';
+import {getPrivateMedia} from './src/server/storage';
+import {randomUUID,createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+async function main(){
+const w='675988c3-1967-4531-ac99-6186410e84c4', title='Shotlin DigiDab Development Agreement V3', reference='SHOTLIN / DIGIDAB / DEVELOPMENT / V3.0';
+const bytes=readFileSync(0);
+
+const old='deal-9189f940-1bde-4772-b9dd-772442d378cf';
+const hash=(b:Buffer)=>createHash('sha256').update(b).digest('hex');
+if(hash(bytes)!=='1a84ab20a1fce2500077b9ebd41c335c14fbb330fb93d0c04303e66b1ad6efa5')throw Error('File check');
+const a=await pool.query("select client_id,file_key from deal_documents where workspace_id=$1 and id=$2 and status='sent' and reference='SHOTLIN / DIGIDAB / DEVELOPMENT / V2.0' and not exists(select 1 from deal_documents where workspace_id=$1 and reference=$3)",[w,old,reference]);
+if(a.rowCount!==1||hash(await getPrivateMedia(a.rows[0].file_key))!=='1a8e3cd4321bafd2b2f96f1f227164dffff4bd7905c5f64d7c878e76f0a95cea')throw Error('Changed version');
+const prior=await pool.query("select id from deal_documents where workspace_id=$1 and id='deal-a35939f0-22bd-4c16-a511-367f1ab517bd' and status='sent' and client_id=$2",[w,a.rows[0].client_id]);
+if(prior.rowCount!==1)throw Error('Prior version changed');
+const clientId=a.rows[0].client_id;
+const fields=['client'].map((role,i)=>({role,id:role,page:36,x:(55+249*i)/595,y:358/842,w:230/595,h:55/842}));
+const input=dealInputSchema.parse({kind:'agreement',clientId,sourceDocumentId:old,status:"draft",title,reference,baseRupees:42000,gstRatePct:18,issuedOn:'2026-12-19',durationDays:45,brief:'DigiDab Control Room. Expanded operations, Accountant role, GitHub handover after full payment, fixed fee, deployment on client server. 45 calendar days from Effective Kickoff. Ten consolidated pre-launch revisions. Seven months of servicing including minor functions. Client funds OpenRouter. Major changes require an approved quote.',milestones:[{title:'M1 - Advance',trigger:'At signing before kickoff',amountRupees:13860},{title:'M2 - First deliverables',trigger:'On staging delivery under clause 2.3',amountRupees:13860},{title:'M3 - Go-live',trigger:'On client server under clause 2.4',amountRupees:14280}]});
+const fileName='Shotlin-DigiDab-V3-Final.pdf';
+const file=await putPrivateMedia({workspaceId:w,buffer:bytes,mimeType:'application/pdf',filename:fileName,optimize:false});
+if(!(await getPrivateMedia(file.objectKey)).equals(bytes))throw Error('Verify original');
+const id=await createDeal(w,input);
+await db.update(dealDocuments).set({fileKey:file.objectKey,fileName,fileSize:file.sizeBytes,updatedAt:new Date()}).where(and(eq(dealDocuments.id,id),eq(dealDocuments.workspaceId,w),eq(dealDocuments.status,'draft')));
+await saveSignFields(w,id,fields);
+const check=await pool.query("select file_key,sign_fields from deal_documents where workspace_id=$1 and id=$2 and status='draft'",[w,id]);
+if(check.rows[0].sign_fields[0].page!==36||!(await getPrivateMedia(check.rows[0].file_key)).equals(bytes))throw Error('Verify file');
+const link=await createShareLink(w,'agreement',id,title,15);
+const r=await resolveShare(link.token);
+const v=await loadSigningView(w,id);
+console.log(JSON.stringify({id,url:'https://crm.shotlin.in/s/'+link.token,expires:link.expiresAt,verified:r?.targetId===id&&r.workspaceId===w&&v.reference===reference&&v.status==='sent'&&v.hasFile&&v.signBoxPages.join(',')==='36'&&!v.clientSignature&&v.baseMinor+v.gstMinor===4956000}));
+}
+main().catch(e=>{console.error(e.code||e.message);process.exitCode=1}).finally(()=>pool.end().then(()=>process.exit(process.exitCode||0)));

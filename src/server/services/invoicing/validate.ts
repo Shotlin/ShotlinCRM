@@ -35,6 +35,7 @@ export const gstInvoiceInputSchema = z
       reference: text(300).optional(),
       advanceRef: text(200).optional(),
       advanceNote: text(300).optional(),
+      roundAdvanceToRupee: z.boolean().optional(),
     }),
     lines: z
       .array(

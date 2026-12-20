@@ -110,3 +110,13 @@ describe('formatting, financial year and numbering', () => {
     expect(documentNumber({ ...base, series: 'ADV', serial: 107 })).toBe('SL/ADV/26-27/107');
   });
 });
+
+it.each([[2372882, 2800000, -1], [1271186, 1500000, 1]])('reconciles an opted-in advance of taxable %i paise', (taxableMinor, gross, difference) => {
+  const advance: GstInvoice = { ...base, docType: 'advance', series: 'ADV', advanceTaxableMinor: taxableMinor,
+    lines: [{description: 'Advance', qty: 1, taxableMinor}] };
+  expect(computeTotals(advance).grandMinor).toBe(gross - difference);
+  const totals = computeTotals({ ...advance, project: { ...advance.project, roundAdvanceToRupee: true } });
+  expect(totals.grandMinor).toBe(gross);
+  expect(totals.roundOffMinor).toBe(difference);
+  expect(totals.rows.at(-2)).toMatchObject({label: 'Round Off', valueMinor: difference});
+});

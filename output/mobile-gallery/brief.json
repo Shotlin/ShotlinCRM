@@ -1,0 +1,178 @@
+{
+  "sample": false,
+  "draft": false,
+  "reference": "SHT-AGR-2612-MG-01",
+  "issued": "18 December 2026",
+  "signedOn": "18 December 2026",
+  "project": "Mobile Gallery",
+  "client": [
+    "Mobile gallery",
+    "Proprietor or authorised signatory",
+    "Shop No. 5, Main Rohtak Road, Bahadurgarh, Jhajjar, Haryana, India",
+    "GSTIN 06CRXPA7664Q1ZQ"
+  ],
+  "provider": [
+    "Shotlin Digital Product Studio",
+    "Sayan Mondal · Founder and Proprietor",
+    "Ground Floor, Old No. 39374, Holding 379/N, Banipur Palpara Ward 13, S.N. Dey Road, Habra, North 24 Parganas, West Bengal 743233",
+    "GSTIN 19HATPM4170H1Z1",
+    "hello@shotlin.in · +91 97758 45587"
+  ],
+  "summary": "Shotlin will configure and host a single-store platform for Mobile gallery. Customers can buy accessories, offer a device for sale or request a repair. The shop handles each enquiry directly and records the customer’s decision.",
+  "mode": "subscription",
+  "fee": 3000,
+  "tax": 18,
+  "advance": 1500,
+  "buyout": null,
+  "target": 20,
+  "maximum": 30,
+  "basis": "calendar",
+  "reviewDays": 10,
+  "retention": 60,
+  "modules": [
+    [
+      "Branded customer app and storefront",
+      "Provide a customer app for Android and iOS and a responsive web storefront. Customers can browse categories, search by brand or compatible model, choose a variant and see its price, stock and photos. Mobile gallery is the sole seller.",
+      "Find a compatible phone cover, change its colour and verify the selected price and available quantity in the cart."
+    ],
+    [
+      "Checkout and fulfilment",
+      "Customers enter a delivery address or choose store pickup. Show the order total with charges before confirmation. Support cash on delivery and online checkout through the shop’s approved gateway. Show order history, cancellation requests and delivery status.",
+      "Place a pickup order. Verify stock falls once, then cancel the order and verify the shop can restore the quantity once."
+    ],
+    [
+      "Sale and repair requests",
+      "Provide separate Sell a device and Request a repair forms. Each submission creates a reference, routes to the shop and displays its stage in the customer account. The customer can review the shop’s offer, accept it or decline it.",
+      "Send both requests from one account. Verify the shop receives two references and a second customer cannot view either request."
+    ],
+    [
+      "Vendor app and billing",
+      "Staff can accept or reject orders, prepare and issue sales bills, record payment mode, arrange pickup or dispatch and update fulfilment. The request inbox separates sales from repairs and shows outstanding customer decisions.",
+      "Issue a bill for a paid order. Check that the payment and bill reconcile with the order without duplicating the sale."
+    ],
+    [
+      "Owner dashboard",
+      "The web dashboard controls products, variants, stock levels, prices, delivery zones, charges and staff access. Review orders, collections, open offers and repair jobs. Filter by status or date and inspect a request’s history.",
+      "Assign a staff role, update an offer and verify the owner sees the change while restricted staff cannot alter owner permissions."
+    ],
+    [
+      "Dispatch and local delivery",
+      "The shop assigns local deliveries to its riders through the rider app. Riders can view assigned stops and record collection, delivery or a failed attempt. For courier orders, staff can record a carrier and tracking reference.",
+      "Assign one delivery. Confirm only the assigned rider can open the stop and the customer sees the resulting delivery status."
+    ]
+  ],
+  "inputs": "The shop provides its logo, catalogue, prices, policies, service areas, sample requests, gateway and store accounts, and one authorised contact. A working day means Monday to Friday excluding public holidays in West Bengal.",
+  "limits": "The subscription covers one vendor. Additional shops, automated device valuation, external accounting links and custom hardware integrations require separate scope.",
+  "support": "During paid service Shotlin hosts the platform, monitors availability, runs daily backups and fixes in-scope defects. Report issues with a reference and reproduction steps. Shotlin acknowledges outages within one working day and routine issues within two. Resolution depends on the cause.",
+  "fixedRights": "",
+  "extraPages": [
+    {
+      "label": "Request workflow / 01",
+      "title": "Selling a device to the shop",
+      "sections": [
+        [
+          "01 / Customer submission",
+          "The customer selects the device type, make, model and condition, describes damage, attaches photos and may state an expected price. The app records contact details and a preferred handover method. A submission creates an enquiry only."
+        ],
+        [
+          "02 / Shop assessment",
+          "The vendor can decline with a reason, ask for more information or accept the request for assessment. The shop sends a purchase offer with an amount, validity period, inspection conditions and handover instructions."
+        ],
+        [
+          "03 / Customer decision",
+          "The customer can accept or decline the current offer. An expired, withdrawn or rejected offer cannot complete a sale. A revised amount replaces the earlier offer and requires fresh approval. The history records amounts, decisions and times."
+        ],
+        [
+          "04 / Inspection and settlement",
+          "The shop checks ownership and the device’s condition before purchase. Staff record the agreed amount, payout reference and handover. The shop pays the customer directly. Shotlin does not purchase devices, hold funds or guarantee their value."
+        ],
+        [
+          "Acceptance test",
+          "Offer INR 5,000 for a test device, then revise the amount after inspection. Confirm the previous approval cannot close the transaction. Accept the revised offer and record handover and payment once."
+        ]
+      ]
+    },
+    {
+      "label": "Request workflow / 02",
+      "title": "From repair request to return",
+      "sections": [
+        [
+          "01 / Report a fault",
+          "The customer enters the device details, describes the problem and may attach pictures. The vendor can accept the request for diagnosis, ask for more information or decline with a reason. The shop discloses any diagnostic charge before intake."
+        ],
+        [
+          "02 / Device intake",
+          "Staff create a job card with the request number, device condition, accessories received and handover date. The shop checks customer authority, explains backup risks and limits technician access to the work authorised. Customers should remove sensitive data where possible."
+        ],
+        [
+          "03 / Estimate and consent",
+          "The shop quotes labour, parts, taxes where applicable, expected completion and any warranty. The customer may approve or decline. Paid work requires approval. A higher price or changed scope requires a revised quote and renewed consent."
+        ],
+        [
+          "04 / Progress and return",
+          "Staff update the job through inspection, awaiting approval, repair, testing and ready for collection. They record the final bill, payment status and return. A declined repair goes to return with only previously agreed charges due."
+        ],
+        [
+          "Acceptance test",
+          "Decline an estimate and verify the job cannot move to paid repair. On another job, approve the estimate, revise the parts cost and check that work awaits fresh approval before completion."
+        ]
+      ]
+    },
+    {
+      "label": "Operations",
+      "title": "Running the service",
+      "sections": [
+        [
+          "Shop responsibilities",
+          "The shop controls product descriptions, pricing, lawful sourcing, customer notices, tax treatment, fulfilment, refunds and after-sales service. It handles device custody, repairs, replacement parts, warranties and purchase payouts. Shotlin provides the software and technical support."
+        ],
+        [
+          "Third-party services",
+          "The shop owns its store and gateway accounts. Domain registration, app store fees, payment processing, messaging, maps, courier charges and other paid external services are payable directly by the shop. Shotlin obtains approval before adding a paid service."
+        ],
+        [
+          "Release and handover",
+          "Shotlin sets up the shop account, assists with store submission and supplies a walkthrough covering catalogue, billing, dispatch and requests. The shop supplies required verification documents. Store review and gateway approvals remain with the external providers."
+        ],
+        [
+          "Access and continuity",
+          "The shop assigns named users and removes access for departing staff. Shotlin restricts support access to service needs and uses backups for recovery. The parties coordinate material maintenance and test affected workflows after recovery."
+        ],
+        [
+          "Records at closure",
+          "The standard export includes available customer, catalogue, order, offer, repair and payment records in CSV or another agreed readable format. The shop remains responsible for outstanding customer jobs, accepted offers, refunds and device returns."
+        ]
+      ]
+    }
+  ],
+  "general": [
+    [
+      "Confidentiality and security",
+      "Both parties protect non-public information. Shotlin uses client information to provide the service, applies reasonable safeguards and promptly informs the client of material incidents. The client supplies appropriate policies, notices and permissions."
+    ],
+    [
+      "Refunds and cure",
+      "The advance funds design and setup and is non-refundable once work starts, subject to applicable law and this clause. Paid months are not refunded solely for non-use. If Shotlin fails to deliver for reasons within its control and does not cure within 10 working days of written notice, the undelivered part is eligible for a proportionate refund."
+    ],
+    [
+      "Termination",
+      "Either party may terminate a material breach that remains uncured after 10 working days of written notice. The client pays for services used through termination. The data export and confidentiality provisions continue as applicable."
+    ],
+    [
+      "Liability",
+      "Where lawful, Shotlin’s aggregate liability is limited to fees paid in the preceding six months. Indirect and consequential losses are excluded where permitted. Mandatory liability and statutory rights are preserved. Business results and uninterrupted service are not guaranteed."
+    ],
+    [
+      "Delay outside reasonable control",
+      "A party affected by an event outside its reasonable control must give prompt notice and take reasonable steps to reduce the delay. Relief applies to the performance affected by the event."
+    ],
+    [
+      "Law and priority",
+      "Indian law governs. The parties first try to resolve disputes in writing for 15 working days. Unresolved disputes go to a mutually appointed sole arbitrator seated in Kolkata, West Bengal, in English. The executed agreement and later signed amendments govern over the proposal and general website terms."
+    ],
+    [
+      "Signing authority and notices",
+      "Each signer confirms authority to bind the party named in this agreement. Use the contact details recorded by the parties for written notices. The client may provide complete billing particulars separately for invoice issuance."
+    ]
+  ]
+}

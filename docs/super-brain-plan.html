@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shotlin super brain plan</title>
+<meta name="claude:search" content="A plan for one shared customer memory behind a WhatsApp chat agent, a phone and WhatsApp calling agent and an Instagram DM agent, so every channel knows the full history. Shows the system diagram, how data syncs after every message and call, the customer journey from first DM to onboarding, the speech plan choice and the build steps. Engineering datasheet style with a blue title strip.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#eef2ff);--soft:light-dark(#4a5368,#a9b3cc);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#cfd7f2,#2a3556);--cobalt:#1240e0;--key:light-dark(#e4002b,#ff6b82)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05}
+h2{font-size:clamp(22px,3vw,30px)}
+h3{font-size:18px}
+p{margin:0 0 1em;max-width:72ch}
+ul,ol{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:74ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--cobalt);color:#fff}.strip p{color:#e3e9ff}
+.zone{background:var(--zone)}
+.small{font-size:14px;color:var(--soft)}.strip .small{color:#c9d5ff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px}
+.big{font:700 clamp(30px,5vw,50px)/1 "Space Grotesk",sans-serif}
+nav.scroll{display:flex;gap:18px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+nav a{color:var(--cobalt);text-decoration:none;font-weight:600;font-size:15px}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:8px;max-width:80ch}
+svg{width:100%;height:auto;display:block;color:var(--ink)}
+svg text{font-family:Inter,sans-serif}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--zone)}td.r,th.r{text-align:end;white-space:nowrap}
+.journey{display:grid;gap:12px}
+.jrow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.jrow b.n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--cobalt);color:#fff;font:700 17px "Space Grotesk",sans-serif}
+.jrow h3{margin-bottom:4px}
+.knows{border-inline-start:3px solid var(--cobalt);padding-inline-start:12px}
+.knows p{margin:0}
+.lbl{font-size:13px;font-weight:700;color:var(--cobalt)}
+:root[data-theme=dark] .lbl,:root[data-theme=dark] nav a{color:#8aa6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lbl,:root:not([data-theme=light]) nav a{color:#8aa6ff}}
+.say{background:var(--zone);border-radius:8px;padding:10px 12px;font-style:italic;margin-top:8px}
+@media(max-width:700px){.jrow{grid-template-columns:44px minmax(0,1fr)}.jrow .knows{grid-column:2}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band strip">
+<div class="wrap">
+<p class="small">Plan · 19 Dec 2026 · for Sayan and Souvik</p>
+<h1>One memory per customer, shared by the WhatsApp, call and Instagram agents</h1>
+<p>Every message, call and DM updates one customer record in the CRM. Before any reply or call, the agent reads that record. So call 2 starts where call 1 ended, WhatsApp sends what was promised on the call, and nobody is asked the same question twice. For speech, start on <b>Sarvam's Pay as you go plan</b>, with no monthly fee.</p>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections"><a href="#system">The system</a><a href="#memory">The memory</a><a href="#sync">How it syncs</a><a href="#journey">Call 1 to onboarding</a><a href="#learn">Getting better</a><a href="#sarvam">Sarvam plan</a><a href="#models">Models and cost</a><a href="#build">Build steps</a></nav>
+
+<section class="band" id="system">
+<div class="wrap">
+<h2>The system: every channel writes to one memory and reads from it</h2>
+<figure>
+<svg viewBox="0 0 1100 430" role="img" aria-label="WhatsApp chat, phone and WhatsApp calls, and Instagram DMs send events to a queue. A memory updater writes them into one customer memory. Each agent reads a context pack from that memory before it replies or calls. The founder gets briefs and approvals.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1240e0"/></marker></defs>
+<g font-size="13" fill="currentColor">
+<text x="20" y="28" font-weight="700">Channels</text>
+<text x="330" y="28" font-weight="700">Sync</text>
+<text x="560" y="28" font-weight="700">Customer memory (CRM)</text>
+<text x="900" y="28" font-weight="700">Agents</text>
+</g>
+<g fill="none" stroke="currentColor" stroke-width="1.6">
+<rect x="20" y="50" width="200" height="60" rx="10"/><rect x="20" y="130" width="200" height="60" rx="10"/><rect x="20" y="210" width="200" height="60" rx="10"/><rect x="20" y="290" width="200" height="60" rx="10"/>
+<rect x="300" y="110" width="170" height="70" rx="10"/><rect x="300" y="230" width="170" height="70" rx="10"/>
+<rect x="900" y="50" width="180" height="60" rx="10"/><rect x="900" y="130" width="180" height="60" rx="10"/><rect x="900" y="210" width="180" height="60" rx="10"/><rect x="900" y="290" width="180" height="60" rx="10"/>
+</g>
+<rect x="545" y="50" width="300" height="300" rx="14" fill="#1240e0"/>
+<g font-size="14" fill="currentColor" text-anchor="middle">
+<text x="120" y="78" font-weight="700">WhatsApp chat</text><text x="120" y="97" font-size="12">messages, voice notes</text>
+<text x="120" y="158" font-weight="700">Phone call</text><text x="120" y="177" font-size="12">Vobiz number</text>
+<text x="120" y="238" font-weight="700">WhatsApp call</text><text x="120" y="257" font-size="12">free when they call</text>
+<text x="120" y="318" font-weight="700">Instagram DM</text><text x="120" y="337" font-size="12">linked by IG code</text>
+<text x="385" y="140" font-weight="700">Event queue</text><text x="385" y="160" font-size="12">every touch, in order</text>
+<text x="385" y="260" font-weight="700">Memory updater</text><text x="385" y="280" font-size="12">after each chat or call</text>
+<text x="990" y="78" font-weight="700">WhatsApp agent</text><text x="990" y="97" font-size="12">replies, follow-ups</text>
+<text x="990" y="158" font-weight="700">Calling agent</text><text x="990" y="177" font-size="12">talks, sends demos</text>
+<text x="990" y="238" font-weight="700">Instagram agent</text><text x="990" y="257" font-size="12">first contact</text>
+<text x="990" y="318" font-weight="700">Founder</text><text x="990" y="337" font-size="12">briefs, approvals</text>
+</g>
+<g font-size="13" fill="#ffffff">
+<text x="565" y="82" font-weight="700" font-size="15">One record per phone number</text>
+<text x="565" y="112">Profile: business, city, vendor type,</text><text x="565" y="130">modules, budget, start date</text>
+<text x="565" y="160">Stage and lead score</text>
+<text x="565" y="190">Brief: 5 lines, always current</text>
+<text x="565" y="220">Open loops: promised demo,</text><text x="565" y="238">price question, proposal</text>
+<text x="565" y="268">Timeline: every message, call</text><text x="565" y="286">transcript, DM, meeting result</text>
+<text x="565" y="316">Founder notes (always win)</text>
+</g>
+<g fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#a)">
+<path d="M220 80H260V135H298"/><path d="M220 160H298"/><path d="M220 240H260V160H298"/><path d="M220 320H260V170H298"/>
+<path d="M385 180V228"/>
+<path d="M470 265H543"/>
+</g>
+<g fill="none" stroke="#1240e0" stroke-width="2.4" marker-end="url(#b)">
+<path d="M845 80H898"/><path d="M845 160H898"/><path d="M845 240H898"/><path d="M845 320H898"/>
+</g>
+<g fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)">
+<path d="M990 350V400H120V352"/>
+</g>
+<g font-size="12" fill="currentColor">
+<text x="232" y="125">events</text>
+<text x="392" y="208">reads new events</text>
+<text x="478" y="255">writes</text>
+<text x="852" y="72" fill="#1240e0" font-weight="700">context pack</text>
+<text x="852" y="152" fill="#1240e0" font-weight="700">context pack</text>
+<text x="470" y="418">agents reply on the same channel the customer used</text>
+</g>
+</svg>
+<figcaption>The blue box is the single source of truth. Agents never keep their own memory: they read a "context pack" from it before each reply or call, and every touch flows back into it through the queue.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band zone" id="memory">
+<div class="wrap grid2">
+<div>
+<h2>The memory: what it remembers about each customer</h2>
+<p>It is built on what the CRM already has: lead notes, the AI contact brief table (summary, open loops, risks, next best action), meetings and their results, price questions, Instagram codes and deals. We add call transcripts and a few fixed profile fields.</p>
+<ul>
+<li><b>Identity:</b> the phone number is the key. An Instagram DM joins through its [IG-XXXX] code, and a call joins through the caller's number.</li>
+<li><b>Profile facts:</b> name, business, city, single or multi vendor, modules, budget, start date, language, decision maker.</li>
+<li><b>Stage:</b> new → qualified → demo seen → proposal → agreement → paid → onboarding → client.</li>
+<li><b>Brief:</b> 5 short lines that any agent or founder can read in 10 seconds.</li>
+<li><b>Open loops:</b> promised items with a due time ("send Dealkr demo", "share custom price", "call back Tue 6 PM").</li>
+<li><b>What was said about money:</b> prices quoted, objections, discounts asked for. Only founder-approved figures can be repeated.</li>
+<li><b>Do not:</b> "said no", "no budget", "do not call". Every agent obeys it.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>The context pack an agent gets before each reply or call</h3>
+<ol>
+<li>The brief and profile facts</li>
+<li>Stage and open loops, with what is overdue</li>
+<li>The last call summary and the last 10 to 20 chat messages</li>
+<li>Prices already quoted, and any founder notes</li>
+<li>The "do not" flags</li>
+</ol>
+<p class="small" style="margin:0">It's about 1,000 to 2,000 tokens, kept the same for each turn of a call so it stays cached and cheap. The full timeline stays in the CRM; the agent asks for more only if it needs it.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="sync">
+<div class="wrap grid2">
+<div>
+<h2>How it syncs, end to end</h2>
+<ol>
+<li><b>Every touch is an event.</b> A message in or out, a voice note, call start and call end, a DM, a meeting result or a founder note goes into the existing queue (BullMQ), in order, per customer.</li>
+<li><b>The updater runs at natural stops.</b> When a call ends, or when a chat has been quiet for 10 minutes, it reads the new events and updates profile facts, stage, brief and open loops. It does not run on every single message, which keeps it cheap.</li>
+<li><b>Newest fact wins.</b> If a customer changes their mind ("not grocery, food"), the newer fact replaces the old one, and the change is kept in the timeline. A founder's note always overrides the AI.</li>
+<li><b>Agents read before acting.</b> Before replying, ringing or calling back, an agent loads the context pack. During a call, its tools write straight away (demo sent, meeting booked), so WhatsApp knows within seconds.</li>
+<li><b>Open loops drive follow-ups.</b> A due loop ("send price Tue") makes the right agent act on the right channel, and the founder is told if it is waiting on them.</li>
+</ol>
+</div>
+<div class="panel zone">
+<h3>Mistakes it prevents</h3>
+<ul style="margin:0">
+<li>Asking "which city?" on the call after they wrote it on WhatsApp</li>
+<li>A call promising a demo that nobody sends</li>
+<li>Two agents both chasing the same person</li>
+<li>Quoting a different price on the call than on chat</li>
+<li>Calling someone who said "no budget" or "do not call"</li>
+<li>A founder walking into a meeting without the brief</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band zone" id="journey">
+<div class="wrap">
+<h2>One customer, from first DM to onboarding</h2>
+<p>An example: a Dehradun grocery owner. Each row shows what happens and what the memory already knows at that moment.</p>
+<div class="journey" id="journey-list"></div>
+<p class="small" style="margin-top:10px">Example customer for illustration.</p>
+</div>
+</section>
+
+<section class="band" id="learn">
+<div class="wrap grid2">
+<div>
+<h2>How it gets better every week</h2>
+<ol>
+<li><b>Every call is scored</b> after it ends: did it qualify, did it answer, did it book or close, was there a wrong fact.</li>
+<li><b>Weekly review:</b> Claude Opus 5.5 reads that week's calls and chats next to the results (won, lost, gone quiet) and finds the lines that worked and the ones that lost people.</li>
+<li><b>It proposes changes</b> to the knowledge and call style, such as "explain monthly before one-time to shop owners". You approve or reject each one on WhatsApp.</li>
+<li><b>Tested before it goes live:</b> every change is replayed on 30 to 50 real past chats and calls, as we did for the WhatsApp agent, and goes live only if nothing gets worse.</li>
+<li><b>Your own calls teach it.</b> Your best call recordings become the style guide, and new good calls are added to it.</li>
+</ol>
+</div>
+<div class="panel">
+<h3>One brain, three voices</h3>
+<p>All agents share one knowledge file (prices, products, rules) and one memory. Only the style changes by channel:</p>
+<ul style="margin:0">
+<li><b>WhatsApp:</b> short bullets, links, demos</li>
+<li><b>Call:</b> spoken Hindi and Hinglish, one idea at a time, confirms before moving on</li>
+<li><b>Instagram:</b> first contact, quick answer, brings them to WhatsApp</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band zone" id="sarvam">
+<div class="wrap grid2">
+<div>
+<h2>Sarvam plan: start on Pay as you go</h2>
+<p>Your last 30 days: <b>426 people</b> wrote on WhatsApp, sending <b>2,015 messages</b>, and there were <b>35 WhatsApp calls</b>. If about 40% of new people get a 4-minute call, that is about <b>700 call minutes a month</b>.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Plan</th><th class="r">Monthly fee</th><th class="r">Speech to text</th><th class="r">Bulbul v4 Flash</th><th>Worth it when</th></tr></thead>
+<tbody>
+<tr><td><b>Pay as you go (choose this)</b></td><td class="r">₹0</td><td class="r">₹0.49 / min</td><td class="r">₹2.00 / 1,000 chars</td><td>Now. You pay only for use, and credits never expire.</td></tr>
+<tr><td>Pro</td><td class="r">₹9,999 (all returned as credits)</td><td class="r">₹0.45</td><td class="r">₹1.85</td><td>Above about 15,000 call minutes a month</td></tr>
+<tr><td>Growth</td><td class="r">₹49,999</td><td class="r">₹0.41</td><td class="r">₹1.70</td><td>Very high volume, or more than about 15 calls at the same time</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small" style="margin-top:10px">Prices from Sarvam's price page, without GST. Pay as you go allows 150 speech requests a minute, enough for roughly 10 to 15 calls at the same time.</p>
+</div>
+<div class="panel">
+<h3>Expected Sarvam bill at 700 minutes</h3>
+<p class="big">about ₹500 a month</p>
+<p>Ears ₹0.25 + voice ₹0.40 + Sarvam brain ₹0.03 per minute, tuned. Customer voice notes on WhatsApp add about ₹100.</p>
+<p class="small" style="margin:0">Buy ₹1,000 to ₹2,000 of credits to start. Sarvam credits are not refundable but never expire. Pro only pays for itself above roughly 20 times this volume.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="models">
+<div class="wrap">
+<h2>Which model does what, and what it costs</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Job</th><th>Model</th><th>When it runs</th><th class="r">About</th></tr></thead>
+<tbody>
+<tr><td>Live call brain</td><td>Sarvam 105B or Claude Haiku 5.5: we test both on your Hindi calls first</td><td>Every turn of a call</td><td class="r">₹0.03 to ₹0.10 / min</td></tr>
+<tr><td>WhatsApp replies</td><td>Claude Sonnet (today). Sarvam 105B if it passes the Hindi chat test</td><td>Every reply</td><td class="r">about ₹2 / reply today</td></tr>
+<tr><td>Memory updater</td><td>Claude Haiku 5.5</td><td>After each call, and after 10 quiet minutes of chat</td><td class="r">about ₹0.10 / update</td></tr>
+<tr><td>Proposal draft, weekly review</td><td>Claude Opus 5.5</td><td>When a lead is ready, and once a week</td><td class="r">about ₹15 / proposal</td></tr>
+<tr><td>Ears and voice</td><td>Sarvam Saaras and Bulbul</td><td>Calls and voice notes</td><td class="r">₹0.65 / call min</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small" style="margin-top:10px">Claude figures converted at about ₹94 per dollar from Anthropic's price list. Volumes are estimates from your last 30 days.</p>
+</div>
+</section>
+
+<section class="band zone" id="build">
+<div class="wrap">
+<h2>Build steps: memory first, because it helps WhatsApp right away</h2>
+<div class="grid3" id="build-list"></div>
+<h3 style="margin-top:26px">What I need from you</h3>
+<ul>
+<li>Approval of this plan</li>
+<li>A Sarvam API key, set by you on the server through a hidden prompt</li>
+<li>5 to 10 recordings of your best sales calls</li>
+<li>A yes or no on whether the AI may draft proposals for your one-tap approval</li>
+</ul>
+</div>
+</section>
+
+<script>
+{
+  const steps=[
+    ["Instagram DM","They comment on a reel and DM \"grocery app chahiye\". The Instagram agent answers and sends the WhatsApp link with code [IG-7KQ2].","Nothing yet. A new record is opened from the IG code."],
+    ["WhatsApp chat","They message with the code. The WhatsApp agent sends the FullMart package and asks city, business, one shop or many.","Came from Instagram (the reel). Interest: grocery."],
+    ["Call 1","They call. The agent greets them by name, skips what is known, explains multi vendor, sends the Dealkr demo on WhatsApp during the call, and asks the start date.","Dehradun, grocery, many shops, Instagram source. Says: \"Sir, aapne grocery ke liye poocha tha, Dehradun se, right?\""],
+    ["After call 1","The updater writes the call summary and open loops. WhatsApp sends what was promised: \"As discussed on call: demo + price for 2 modules.\" Founders get a 5-line brief.","Budget ₹10,000/month, start in 3 weeks, worried about delivery boys. Open loop: send rider app demo."],
+    ["Call 2","A callback at the booked time. The agent opens with the open loop (\"rider app demo dekha?\"), answers the delivery worry, and asks for the proposal.","Everything above, plus whether they opened the demo link. No question is asked twice."],
+    ["Proposal","Claude Opus 5.5 drafts the proposal from both calls and the chat. You get it on WhatsApp and tap Approve. It goes out as a branded PDF.","Stage moves to proposal. Open loop: follow up in 2 days if no reply."],
+    ["Agreement and payment","On yes, the agreement goes for e-signature in the CRM, then the advance invoice and payment link.","Signed date, amount paid. Stage moves to paid."],
+    ["Onboarding","The project, checklist and 20-day delivery dates are created. The customer gets a welcome, and any later call or chat sees they are a client.","Client. Sales agents stop selling and switch to support."]
+  ];
+  document.getElementById('journey-list').innerHTML=steps.map(([t,d,k],i)=>`<div class="jrow"><b class="n">${i+1}</b><div><h3>${t}</h3><p style="margin:0">${d}</p></div><div class="knows"><span class="lbl">Memory knows</span><p>${k}</p></div></div>`).join('');
+
+  const build=[
+    ["Week 1: shared memory","Profile fields, stage, open loops and the updater on top of the existing contact brief. The WhatsApp agent starts reading the context pack. The Instagram code joins records."],
+    ["Week 2: calling agent","Phone and WhatsApp call voice loop on Sarvam, the same context pack, in-call tools (send demo, book, price question), and transcripts into memory."],
+    ["Week 3: after-touch automation","Promised items sent on WhatsApp, founder brief, open-loop follow-ups, proposal draft with your one-tap approval, agreement and payment links."],
+    ["Week 4: learning loop","Call scoring, weekly Opus review, your approvals, and a replay test before every change. Model test: Sarvam 105B against Claude on Hindi."]
+  ];
+  document.getElementById('build-list').innerHTML=build.map(([t,d])=>`<div class="panel"><h3>${t}</h3><p class="small" style="margin:0">${d}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

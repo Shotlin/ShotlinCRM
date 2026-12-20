@@ -39,6 +39,7 @@ export type GstInvoice = {
     // Final invoices point at the advance document; advance invoices describe the milestone.
     advanceRef?: string;
     advanceNote?: string;
+    roundAdvanceToRupee?: boolean;
   };
   lines: InvoiceLine[];
   projectTaxableMinor?: number;
@@ -83,8 +84,8 @@ export function computeTotals(invoice: GstInvoice): Totals {
   const igstMinor = intra ? 0 : Math.round((billableMinor * rate) / 100);
   const taxMinor = cgstMinor + sgstMinor + igstMinor;
   const raw = billableMinor + taxMinor;
-  // Advance receipts are exact; tax invoices round to the nearest rupee.
-  const roundsToRupee = invoice.docType !== 'advance';
+  // Preserve paise on existing receipts. Reconciled whole-rupee advances opt in explicitly.
+  const roundsToRupee = invoice.docType !== 'advance' || invoice.project.roundAdvanceToRupee === true;
   const grandMinor = roundsToRupee ? Math.round(raw / 100) * 100 : raw;
   const roundOffMinor = grandMinor - raw;
 
