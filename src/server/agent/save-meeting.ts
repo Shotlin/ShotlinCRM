@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../db/client';
 import { agentMeetings } from '../db/schema';
+import { prepareMeetingCall } from './founder-actions';
 
 // One upcoming meeting per lead; a new time replaces the old one and is reminded again.
 export async function saveMeeting(workspaceId: string, leadId: string, at: Date, brief: string) {
@@ -12,4 +13,6 @@ export async function saveMeeting(workspaceId: string, leadId: string, at: Date,
     .insert(agentMeetings)
     .values({ leadId, workspaceId, at, brief, remindedAt: null })
     .onConflictDoUpdate({ target: agentMeetings.leadId, set: { at, brief: brief || existing?.brief || '', remindedAt: null, outcome: null, outcomeNote: '', outcomeAt: null, proposal: null } });
+  // The call request goes now, so the AI can call at the meeting time.
+  void prepareMeetingCall(workspaceId, leadId, at).catch((error) => console.warn('[agent] meeting call request failed', error instanceof Error ? error.message : error));
 }

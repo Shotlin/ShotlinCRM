@@ -1,4 +1,4 @@
-import { MODULE_NAMES, MODULES, cleanModules, inr, quote, type Module, type VendorType } from './pricing';
+import { MODULE_NAMES, MODULES, cleanModules, deliverables, inr, quote, type Module, type VendorType } from './pricing';
 
 // What a proposal contains. Pure, so it can be tested without a database.
 export type ProposalSpec = { client: string; business: string; vendor: VendorType; modules: Module[]; custom: string[] };
@@ -40,10 +40,10 @@ export function proposalMessage(spec: ProposalSpec, url: string, language: 'hing
   const names = q.modules.map((module) => MODULE_NAMES[module]).join(', ');
   const extra = spec.custom.length ? spec.custom.length : 0;
   if (language === 'english') {
-    return `Sir, your proposal is ready 👇\n${url}\n\n• ${names} (${spec.vendor} vendor)\n• One time ${inr(q.oneTime.total)} or ${inr(q.monthly.total)} per month (+18% GST)\n• Customer app, website, vendor app, rider app, admin dashboard and POS billing (free)${extra ? `\n• ${extra} custom feature${extra > 1 ? 's' : ''} you asked for, listed inside` : ''}\n\nOpen the link to see the full proposal. If you want anything changed, tell me here.`;
+    return `Sir, your proposal is ready 👇\n${url}\n\n• ${names} (${spec.vendor} vendor)\n• One time ${inr(q.oneTime.total)} or ${inr(q.monthly.total)} per month (+18% GST)\n• ${deliverables(spec.vendor, q.modules, 'and').replace(/^c/, 'C')}${extra ? `\n• ${extra} custom feature${extra > 1 ? 's' : ''} you asked for, listed inside` : ''}\n\nOpen the link to see the full proposal. If you want anything changed, tell me here.`;
   }
   if (language === 'bengali') {
-    return `স্যার, আপনার proposal ready 👇\n${url}\n\n• ${names} (${spec.vendor} vendor)\n• One time ${inr(q.oneTime.total)} বা ${inr(q.monthly.total)} প্রতি মাসে (+18% GST)\n• Customer app, website, vendor app, rider app, admin dashboard আর POS billing (ফ্রি)${extra ? `\n• আপনার চাওয়া ${extra}টা custom feature ভেতরে লেখা আছে` : ''}\n\nLink খুলে পুরো proposal দেখে নিন। কিছু বদলাতে চাইলে এখানেই বলুন।`;
+    return `স্যার, আপনার proposal ready 👇\n${url}\n\n• ${names} (${spec.vendor} vendor)\n• One time ${inr(q.oneTime.total)} বা ${inr(q.monthly.total)} প্রতি মাসে (+18% GST)\n• ${deliverables(spec.vendor, q.modules, 'আর').replace(/^c/, 'C')}${extra ? `\n• আপনার চাওয়া ${extra}টা custom feature ভেতরে লেখা আছে` : ''}\n\nLink খুলে পুরো proposal দেখে নিন। কিছু বদলাতে চাইলে এখানেই বলুন।`;
   }
-  return `Sir, aapka proposal ready hai 👇\n${url}\n\n• ${names} (${spec.vendor} vendor)\n• One time ${inr(q.oneTime.total)} ya ${inr(q.monthly.total)} per month (+18% GST)\n• Customer app, website, vendor app, rider app, admin dashboard aur POS billing (free)${extra ? `\n• Aapke bataye ${extra} custom feature bhi andar likhe hain` : ''}\n\nLink kholkar poora proposal dekh lijiye. Kuch badalna ho to yahin bata dijiye.`;
+  return `Sir, aapka proposal ready hai 👇\n${url}\n\n• ${names} (${spec.vendor} vendor)\n• One time ${inr(q.oneTime.total)} ya ${inr(q.monthly.total)} per month (+18% GST)\n• ${deliverables(spec.vendor, q.modules, 'aur').replace(/^c/, 'C')}${extra ? `\n• Aapke bataye ${extra} custom feature bhi andar likhe hain` : ''}\n\nLink kholkar poora proposal dekh lijiye. Kuch badalna ho to yahin bata dijiye.`;
 }

@@ -12,4 +12,8 @@ describe('call requests', () => {
     expect(grantedCall('[Call permission granted: you can call this customer]')).toBe(true);
     expect(grantedCall('[Call permission declined]')).toBe(false);
   });
+  it('hears a call wish with spelling slips', () => {
+    expect(wantsCallNow('phele mai ek baar call pe baat karna chata hu')).toBe(true);
+    expect(wantsCallNow('call par baat karni hai')).toBe(true);
+  });
 });

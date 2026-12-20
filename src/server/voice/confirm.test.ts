@@ -17,3 +17,28 @@ describe('proposal confirmation on a call', () => {
     expect(matchCustomer(rows, 'Ramesh')).toHaveLength(0);
   });
 });
+
+describe('Hindi yes', () => {
+  it('takes जी and ठीक है as yes', async () => {
+    const { confirmed } = await import('./confirm');
+    expect(confirmed('जी।')).toBe(true);
+    expect(confirmed('जी हाँ, भेज दीजिए')).toBe(true);
+    expect(confirmed('नहीं जी')).toBe(false);
+  });
+});
+
+describe('document consent', () => {
+  it('requires a matching readback and an explicit send command', async () => {
+    const { documentConsent } = await import('./confirm');
+    const readback = 'Single vendor, grocery. Proposal भेज दूँ?';
+    for (const reply of ['जी', 'ok', 'yes', 'okay yes done', 'हाँ पर price क्या है', 'मत भेजो', 'send it later', 'send it?', 'send agreement']) {
+      expect(documentConsent('proposal', readback, reply), reply).toBe(false);
+    }
+    for (const reply of ['हाँ, भेज दो।', 'yes send it', 'जी हाँ, भेज दीजिए', 'haan bhej do', 'please send the proposal']) {
+      expect(documentConsent('proposal', readback, reply), reply).toBe(true);
+    }
+    expect(documentConsent('agreement', readback, 'भेज दो')).toBe(false);
+    expect(documentConsent('agreement', '', 'भेज दो')).toBe(false);
+    expect(documentConsent('agreement', 'Agreement भेज दूँ?', 'भेज दो')).toBe(true);
+  });
+});

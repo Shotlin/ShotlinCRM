@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pickModel } from './model';
 
 export const leadGroups = ['premium', 'interested', 'new', 'not_buyer', 'bot'] as const;
-export type Decision = { reply: string; followUp?: string; group: (typeof leadGroups)[number]; handover: boolean; reason: string; costUsd?: number; model?: string; ready?: boolean; brief?: string; meetingTime?: string; meetingAt?: string; priceQuestion?: string; proposal?: string; proposalModules?: string; proposalVendor?: string; proposalBusiness?: string; proposalCustom?: string };
+export type Decision = { reply: string; followUp?: string; group: (typeof leadGroups)[number]; handover: boolean; reason: string; costUsd?: number; model?: string; ready?: boolean; brief?: string; meetingTime?: string; meetingAt?: string; priceQuestion?: string; proposal?: string; proposalModules?: string; proposalVendor?: string; proposalBusiness?: string; proposalCustom?: string; agreement?: string; agreementPlan?: string; agreementBusiness?: string; agreementSignatory?: string; agreementAddress?: string; agreementGstin?: string };
 export type Turn = { from: 'customer' | 'shotlin'; text: string };
 
 const baseSchema = {

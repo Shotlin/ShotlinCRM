@@ -12,6 +12,7 @@ import { amountsIn, checkReply } from './guard';
 import { ownerCommand, phonesIn } from './owner-command';
 import { products, sendIntro, sendProposalTo, type Product } from './intro';
 import { customFrom, modulesFrom } from '../proposals/spec';
+import { callLead, findLeads, messageLead, type LeadRow } from './founder-actions';
 import { toTurn } from './turns';
 
 type Owner = { id: string; name: string; phone: string };
@@ -89,7 +90,9 @@ export async function facts(workspaceId: string, asked: string[]) {
 
 // What the founder assistant may ask the code to do. Only "send_details" acts, with fixed texts.
 const actionFields: ExtraFields = {
-  action: { type: 'string', enum: ['none', 'send_details', 'send_proposal'] },
+  action: { type: 'string', enum: ['none', 'send_details', 'send_proposal', 'call_lead', 'message_lead'] },
+  customer: { type: 'string' },
+  instruction: { type: 'string' },
   phone: { type: 'string' },
   product: { type: 'string', enum: products },
   customerName: { type: 'string' },
@@ -120,22 +123,44 @@ export async function runOwner(job: Job, owner: Owner, text: string, mode: strin
       const written = phonesIn(text);
       const answer = await askClaude(owner.name, turns, `This is your founder ${owner.name}, not a customer. CRM facts as data: ${await facts(job.workspaceId, written)} Answer their newest message.`, 120_000, 'sonnet', ownerPrompt(), actionFields);
       reply = answer.reply;
-      // The AI only chooses; the code checks the number and sends fixed, approved texts.
-      if (answer.action === 'send_proposal') {
+      // The AI only chooses; the code finds the customer and does the work.
+      const ws = job.workspaceId;
+      const instruction = String(answer.instruction ?? '').trim();
+      // A number written in the message, or a name or number of a customer already in the CRM.
+      const resolve = async (who: string): Promise<{ lead?: LeadRow; phone?: string; ask?: string }> => {
         const phone = String(answer.phone ?? '');
+        if (phone && written.includes(phone)) return { lead: (await findLeads(ws, phone))[0], phone };
+        const found = await findLeads(ws, who || phone);
+        if (found.length === 1) return { lead: found[0], phone: found[0].phone };
+        if (found.length > 1) return { ask: `Which one do you mean: ${found.slice(0, 4).map((row) => `${row.name} (${row.phone})`).join(', ')}?` };
+        return { ask: `I could not find "${who || phone}" in the CRM. Send me their number.` };
+      };
+      const people = String(answer.customer ?? '').split('|').map((value) => value.trim()).filter(Boolean).slice(0, 5);
+      const each = async (work: (lead: LeadRow, index: number) => Promise<string>) => {
+        const reports: string[] = [];
+        for (const [index, who] of (people.length ? people : ['']).entries()) {
+          const found = await resolve(who);
+          reports.push(found.lead ? await work(found.lead, index) : found.ask ?? 'Not found.');
+        }
+        return reports.join('\n\n');
+      };
+      if (answer.action === 'call_lead') {
+        reply = await each((lead, index) => callLead(ws, lead, instruction, `${job.messageId}:${index}`));
+      } else if (answer.action === 'message_lead') {
+        reply = instruction ? await each((lead, index) => messageLead(ws, lead, instruction, `${job.messageId}:${index}`)) : 'What should I tell them?';
+      } else if (answer.action === 'send_proposal') {
         const modules = modulesFrom(String(answer.proposalModules ?? ''));
         const vendor = answer.proposalVendor === 'single' ? 'single' : answer.proposalVendor === 'multi' ? 'multi' : null;
-        if (!written.includes(phone)) reply = written.length ? `Which number is the proposal for: ${written.join(' or ')}?` : 'Please send the customer\'s number with your message, for example: +91 98765 43210 grocery multi vendor proposal bhejo.';
-        else if (!modules.length || !vendor) reply = `For ${phone}, tell me ${!modules.length ? 'which modules (grocery, food, shop, services, medical, rides)' : ''}${!modules.length && !vendor ? ' and ' : ''}${!vendor ? 'single or multi vendor' : ''}, then I send it.`;
-        else reply = await sendProposalTo(job.workspaceId, { phone, name: String(answer.customerName ?? ''), spec: { vendor, modules, business: String(answer.proposalBusiness ?? '').slice(0, 140), custom: customFrom(String(answer.proposalCustom ?? '')) } }, job.messageId);
+        const found = await resolve(people[0] ?? '');
+        if (!found.phone) reply = found.ask ?? 'Send me their number.';
+        else if (modules.length && vendor) reply = await sendProposalTo(ws, { phone: found.phone, name: String(answer.customerName ?? '') || (found.lead && !found.lead.name.startsWith('+') ? found.lead.name : ''), spec: { vendor, modules, business: String(answer.proposalBusiness ?? '').slice(0, 140), custom: customFrom(String(answer.proposalCustom ?? '')) } }, job.messageId);
+        // Something is missing: the customer is asked, not the founder, and the proposal follows their answer.
+        else if (found.lead) reply = await messageLead(ws, found.lead, `Send them the FullMart proposal. First ask what is still unknown: ${!modules.length ? 'which modules they need' : ''}${!modules.length && !vendor ? ' and ' : ''}${!vendor ? 'single vendor (one store) or multi vendor (many stores)' : ''}. ${instruction}`.trim(), job.messageId);
+        else reply = `${found.phone} is new to us, so I need the modules and single or multi vendor to make the proposal.`;
       } else if (answer.action === 'send_details') {
-        const phone = String(answer.phone ?? '');
         const product = (products as readonly string[]).includes(String(answer.product)) ? (answer.product as Product) : 'fullmart';
-        if (!written.includes(phone)) reply = written.length ? `Which number should I send to: ${written.join(' or ')}? Please write it once more.` : 'Please send the customer\'s number with your message, for example: +91 98765 43210 grocery details bhejo.';
-        else {
-          const report = await sendIntro(job.workspaceId, { phone, product, name: String(answer.customerName ?? '') }, job.messageId);
-          reply = report;
-        }
+        const found = await resolve(people[0] ?? '');
+        reply = found.phone ? await sendIntro(ws, { phone: found.phone, product, name: String(answer.customerName ?? '') }, job.messageId) : found.ask ?? 'Send me their number.';
       }
     }
   } catch (error) {

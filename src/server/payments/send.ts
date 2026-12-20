@@ -2,9 +2,9 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, like, ne, sql } from 'drizzle-orm';
 import { db } from '../db/client';
-import { conversations, dealDocuments, invoices, leads, messages, payments } from '../db/schema';
+import { conversations, dealDocuments, invoices, leads, messages, payments, projectMilestones } from '../db/schema';
 import { cloudSendPayButton } from '../integrations/whatsapp/send';
 import { publishChange } from '../realtime';
 import { loadGstInvoice } from '../services/invoicing/issue';
@@ -24,6 +24,15 @@ export async function amountsFor(workspaceId: string, leadId: string): Promise<P
     const [paid] = await db.select({ sum: sql<number>`coalesce(sum(${payments.amountMinor}), 0)` }).from(payments).where(eq(payments.invoiceId, row.id));
     const due = Math.round((found.totals.grandMinor - Number(paid?.sum ?? 0)) / 100);
     if (due > 0) return [{ l: 'Invoice amount due', a: due }];
+  }
+  // A signed FullMart agreement: its first payment step, with GST.
+  const [agreement] = await db.select({ id: dealDocuments.id, gst: dealDocuments.gstRatePct }).from(dealDocuments)
+    .where(and(eq(dealDocuments.workspaceId, workspaceId), eq(dealDocuments.leadId, leadId), eq(dealDocuments.kind, 'agreement'), like(dealDocuments.title, '% · FullMart agreement'), inArray(dealDocuments.status, ['client_signed', 'signed'])))
+    .orderBy(desc(dealDocuments.createdAt)).limit(1);
+  if (agreement) {
+    const [first] = await db.select({ title: projectMilestones.title, baseMinor: projectMilestones.baseMinor }).from(projectMilestones)
+      .where(eq(projectMilestones.documentId, agreement.id)).orderBy(asc(projectMilestones.position)).limit(1);
+    if (first) return [{ l: first.title, a: Math.round((first.baseMinor * (100 + agreement.gst)) / 10_000) }];
   }
   const [deal] = await db.select({ brief: dealDocuments.brief }).from(dealDocuments)
     .where(and(eq(dealDocuments.workspaceId, workspaceId), eq(dealDocuments.leadId, leadId), eq(dealDocuments.kind, 'proposal')))

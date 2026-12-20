@@ -9,7 +9,9 @@ import { CallSession, sendMissedCallNote, type IncomingCall } from '../server/vo
 import { startPhoneServer, type PhoneCall } from '../server/voice/phone';
 import { lineFor, PhoneBridge } from '../server/voice/bridge';
 import { db } from '../server/db/client';
-import { workspaces } from '../server/db/schema';
+import { leads, workspaces } from '../server/db/schema';
+import { and, eq } from 'drizzle-orm';
+import { sendManualMessage } from '../server/services/messages/send';
 
 const digits = (value: string) => value.replace(/\D/g, '');
 const list = (value?: string) => (value ?? '').split(',').map(digits).filter(Boolean);
@@ -72,6 +74,21 @@ async function main() {
   process.on('SIGINT', stop);
 }
 
+// Tells the founders on WhatsApp that an AI call could not start, so a person can call instead.
+async function alertFounders(call: IncomingCall, why: string) {
+  const redis = new Redis(getEnv().REDIS_URL, { maxRetriesPerRequest: null });
+  try {
+    if ((await redis.set(`shotlin:voice:failalert:${digits(call.phone)}`, '1', 'EX', 600, 'NX')) !== 'OK') return;
+  } finally {
+    redis.disconnect();
+  }
+  const reason = /credit|quota/i.test(why) ? 'Sarvam voice credits are finished' : why.slice(0, 120);
+  for (const phone of adminPhones()) {
+    const [founder] = await db.select({ id: leads.id }).from(leads).where(and(eq(leads.workspaceId, call.workspaceId), eq(leads.phone, phone))).limit(1);
+    if (founder) await sendManualMessage({ workspaceId: call.workspaceId, leadId: founder.id, body: `⚠️ AI call to ${call.name || call.phone} (${call.phone}) could not start: ${reason}. Please call them yourself now.`, clientIdempotencyKey: `agent:alert:callfail:${call.callId}:${phone}` }).catch(() => undefined);
+  }
+}
+
 // One AI call from start to end. An outbound WhatsApp call gets its id only after it is placed, so keep the first id.
 async function run(call: IncomingCall) {
   const id = call.callId;
@@ -80,8 +97,11 @@ async function run(call: IncomingCall) {
   try {
     await session.start();
   } catch (error) {
-    console.error('[voice] could not answer', id, error instanceof Error ? error.message : error);
+    const why = error instanceof Error ? error.message : String(error);
+    console.error('[voice] could not answer', id, why);
     await session.end('start failed');
+    // A customer we were calling must not be left waiting: the founders hear at once.
+    if (call.outbound && !adminPhones().map(digits).includes(digits(call.phone))) await alertFounders(call, why).catch(() => undefined);
   }
   await session.done;
   live.delete(id);

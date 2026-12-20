@@ -19,7 +19,7 @@ describe('proposal spec', () => {
     for (const language of ['hinglish', 'english', 'bengali'] as const) {
       const text = proposalMessage(spec, 'https://crm.shotlin.in/s/abc', language);
       expect(text).toContain('₹70,000');
-      expect(text).toContain('₹9,000');
+      expect(text).toContain('₹8,000');
       expect(checkReply(text)).toBeNull();
     }
   });

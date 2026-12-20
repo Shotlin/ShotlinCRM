@@ -10,13 +10,16 @@ export class CallMedia {
   private readonly outTrack = new MediaStreamTrack({ kind: 'audio' });
   private readonly opusIn = createOpus();
   private readonly opusOut = createOpus();
-  private queue: Int16Array[] = [];
+  private queue: { frame: Int16Array; sent?: () => void }[] = [];
+  private paused = false;
   private timer: NodeJS.Timeout | null = null;
   private sequence = randomInt(0, 65_535);
   private timestamp = randomInt(0, 2 ** 31);
   private closed = false;
   /** Called with each 20 ms of caller audio at 16 kHz. */
   onAudio: (pcm16: Int16Array) => void = () => undefined;
+  // Each 20 ms frame we actually sent (48 kHz), for the call recording.
+  onPlayed: (frame48: Int16Array) => void = () => undefined;
   /** Called when the queued speech has all been played. */
   onIdle: () => void = () => undefined;
 
@@ -56,13 +59,20 @@ export class CallMedia {
   }
 
   // Queues speech (48 kHz frames) to play after what is already queued.
-  play(frames: Int16Array[]) {
-    this.queue.push(...frames);
+  play(frames: Int16Array[], sent?: () => void) {
+    for (const frame of frames) this.queue.push({ frame, sent });
     this.start();
+  }
+
+  // Keep buffered speech for a possible false interruption.
+  pause(paused: boolean) {
+    this.paused = paused;
+    if (!paused && this.queue.length) this.start();
   }
 
   // Stops talking at once, for when the caller interrupts.
   stopSpeaking() {
+    this.paused = false;
     this.queue = [];
   }
 
@@ -71,11 +81,15 @@ export class CallMedia {
     let next = Date.now();
     const tick = () => {
       if (this.closed) return;
-      const frame = this.queue.shift();
-      if (frame) {
+      if (this.paused) { this.timer = null; return; }
+      const packet = this.queue.shift();
+      if (packet) {
+        const { frame } = packet;
         const payload = this.opusOut.encode(frame);
         const header = new RtpHeader({ payloadType: 111, sequenceNumber: this.sequence, timestamp: this.timestamp, marker: false });
         this.outTrack.writeRtp(new RtpPacket(header, payload));
+        this.onPlayed(frame);
+        packet.sent?.();
         this.sequence = (this.sequence + 1) % 65_536;
         this.timestamp = (this.timestamp + FRAME_SAMPLES) % 2 ** 32;
       }

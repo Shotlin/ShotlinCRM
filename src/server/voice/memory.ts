@@ -13,11 +13,17 @@ import { publishChange } from '../realtime';
 import { sendPaymentRequest } from '../payments/send';
 import { sendProposalTo } from '../agent/intro';
 import { modulesFrom } from '../proposals/spec';
-import { inr, quote } from '../proposals/pricing';
-import { confirmed, matchCustomer } from './confirm';
+import { PRICE, inr, quote } from '../proposals/pricing';
+import { documentConsent } from './confirm';
+import { acknowledgement } from './listening';
+import { makeAgreement, missingFor, type AgreementSpec } from '../agreements/send';
+import { latestProposal } from '../proposals/send';
+import { callLead, findLeads, messageLead } from '../agent/founder-actions';
 import { summarise } from './brain';
 
-export type Caller = { workspaceId: string; leadId: string; name: string; phone: string; tags: string[] };
+export type Caller = { workspaceId: string; leadId: string; name: string; phone: string; tags: string[]; asClient?: boolean };
+// A founder's number, unless the founder is practising as a customer.
+export const founderCaller = (caller: Pick<Caller, 'phone' | 'asClient'>) => isFounder(caller.phone) && !caller.asClient;
 
 export const isFounder = (phone: string) => adminPhones().map((value) => value.replace(/\D/g, '')).includes(phone.replace(/\D/g, ''));
 
@@ -46,6 +52,10 @@ const clock = (date: Date) =>
 // Everything the agent should know before it says hello: the shared memory for this customer.
 export async function contextPack(caller: Caller) {
   // A founder gets the business picture, not a customer history.
+  // Practice: a founder plays a new grocery customer, with none of the founder's own chat.
+  if (caller.asClient) {
+    return [`Current time in India: ${clock(new Date())}.`, `Caller: ${caller.name.split(' ')[0]} (${caller.phone}).`, 'A new person who enquired on WhatsApp about an app for their grocery shop. No earlier chat or details yet: find out everything on this call.'].join('\n\n');
+  }
   if (isFounder(caller.phone)) {
     return [`Current time in India: ${clock(new Date())}.`, `You are talking to the founder ${caller.name}.`, `Live CRM data (read only): ${await facts(caller.workspaceId, [])}`].join('\n\n');
   }
@@ -81,33 +91,38 @@ const sendTexts: Record<string, string> = {
   fullmart_demo: 'FullMart demo, as discussed on the call:\nBrowser: https://shotlin.in/fullmart\nAndroid app (180 MB, use Wi-Fi): https://crm.shotlin.in/downloads/FullMart-demo.apk',
   restaurant_app: 'Restaurant demo, as discussed on the call:\nAndroid app: https://crm.shotlin.in/downloads/ApnaDhaba-restaurant.apk\nWebsite: https://restaurant.agnixstudio.com\nPOS / dashboard: https://dash.restaurant.agnixstudio.com\nLogin: admin@poply.local\nPassword: Admin@123',
   dealkr_proof: SHOWCASE,
-  pricing_summary: 'FullMart price, as discussed on the call (+18% GST, setup fee zero):\n• Single vendor: ₹5,000 per month, or ₹30,000 one time\n• Multi vendor: ₹5,000 per month, or ₹50,000 one time\nEach extra module: +₹2,000 per month or +₹20,000 one time.\nCustom app delivered within 20 days.',
+  pricing_summary: 'FullMart price, as discussed on the call (+18% GST, setup fee zero):\n• Single vendor: ₹5,000 per month, or ₹30,000 one time\n• Multi vendor: ₹5,000 per month, or ₹50,000 one time\nEach extra module: +₹1,500 per month or +₹20,000 one time.\nSingle vendor gets the customer app, website, admin dashboard, POS and a delivery app; multi vendor adds a vendor app for every shop. Custom app delivered within 20 days.',
   website: 'Shotlin: https://shotlin.in\nOur work on Instagram: https://www.instagram.com/shotlin_official/',
 };
 
 // What the founder has said so far, and the proposal waiting for their yes.
-export type CallState = { heard: number; lastSaid: string; prepared?: { phone: string; name: string; vendor: 'single' | 'multi'; modules: ReturnType<typeof modulesFrom>; business: string; heard: number } };
+export type CallState = { heard: number; lastSaid: string; readback?: string; prepared?: { phone: string; name: string; vendor: 'single' | 'multi'; modules: ReturnType<typeof modulesFrom>; business: string; heard: number } };
 
 async function prepare(caller: Caller, state: CallState, input: Record<string, string>) {
   state.prepared = undefined;
-  const rows = (await db.select({ name: leads.name, phone: leads.phone }).from(leads).where(eq(leads.workspaceId, caller.workspaceId))).filter((row) => !isFounder(row.phone));
   // A customer can only ever get their own proposal.
-  const found = isFounder(caller.phone) ? matchCustomer(rows, input.customer ?? '') : [{ name: caller.name, phone: `+${caller.phone.replace(/\D/g, '')}` }];
-  if (!found.length) return 'No customer matches that. Nothing sent. Ask for the name again or the last 4 digits.';
+  const found = founderCaller(caller) ? (await findLeads(caller.workspaceId, input.customer ?? '')).map((row) => ({ name: row.name, phone: row.phone })) : [{ name: caller.name, phone: `+${caller.phone.replace(/\D/g, '')}` }];
+  if (!found.length) return 'No customer matches that. Nothing sent. Ask for the name again or the number.';
   if (found.length > 1) return `Several match: ${found.slice(0, 4).map((row) => `${row.name} ending ${row.phone.slice(-4)}`).join('; ')}. Ask which last 4 digits.`;
   const modules = modulesFrom(input.modules ?? '');
   const vendor = input.vendor === 'single' || input.vendor === 'multi' ? input.vendor : null;
-  if (!modules.length || !vendor) return `Not ready. Ask ${!modules.length ? 'which modules' : ''}${!modules.length && !vendor ? ' and ' : ''}${!vendor ? 'single or multi vendor' : ''}.`;
+  if (!modules.length || !vendor) {
+    const missing = `${!modules.length ? 'which modules' : ''}${!modules.length && !vendor ? ' and ' : ''}${!vendor ? 'single or multi vendor' : ''}`;
+    // A founder is never asked what the customer can answer: the customer is messaged instead.
+    return founderCaller(caller)
+      ? `Not known yet: ${missing}. Do not ask the founder. Say you will ask ${found[0].name} on WhatsApp and send the proposal after their answer, then call message_customer with customer "${found[0].name}" and instruction "Ask ${missing}, then send them the FullMart proposal".`
+      : `Not ready. Ask ${missing}.`;
+  }
   state.prepared = { phone: found[0].phone, name: found[0].name, vendor, modules, business: (input.business ?? '').slice(0, 140), heard: state.heard };
   const price = quote(vendor, modules);
-  return `NOT SENT YET. Read back and ask "भेज दूँ?": ${found[0].name}, number ending ${found[0].phone.slice(-4)}, ${modules.join(' + ')}, ${vendor} vendor, ${inr(price.oneTime.total)} one time or ${inr(price.monthly.total)} monthly, plus GST.`;
+  return `NOT SENT YET. Read back and ask "proposal भेज दूँ?": ${found[0].name}, number ending ${found[0].phone.slice(-4)}, ${modules.join(' + ')}, ${vendor} vendor, ${inr(price.oneTime.total)} one time or ${inr(price.monthly.total)} monthly, plus GST.`;
 }
 
 async function sendPrepared(caller: Caller, callId: string, state: CallState) {
   const ready = state.prepared;
   if (!ready) return 'Nothing is prepared. Nothing sent.';
   // Code, not the model, checks that the founder answered after hearing it.
-  if (state.heard <= ready.heard || !confirmed(state.lastSaid)) return 'Nothing sent: the founder has not clearly said yes yet. Ask "भेज दूँ?".';
+  if (state.heard !== ready.heard + 1 || !documentConsent('proposal', state.readback ?? '', state.lastSaid)) return 'Nothing sent. If they want it, prepare again, read it back and ask them to explicitly say "भेज दो" or "send it".';
   state.prepared = undefined;
   const report = await sendProposalTo(caller.workspaceId, { phone: ready.phone, name: ready.name.startsWith('+') ? '' : ready.name, spec: { vendor: ready.vendor, modules: ready.modules, business: ready.business, custom: [] } }, `voice-${callId}-${ready.heard}`);
   return `${report.replace(/https?:\/\/\S+/g, '(link)')} Say this result in one short line.`;
@@ -116,8 +131,43 @@ async function sendPrepared(caller: Caller, callId: string, state: CallState) {
 // Runs one tool the call brain asked for. The answer goes back to the brain as the tool result.
 export async function runTool(caller: Caller, callId: string, name: string, input: Record<string, string>, state: CallState): Promise<string> {
   try {
+    if (!state.heard || acknowledgement(state.lastSaid)) return 'Nothing done. Wait for a specific caller request before acting.';
     if (name === 'prepare_proposal' || name === 'send_prepared_proposal') {
       return name === 'prepare_proposal' ? await prepare(caller, state, input) : await sendPrepared(caller, callId, state);
+    }
+    if ((name === 'call_customer' || name === 'message_customer') && founderCaller(caller)) {
+      const found = await findLeads(caller.workspaceId, input.customer ?? '');
+      if (!found.length) return 'No customer matches that name. Ask for the name again or the number.';
+      if (found.length > 1) return `Several match: ${found.slice(0, 4).map((row) => `${row.name} ending ${row.phone.slice(-4)}`).join('; ')}. Ask which one.`;
+      const report = name === 'call_customer'
+        ? await callLead(caller.workspaceId, found[0], input.purpose ?? '', `voice-${callId}-${state.heard}`)
+        : await messageLead(caller.workspaceId, found[0], input.instruction ?? '', `voice-${callId}-${state.heard}`);
+      return `${report.replace(/https?:\/\/\S+/g, '(link)').slice(0, 500)} Say this result in one short line.`;
+    }
+    if (name === 'promise_discount' && !founderCaller(caller)) {
+      const amount = Math.min(PRICE.maxDiscount, Math.max(0, Math.round(Number(input.amount) / 100) * 100));
+      if (!amount) return 'No discount recorded.';
+      await db.insert(leadNotes).values({ id: `discount-${caller.leadId}`, workspaceId: caller.workspaceId, leadId: caller.leadId, body: JSON.stringify({ amount, reason: String(input.reason ?? '').slice(0, 200), callId }) })
+        .onConflictDoUpdate({ target: leadNotes.id, set: { body: JSON.stringify({ amount, reason: String(input.reason ?? '').slice(0, 200), callId }), createdAt: new Date() } });
+      return `Recorded: ₹${amount} off at the final payment. It will show in their agreement.`;
+    }
+    if (name === 'send_agreement' && !founderCaller(caller)) {
+      if (!documentConsent('agreement', state.readback ?? '', state.lastSaid)) return 'Nothing sent: read back the plan, business name, signer and address, and ask "agreement भेज दूँ?" first. Wait for "भेज दो" or "send it".';
+      const [lead] = await db.select().from(leads).where(eq(leads.id, caller.leadId)).limit(1);
+      const known = await latestProposal(caller.workspaceId, caller.leadId);
+      const modules = modulesFrom(input.modules ?? '');
+      const spec = {
+        plan: input.plan === 'onetime' ? 'onetime' as const : input.plan === 'monthly' ? 'monthly' as const : undefined,
+        vendor: input.vendor === 'single' || input.vendor === 'multi' ? input.vendor : known?.spec.vendor,
+        modules: modules.length ? modules : known?.spec.modules ?? [],
+        custom: known?.spec.custom ?? [],
+        business: input.business ?? '', signatory: input.signatory ?? '', address: input.address ?? '', gstin: input.gstin ?? '',
+      };
+      const missing = missingFor(spec);
+      if (missing.length || !lead) return `Not sent. Still needed: ${missing.join(', ')}. Ask for it.`;
+      const made = await makeAgreement(caller.workspaceId, lead, spec as AgreementSpec);
+      await sendManualMessage({ workspaceId: caller.workspaceId, leadId: caller.leadId, body: made.message, clientIdempotencyKey: `voice:${callId}:agreement` });
+      return 'The agreement link was sent on WhatsApp. Say: sign it there, and the payment QR comes right after.';
     }
     if (name === 'send_on_whatsapp') {
       if (input.item === 'payment_details') {
@@ -144,7 +194,7 @@ export async function runTool(caller: Caller, callId: string, name: string, inpu
     return 'Unknown tool.';
   } catch (error) {
     console.warn('[voice] tool failed', name, error instanceof Error ? error.message : error);
-    return 'That did not work right now. Say it will be sent on WhatsApp shortly.';
+    return 'Action failed. Say it did not go through. Do not promise delivery.';
   }
 }
 
@@ -167,7 +217,7 @@ export async function saveCall(caller: Caller, callId: string, context: string, 
   ].filter(Boolean).join('\n');
   await db.insert(leadNotes).values({ id: `voice-${callId}`, workspaceId: caller.workspaceId, leadId: caller.leadId, body: body.slice(0, 20_000) }).onConflictDoNothing();
   // A founder's own call is a test or a request, never a new lead.
-  if (result.serious && !isFounder(caller.phone)) {
+  if (result.serious && !founderCaller(caller)) {
     const [lead] = await db.select({ tags: leads.tags }).from(leads).where(eq(leads.id, caller.leadId)).limit(1);
     const tags = [...new Set([...(lead?.tags ?? []), 'ai:ready', 'ai:handover'])];
     await db.update(leads).set({ tags, inPipeline: true }).where(eq(leads.id, caller.leadId));

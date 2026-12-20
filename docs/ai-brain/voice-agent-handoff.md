@@ -116,3 +116,15 @@ getCallUplinkInjectionAudioTrack / getCallDownlinkExtractionAudioRecord) + src/u
 Bridge answers no incoming call unless --only <number> or --answer-all (it is his personal phone, server AGENT_VOICE=on).
 Outbound waits for the phone's real "answered" state. Built, not yet run end to end with the server: needs the Keychain key.
 To check: caller number visible on Android 16, phone mic mute works, dialling with screen locked, default call SIM set.
+
+## Streaming changes in the workspace
+
+The following supersedes the original call pipeline above. Deployment and live latency are unverified.
+
+- WhatsApp audio arrives in 20 ms frames. The echo filter compares each frame against up to 800 ms of outgoing audio. The foreground filter tracks relative level and room noise. Neither identifies the caller by voice. Loud nearby conversations can still get through.
+- Sarvam realtime uses fast partials, code-mixed finals and voice activity detection. Partials can pause playback. Only a final with at least 100 ms of local foreground evidence can become a caller turn. An unfinished phrase gets a 480 ms continuation window. A silent line ends after 30 seconds without generating a sales response.
+- Sarvam chat streams by default with Claude fallback before the first word. Each checked phrase goes to Bulbul HTTP streaming at 24 kHz. The next phrase can start synthesis concurrently. WAV fallback is permitted only before the first packet of a phrase. WhatsApp records sent frames, while the phone bridge only knows what was handed to the provider.
+- Document sends require a spoken question naming the document followed by an explicit send instruction. Do not use an acknowledgement as authorization. A change of vendor or modules requires a fresh proposal readback.
+- Current defaults are CALL_MIN_RMS=115, CALL_VAD_THRESHOLD=0.55, CALL_MIN_SPEECH_MS=200, CALL_SILENCE_MS=340, CALL_BARGE_MS=220, CALL_STT_MODE=codemix, CALL_PACE=1.08 and CALL_TTS_TEMPERATURE=0.65. Check existing environment overrides. Test quiet speakers before raising either threshold.
+- Run `npm test -- src/server/voice` and `npx tsx scripts/voice-loopback.ts` locally. With provider credentials, `npx tsx scripts/voice-check.ts` sends synthetic speech through recognition, chat and synthesis. It places no call. It uses provider credits.
+- On an authorized test call, try silence, a fan, distant conversation, a brief “जी” over the agent, a correction, a long Hindi/English request and a refusal after a proposal readback. Check the CRM transcript against the recording. Compare the quality log fields voiceToFinalMsMedian, brainFirstWordMsMedian, finalToAudioMsMedian and voiceToAudioMsMedian. These measure server events, excluding the handset's playback buffer.

@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/server/db/client';
 import { dealDocuments } from '@/server/db/schema';
 import { sendClosingPayment } from '@/server/payments/send';
+import { askAgreementDetails } from '@/server/agreements/ask';
 import { z } from 'zod';
 import { rateLimit } from '@/server/http/rate-limit';
 import { verifySameOrigin } from '@/server/http/security';
@@ -19,10 +20,12 @@ const bodySchema = z.discriminatedUnion('action', [
 ]);
 
 async function afterSigning(workspaceId: string, documentId: string) {
-  const [doc] = await db.select({ leadId: dealDocuments.leadId }).from(dealDocuments).where(eq(dealDocuments.id, documentId)).limit(1);
-  if (doc?.leadId) await sendClosingPayment(workspaceId, doc.leadId);
+  const [doc] = await db.select({ leadId: dealDocuments.leadId, kind: dealDocuments.kind }).from(dealDocuments).where(eq(dealDocuments.id, documentId)).limit(1);
+  if (!doc?.leadId) return;
+  // A signed proposal is a yes: next comes the agreement, so its details are asked. A signed agreement gets the payment.
+  if (doc.kind === 'proposal') await askAgreementDetails(workspaceId, doc.leadId);
+  else await sendClosingPayment(workspaceId, doc.leadId);
 }
-
 // The signing link is the only credential. It is rate limited and refuses requests that come from another site.
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
   if (!verifySameOrigin(request as never)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });

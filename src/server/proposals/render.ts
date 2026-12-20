@@ -3,7 +3,7 @@ import path from 'node:path';
 import * as fontkit from 'fontkit';
 import PDFDocument from 'pdfkit';
 import { PDFDocument as PdfLib, StandardFonts, rgb } from 'pdf-lib';
-import { MODULE_NAMES, inr, quote, type Module, type VendorType } from './pricing';
+import { MODULE_NAMES, PRICE, deliverables, inr, quote, type Module, type VendorType } from './pricing';
 
 // Shotlin's standard proposal. Fixed pages come from assets/static.pdf (built from source/pages.html);
 // the cover, custom features and price page are drawn here, so a proposal costs no AI tokens.
@@ -92,7 +92,7 @@ function cover(doc: PDFKit.PDFDocument, input: ProposalInput, modules: Module[])
   shaped(doc, 'instrument-serif-latin-400-italic.woff2', modules.length === 1 ? 'Your own brand.' : 'One super app.', M, serifTop, 54, BLUE, 0, -1.2);
   doc.y = serifTop + 62;
   const forLine = `Prepared for ${clean(input.client, 60)}${input.business ? `: ${clean(input.business, 110)}` : ''}.`;
-  doc.font('R').fontSize(15.5).fillColor(GREY).text(`${forLine} Customer app, website, vendor app, rider app, admin dashboard and POS billing, under your name, logo and colours.`, M, doc.y + 10, { width: 445, lineGap: 3 });
+  doc.font('R').fontSize(15.5).fillColor(GREY).text(`${forLine} ${deliverables(input.vendor, modules).replace(/^c/, 'C')}, under your name, logo and colours.`, M, doc.y + 10, { width: 445, lineGap: 3 });
   const top = Math.max(doc.y + 16, 372);
   for (const [i, [title, value, per]] of ([['One-time purchase', q.oneTime.total, ''], ['Subscription', q.monthly.total, ' / month']] as const).entries()) {
     const x = M + i * 225;
@@ -134,7 +134,7 @@ function prices(doc: PDFKit.PDFDocument, input: ProposalInput, modules: Module[]
   const first = MODULE_NAMES[modules[0]];
   const cards = [
     { eyebrow: 'Option A / One-time purchase', line: q.oneTime, each: 20_000, per: '', notes: ['Source code and ownership are yours', 'Six months of server hosting from go-live', 'Payment milestones and handover agreed in writing'] },
-    { eyebrow: 'Option B / Subscription', line: q.monthly, each: 2_000, per: ' / month', notes: ['Hosting, code and maintenance managed by Shotlin', 'Included for as long as the subscription is active', 'Billing cycle and support terms agreed in writing'] },
+    { eyebrow: 'Option B / Subscription', line: q.monthly, each: PRICE.extraMonthly, per: ' / month', notes: ['Hosting, code and maintenance managed by Shotlin', 'Included for as long as the subscription is active', 'Billing cycle and support terms agreed in writing'] },
   ];
   const top = 146, w = (W - 2 * M - 16) / 2;
   for (const [i, card] of cards.entries()) {
@@ -167,7 +167,7 @@ function prices(doc: PDFKit.PDFDocument, input: ProposalInput, modules: Module[]
   }
   doc.roundedRect(M, 410, W - 2 * M, 60, 10).fill(TINT);
   doc.font('B').fontSize(11.5).fillColor(BLUE).text('Included in both options', M + 15, 420);
-  doc.font('R').fontSize(11.5).fillColor(NAVY).text('Customer app (Android and iPhone), website, vendor app, rider app, admin dashboard and POS billing (free). More modules can be added later at the extra-module price.', M + 15, 437, { width: W - 2 * M - 30 });
+  doc.font('R').fontSize(11.5).fillColor(NAVY).text(`${deliverables(input.vendor, modules).replace(/^c/, 'C')}. More modules can be added later at the extra-module price.`, M + 15, 437, { width: W - 2 * M - 30 });
 }
 
 // The full proposal PDF.
@@ -194,7 +194,8 @@ export async function renderProposal(input: ProposalInput): Promise<Buffer> {
   out.setTitle(`Shotlin proposal for ${clean(input.client, 60)}`);
   out.setAuthor('Shotlin');
   // Each source is copied in one call, so shared images (the logo) are stored once.
-  const want: StaticPage[] = ['ecosystem', ...modules, 'vendor', 'rider-admin', 'pos'];
+  // A single vendor has no vendor app, so its page is left out.
+  const want: StaticPage[] = ['ecosystem', ...modules, ...(input.vendor === 'multi' ? (['vendor'] as StaticPage[]) : []), 'rider-admin', 'pos'];
   const tail: StaticPage[] = ['hosting', 'fees', 'next'];
   const fixedPages = await out.copyPages(fixed, [...want, ...tail].map((name) => STATIC.indexOf(name)));
   const drawnPages = await out.copyPages(drawn, drawn.getPageIndices());

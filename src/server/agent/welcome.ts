@@ -20,10 +20,10 @@ export const texts = {
 • Grocery  • Food (Zomato jaisa)  • Shop (e-commerce)
 • Services (Urban Company jaisa)  • Medical  • Rides (Rapido jaisa)
 
-*Milega:* Customer app (Android + iPhone), Vendor app (billing + khata free), Rider app, Website, Admin dashboard, POS billing (free)
+*Milega:* Customer app (Android + iPhone), Website, Admin dashboard, POS billing (free), Delivery app. Multi vendor mein har dukaan ka Vendor app bhi
 
 *1) Monthly plan* (kiraye jaisa)
-• ₹5,000 per month (single ya multi vendor), har extra module +₹2,000
+• ₹5,000 per month (single ya multi vendor), har extra module +₹1,500
 • Code aur server hum sambhalte hain
 
 *2) One time* (khareedne jaisa)
@@ -57,10 +57,10 @@ Sir, aap kis city se hain, business kya hai, aur single vendor (ek dukaan) chahi
 • Grocery  • Food (like Zomato)  • Shop (e-commerce)
 • Services (like Urban Company)  • Medical  • Rides (like Rapido)
 
-*You get:* Customer app (Android + iPhone), Vendor app (billing + khata book free), Rider app, Website, Admin dashboard, POS billing (free)
+*You get:* Customer app (Android + iPhone), Website, Admin dashboard, POS billing (free), Delivery app. Multi vendor also gets a Vendor app for every shop
 
 *1) Monthly plan* (like renting)
-• ₹5,000 per month (single or multi vendor), each extra module +₹2,000
+• ₹5,000 per month (single or multi vendor), each extra module +₹1,500
 • We maintain the code and the server
 
 *2) One time* (like buying)
@@ -94,10 +94,10 @@ Sir, which city are you in, what is your business, and do you need single vendor
 • Grocery  • Food (Zomato র মতো)  • Shop (e-commerce)
 • Services (Urban Company র মতো)  • Medical  • Rides (Rapido র মতো)
 
-*পাবেন:* Customer app (Android + iPhone), Vendor app (billing + খাতা ফ্রি), Rider app, Website, Admin dashboard, POS billing (ফ্রি)
+*পাবেন:* Customer app (Android + iPhone), Website, Admin dashboard, POS billing (ফ্রি), Delivery app। Multi vendor এ প্রতিটা দোকানের Vendor app ও
 
 *1) Monthly plan* (ভাড়ার মতো)
-• ₹5,000 প্রতি মাসে (single বা multi vendor), প্রতিটা extra module +₹2,000
+• ₹5,000 প্রতি মাসে (single বা multi vendor), প্রতিটা extra module +₹1,500
 • Code আর server আমরা দেখি
 
 *2) One time* (কেনার মতো)

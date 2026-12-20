@@ -190,7 +190,7 @@ const start = async () => {
   // Catches anything the queue missed: a pause that ended, a restart, a lost webhook job.
   const { sweepUnanswered } = await import('../server/agent/sweep');
   const { followUpSilent } = await import('../server/agent/followup');
-  const { remindMeetings } = await import('../server/agent/meetings');
+  const { remindMeetings, callMeetingsNow } = await import('../server/agent/meetings');
   const { nudgeSilent } = await import('../server/agent/nudge');
   let nudging = false;
   const nudgeTimer = setInterval(() => {
@@ -206,6 +206,8 @@ const start = async () => {
     reminding = true;
     void remindMeetings()
       .catch((error) => console.error('[agent] meeting reminder failed', error))
+      .then(() => callMeetingsNow())
+      .catch((error) => console.error('[agent] meeting call failed', error))
       .finally(() => { reminding = false; });
   }, 30_000);
   let sweeping = false;

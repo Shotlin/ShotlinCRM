@@ -7,6 +7,8 @@ import { sendManualMessage } from '../services/messages/send';
 import { notifyWorkspace } from '../services/push';
 import { adminPhones, briefFounders, ringForLead } from './alert';
 import { handleCallWish } from '../voice/callback';
+import { CALL_TAG, callLead, founderTask } from './founder-actions';
+import { grantedCall } from './call-wish';
 import { asksToPay } from '../payments/asks';
 import { sendClosingPayment, sendPaymentRequest } from '../payments/send';
 import { closesDeal } from '../payments/close';
@@ -28,6 +30,7 @@ import { language, welcomeFor } from './welcome';
 import type { ExtraFields } from './brain';
 import { customFrom, modulesFrom, proposalMessage, type ProposalSpec } from '../proposals/spec';
 import { PENDING_TAG, latestProposal, makeProposal, proposalLink } from '../proposals/send';
+import { makeAgreement, missingFor, type AgreementSpec } from '../agreements/send';
 import { INTRO_TAG, introWelcome } from './intro-text';
 
 // Said when no good answer can be written, so nobody is left without a reply.
@@ -41,6 +44,12 @@ const proposalFields: ExtraFields = {
   proposalVendor: { type: 'string', enum: ['single', 'multi', 'unknown'] },
   proposalBusiness: { type: 'string' },
   proposalCustom: { type: 'string' },
+  agreement: { type: 'string', enum: ['none', 'ask', 'send'] },
+  agreementPlan: { type: 'string', enum: ['monthly', 'onetime', 'unknown'] },
+  agreementBusiness: { type: 'string' },
+  agreementSignatory: { type: 'string' },
+  agreementAddress: { type: 'string' },
+  agreementGstin: { type: 'string' },
 };
 
 // Tells the founders a proposal went out. Their chat may be closed; then the CRM still has it.
@@ -152,6 +161,10 @@ export async function runAgent(job: AgentJob) {
     return;
   }
 
+  // A founder asked to call them while the chat was closed: now that they wrote, the call request goes.
+  if (!stop && sendsTo(mode, lead.phone) && lead.tags.includes(CALL_TAG) && newest?.kind === 'text' && !grantedCall(newest.body) && !/^\[Call permission/.test(newest.body)) {
+    await callLead(job.workspaceId, lead, (await founderTask(lead.id)) ?? '', `wish:${job.messageId}`).catch((error) => console.warn('[agent] founder call request failed', error instanceof Error ? error.message : error));
+  }
   // "Call me" or a tapped call permission: the AI calling agent takes it from here.
   if (!stop && sendsTo(mode, lead.phone) && newest?.kind === 'text' && (await handleCallWish(job.workspaceId, lead, newest.body, job.messageId).catch(() => false))) {
     await db.insert(agentRuns).values({ id: randomUUID(), workspaceId: job.workspaceId, leadId: lead.id, messageId: job.messageId, mode, status: 'sent', question: newest.body.slice(0, 500), reason: 'call requested', source: 'ready' }).onConflictDoNothing();
@@ -192,7 +205,9 @@ export async function runAgent(job: AgentJob) {
   // Someone who asks for a shop app also gets the client showcase, once, just above the reply.
   const showcase = !ready && asksForShop(unanswered) && !stopChasing(unanswered) && !turns.some((turn) => turn.text.includes('dealkr.com/home'));
   const showNote = showcase ? ' The Dealkr showcase with its links and demo login is sent just above your reply: point to it in one line and paste no Dealkr link yourself.' : '';
-  const task = priceNote + showNote + ' ' + base + callRules(turns, isDeferral(unanswered), wantsTalk) + callDone(call?.outcome, call?.outcomeAt, call?.outcomeNote ?? '', call?.proposal);
+  const asked_by_founder = await founderTask(lead.id);
+  const founderNote = asked_by_founder ? ` Your founder asked for this chat: "${asked_by_founder}". Follow it: ask the customer for anything still unknown yourself.${/proposal/i.test(asked_by_founder) ? ' When modules and single or multi vendor are known, set proposal "send" without asking again.' : ''}` : '';
+  const task = founderNote + priceNote + showNote + ' ' + base + callRules(turns, isDeferral(unanswered), wantsTalk) + callDone(call?.outcome, call?.outcomeAt, call?.outcomeNote ?? '', call?.proposal);
   const ask = (model?: string) => askClaude(name, turns, task, undefined, model, undefined, proposalFields).catch(() => askClaude(name, turns, task, undefined, model, undefined, proposalFields));
   let decision: Decision = ready ?? cached ?? (await ask().catch((error: Error) => holding(`AI failed: ${error.message.slice(0, 120)}`)));
   let blocked = checkReply(decision.reply, allowed) ?? (decision.followUp ? checkReply(decision.followUp) : null);
@@ -217,7 +232,7 @@ export async function runAgent(job: AgentJob) {
   if (wantsSend && !ready && !cached && decision.model !== 'none' && decision.proposal === 'send') {
     const before = await latestProposal(job.workspaceId, lead.id);
     const ours = [...turns].reverse().find((turn) => turn.from === 'shotlin')?.text ?? '';
-    const asked = /proposal|quotation|\bquote\b|prastav|প্রস্তাব|प्रस्ताव/i.test(unanswered) || (/proposal/i.test(ours) && /[?？]/.test(ours));
+    const asked = /proposal|quotation|\bquote\b|prastav|প্রস্তাব|प्रस्ताव/i.test(unanswered) || (/proposal/i.test(ours) && /[?？]/.test(ours)) || /proposal/i.test(asked_by_founder ?? '');
     const modules = modulesFrom(String(decision.proposalModules ?? ''));
     const vendor = decision.proposalVendor === 'single' || decision.proposalVendor === 'multi' ? decision.proposalVendor : before?.spec.vendor;
     const custom = customFrom(String(decision.proposalCustom ?? ''));
@@ -232,6 +247,33 @@ export async function runAgent(job: AgentJob) {
       } catch (error) {
         console.error('[agent] proposal failed', error);
         decision = holding(`proposal failed: ${error instanceof Error ? error.message.slice(0, 100) : 'unknown'}`);
+      }
+    }
+  }
+  // The agreement goes when every detail is known and they agreed to go ahead (or a founder asked for it).
+  let agreementUrl = '';
+  if (wantsSend && !ready && !cached && decision.model !== 'none' && decision.agreement === 'send' && !proposalUrl) {
+    const known = await latestProposal(job.workspaceId, lead.id);
+    const ours = [...turns].reverse().find((turn) => turn.from === 'shotlin')?.text ?? '';
+    const agreed = /agreement|aggrement|agrement|contract|start|go ahead|confirm|final|haan|ha\b|yes|ok|done|theek|thik|chalo|bhejo|send/i.test(unanswered) && (/agreement/i.test(ours) || /agreement/i.test(unanswered)) || /agreement/i.test(asked_by_founder ?? '');
+    const modules = modulesFrom(String(decision.proposalModules ?? ''));
+    const vendorSaid = decision.proposalVendor === 'single' || decision.proposalVendor === 'multi' ? decision.proposalVendor : undefined;
+    const spec: Partial<AgreementSpec> = {
+      plan: decision.agreementPlan === 'monthly' || decision.agreementPlan === 'onetime' ? decision.agreementPlan : undefined,
+      vendor: vendorSaid ?? known?.spec.vendor,
+      modules: modules.length ? modules : known?.spec.modules ?? [],
+      custom: customFrom(String(decision.proposalCustom ?? '')).length ? customFrom(String(decision.proposalCustom ?? '')) : known?.spec.custom ?? [],
+      business: String(decision.agreementBusiness ?? ''), signatory: String(decision.agreementSignatory ?? ''), address: String(decision.agreementAddress ?? ''), gstin: String(decision.agreementGstin ?? ''),
+    };
+    if (agreed && !missingFor(spec).length) {
+      try {
+        const made = await makeAgreement(job.workspaceId, lead, spec as AgreementSpec, tongue);
+        decision.followUp = made.message;
+        agreementUrl = made.url;
+        if (!decision.reply.trim()) { decision.reply = made.message; decision.followUp = undefined; }
+      } catch (error) {
+        console.error('[agent] agreement failed', error);
+        decision = holding(`agreement failed: ${error instanceof Error ? error.message.slice(0, 100) : 'unknown'}`);
       }
     }
   }
@@ -261,6 +303,7 @@ export async function runAgent(job: AgentJob) {
           await sendManualMessage({ workspaceId: job.workspaceId, leadId: lead.id, body: proposalMessage({ ...pending.spec, client: lead.name }, proposalUrl, tongue), clientIdempotencyKey: `agent:${job.messageId}:proposal` });
         }
       }
+      if (agreementUrl) await tellFounders(job.workspaceId, `📝 Agreement sent to ${lead.name} (${lead.phone}).\nWhen they sign, countersign it in the CRM (Deals). The payment request goes to them automatically.\nTheir link: ${agreementUrl}`, `agent:alert:agreement:${job.messageId}`);
       if (proposalUrl) await tellFounders(job.workspaceId, `📄 Proposal sent to ${lead.name} (${lead.phone}).\nCRM: https://crm.shotlin.in/inbox?leadId=${lead.id}\nTheir link: ${proposalUrl}`, `agent:alert:proposal:${job.messageId}`);
     } catch (error) {
       status = 'failed';
@@ -324,7 +367,11 @@ export async function runAgent(job: AgentJob) {
     const said = rows.filter((row) => row.direction === 'inbound').reverse().map((row) => (row.kind === 'text' ? row.body : `[${row.kind}]`));
     await briefFounders({ workspaceId: job.workspaceId, leadId: lead.id, name: lead.name, phone: lead.phone, kind, need: decision.brief || said.join(' / '), lastMessages: said, replied: decision.reply, time });
     // Rings once per lead. A call fixed for a later time is rung by the meeting reminder instead.
-    if (hot && !at && !lead.tags.includes('ai:ready')) await ringForLead(job.workspaceId, lead.phone);
+    // They want to talk: the AI calls them (or asks WhatsApp's permission first). Founders are rung only if AI calling is off.
+    if (hot && !at && !lead.tags.includes('ai:ready')) {
+      if ((process.env.AGENT_VOICE ?? 'off') === 'on') await callLead(job.workspaceId, lead, 'They want to talk before going ahead.', `hot:${job.messageId}`).catch(() => ringForLead(job.workspaceId, lead.phone));
+      else await ringForLead(job.workspaceId, lead.phone);
+    }
     await notifyWorkspace(job.workspaceId, { title: `${lead.name}: wants to talk`, body: `${lead.phone} ${time}`.trim(), url: '/inbox', tag: `agent-${lead.id}` });
   }
 }

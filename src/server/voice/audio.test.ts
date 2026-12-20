@@ -53,3 +53,11 @@ describe('call audio', () => {
     expect(takeSentences('₹3,000 per month.').sentences).toEqual(['₹3,000 per month.']);
   });
 });
+
+it('streams long clauses without dropping the prefix or breaking digits', () => {
+  expect(takeSentences('Your price is ₹5,000.')).toEqual({ sentences: [], rest: 'Your price is ₹5,000.' });
+  expect(takeSentences('Your price is ₹5,000.50. Next').sentences).toEqual(['Your price is ₹5,000.50.']);
+  const first = 'आपकी दुकान के orders सीधे dashboard में आएँगे,';
+  expect(takeSentences(first + ' उसके बाद')).toEqual({ sentences: [first], rest: ' उसके बाद' });
+  expect(takeSentences('[slow. smile] Hi!').sentences).toEqual(['[slow. smile] Hi!']);
+});
