@@ -1,0 +1,1121 @@
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+SHOTLIN
+DIGITAL PRODUCT STUDIO
+
+PROJECT DEVELOPMENT AGREEMENT
+LNDRY CARE TECHNOLOGY PVT. LTD.
+Phase 1 — Marketplace MVP | Version 3.0
+
+DEVELOPER
+
+CLIENT
+
+Shotlin Digital Product Studio
+
+LNDRY Care Technology Pvt. Ltd.
+
+Ground Floor, Old No. 39374, Holding
+379/NBanipur Palpara Ward 13, S.N. Dey
+RoadHabra, North 24 ParganasWest Bengal —
+743233
+
+Registered Address:
+________________________________City:
+________________ State:
+________________PIN: ________________
+
+GSTIN: 19HATPM4170H1Z1
+
+GSTIN: ________________________________
+
+Proprietor: Sayan Mondal
+
+Authorized Representative: Anmol Kumar,
+Founder & CEO
+
+Agreement Date / Kickoff Date: 15 June 2026
+
+Version: 2.0 — Updated per Client's Scope
+Confirmation Email dated June 2026
+
+Total Project Value: Rs. 50,000 + 18% GST =
+
+Est. Delivery: ~45 Working Days from Project
+Kickoff
+
+Rs. 59,000
+Prior NDA: Executed between parties prior to this
+Agreement
+
+Type: Phase 1 MVP — Fixed Price, Fixed Scope
+
+IMPORTANT: This is Version 2.0 of the Agreement, updated to reflect the Client's scope confirmation and requests
+communicated via email dated June 2026. This document supersedes Version 1.0 in its entirety. Both parties must execute this
+version for the Agreement to be valid.
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+1. PARTIES
+This Project Development Agreement ("Agreement") is made between:
+Developer: Shotlin Digital Product Studio, a proprietorship firm registered under MSME/Udyam, having its
+principal place of business at Ground Floor, Old No. 39374, Holding 379/N, Banipur Palpara Ward 13, S.N.
+Dey Road, Habra, North Twenty Four Parganas, West Bengal — 743233, India. GSTIN: 19HATPM4170H1Z1.
+Proprietor: Sayan Mondal. Hereinafter referred to as "Developer" or "Shotlin".
+Client: LNDRY Care Technology Pvt. Ltd., a company incorporated under the Companies Act, 2013, India,
+represented by Anmol Kumar (Founder & CEO). Hereinafter referred to as "Client" or "LNDRY".
+2. RECITALS AND BACKGROUND
+A. The Client operates LNDRY, a laundry marketplace connecting customers with verified laundry service
+partners, currently operating across 12+ cities in India.
+B. The parties previously executed a Non-Disclosure Agreement ("Prior NDA") and the Developer submitted
+a Digital Ecosystem Development Proposal ("Proposal") to the Client.
+C. Following internal review, the Client has confirmed a Phase 1 MVP scope via email dated June 2026,
+requesting a lean but operationally complete marketplace launch within 30 working days, with certain
+advanced features (including the Developer's Proprietary Innovation Features) deferred to Phase 2.
+D. The Client's email dated June 2026 identified the Digital Wardrobe Vault, LNDRY Score, Eco Impact
+Dashboard, Garment QR Chain of Custody, Damage Protect, and Smart Subscription Intelligence as Phase 2
+features. The Client has also confirmed its freedom to build any business features through any future vendor
+or internal team. Both parties acknowledge that the Developer's specific IP protection applies to delivered
+code, design files, and specific feature branding — not to general business concepts or functionality
+categories.
+E. This Agreement (Version 3.0 — Final Execution Copy) reflects the mutually agreed Phase 1 MVP scope,
+the Client's specific infrastructure and ownership requests, and the Developer's legitimate commercial and IP
+protections, incorporating all revisions requested by the Client through Version 3.0.
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+3. PHASE 1 MVP — SCOPE OF WORK
+The Developer shall design, develop, test, and deploy the LNDRY Phase 1 Marketplace MVP as detailed
+below and in Annexure A. The scope is frozen upon project kickoff confirmation. Post-kickoff additions are
+billable Change Requests under Clause 14.
+3.1 Customer App (Android & iOS — Flutter)
+•​ OTP-based user login and authentication
+•​ Location detection (GPS) and address management (add/edit/save addresses)
+•​ Service selection: Wash & Fold, Wash & Iron, Dry Cleaning, Shoe Care, and other active services
+•​ Pickup scheduling with 60-minute time-window slots
+•​ Radius-based vendor matching: system assigns nearest available vendor within 6 km of customer
+location
+•​ Real-time order tracking: Scheduled → Picked Up → At Partner → Processing → Out for Delivery →
+Delivered
+•​ Online payment via Razorpay: UPI, debit/credit cards, net banking, wallet
+•​ Order history with service details, timestamps, and assigned vendor
+•​ Post-delivery ratings and reviews for each order
+3.2 Vendor Partner App (Android & iOS — Flutter)
+•​ OTP-based vendor login and profile access
+•​ Incoming order notifications with customer details, service type, weight, and pickup slot
+•​ Order Accept / Reject with configurable auto-reject if no response within defined window
+•​ Order status updates: Received → Washing → Drying → Ironing → Packed → Out for Delivery →
+Delivered
+•​ Capacity management: set daily order limits and availability slots; auto-stop routing when full
+•​ Vendor performance metrics dashboard: Acceptance Rate, Completion Rate, Average Delivery Time,
+Customer Ratings
+•​ Revenue summary: daily, weekly, and monthly earnings with per-order breakdown
+3.3 Admin Operations Dashboard (React Web)
+•​ Vendor onboarding: application review, approval, activation, and deactivation
+•​ Vendor management: profile, zone coverage, capacity, performance scorecard
+•​ Customer management: profiles, order history, account status
+•​ Order management: live order view, status tracking, manual override, exception queue
+•​ Basic analytics and reports: order volume, GMV by period, vendor performance, customer activity
+3.4 Website (Next.js 14)
+•​ Marketing landing page with service overview and App Store / Play Store links
+•​ Customer booking flow: address → service → slot selection → payment
+•​ Partner onboarding form with document upload and admin review integration
+•​ Waitlist / lead collection form for cities pending launch
+4. MANDATORY MARKETPLACE FEATURES — PHASE 1
+The following marketplace-critical features are included in Phase 1 MVP at no additional cost:
+Feature
+
+Technical Specification
+
+Dependency
+
+Radius-Based Vendor
+Matching
+
+On order placement, system queries
+active vendors within 6 km of customer's
+confirmed address using geospatial
+
+Client must ensure vendor
+addresses are accurately
+provided during onboarding.
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+lookup (PostGIS or equivalent). Assigns
+nearest available vendor with open
+capacity. Falls back to wider radius if no
+vendor available within 6 km.
+
+Matching accuracy depends
+on data quality.
+
+Vendor Capacity
+Management
+
+Vendors set daily order limit and per-slot
+availability in Vendor App. System
+auto-closes vendor's slot when capacity
+is reached. Admin can override from
+dashboard.
+
+Vendor must configure
+capacity via app. No capacity
+configuration = vendor
+treated as unavailable.
+
+Vendor Performance
+Metrics
+
+System tracks and displays: Acceptance
+Rate (% of orders accepted),
+Completion Rate (% of accepted orders
+delivered), Average Delivery Time (hrs),
+Customer Rating (avg. per order).
+Visible to vendors in Vendor App and to
+admin in Dashboard.
+
+Metrics computed from order
+data. Minimum 10 completed
+orders required for accurate
+scoring.
+
+5. PHASE 2 FEATURES, DEVELOPER IP, AND CLIENT'S FREEDOM TO BUILD
+5.1 Client's Full and Unrestricted Freedom to Build. The Client retains full, unrestricted, and perpetual
+rights to independently build, commission, develop, or operate any business features, workflows, subscription
+models, QR-based tracking systems, analytics platforms, loyalty programs, wardrobe management features,
+customer experience concepts, or any other business functionality — whether through its own internal
+development team, any third-party vendor, or any future technology partner — without any obligation to inform
+or seek approval from the Developer. This Agreement shall not be construed, directly or indirectly, as
+restricting the Client's freedom to develop or commission any product functionality of any kind, at any time, for
+its own business.
+5.2 Developer's Specific IP — Code, Design, and Branding. Notwithstanding Clause 5.1, the Developer
+retains exclusive intellectual property rights over the specific implementations independently conceived and
+delivered by the Developer, specifically: (a) the source code, design files, and UI/UX developed by the
+Developer under this Agreement; (b) the specific branding and naming of features independently conceived
+by the Developer, including 'Digital Wardrobe Vault', 'LNDRY Score', 'Damage Protect', and 'Garment QR
+Chain of Custody' as named concepts; and (c) Shotlin's internal reusable libraries, frameworks, and
+development tools. The Client may build conceptually similar or functionally equivalent features for its
+business using its own means — but may not directly copy, reproduce, or re-deploy the Developer's specific
+code implementations, design files, or use the above named branding without a separate written licence.
+5.3 Phase 2 Acknowledgment. The Client's email dated June 2026 explicitly identified Digital Wardrobe
+Vault, LNDRY Score, Eco Impact Dashboard, QR Garment Chain of Custody, Damage Protect, and Smart
+Subscription Intelligence as features to be developed in Phase 2. This written communication constitutes the
+Client's acknowledgment that these features were independently conceived by the Developer and presented
+in the Proposal.
+5.4 Prior NDA and Independent Innovation. The Proprietary Innovation Features were independently
+conceived by the Developer from the Developer's own creative and technical expertise. They are not Client
+confidential information under the Prior NDA. The Prior NDA does not restrict the Developer from using,
+licensing, or deploying these features in other commercial contexts.
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+6. GITHUB REPOSITORY — OWNERSHIP, ACCESS, AND PROTOCOL
+6.1 Repository Creation. Agreeing to the Client's request, the Developer shall create the project repository
+under a LNDRY-owned GitHub organisation or account. The Client shall set up the GitHub organisation and
+provide the Developer with Owner/Admin access before kickoff. Failure to provide access within 3 working
+days of kickoff may delay the project timeline.
+6.2 Developer's Access During Development. The Developer shall maintain Owner or Admin-level access
+to the repository throughout the development period and for 90 days post final delivery. The Client shall not:
+(a) revoke, restrict, or downgrade the Developer's access during active development; (b) delete, archive,
+force-push to, or merge into the main branch without Developer approval; or (c) introduce conflicting code or
+dependencies to the repository. Any breach of this clause shall pause the project timeline with no liability to
+the Developer, and may require re-scoping and additional cost to rectify conflicts.
+6.3 Deployment Discipline. No production deployment shall be initiated from the repository without the
+Developer's explicit written approval during the active development period. The Developer is not responsible
+for any system instability, data loss, or service disruption resulting from unauthorized deployments or
+repository modifications made by the Client or any third party during the development period.
+6.4 Developer Access Post-Handover. Developer access during the 8-month support period shall be
+limited to support, bug fixing, and maintenance activities only. The Developer shall not introduce new
+features, redesign elements, or alter the codebase beyond the scope of agreed bug fixes during this period.
+Upon completion of the support period, LNDRY may revoke or modify repository and infrastructure access at
+its sole discretion. The Developer shall ensure orderly offboarding of its access credentials upon formal
+written request from the Client at the conclusion of the support period.
+6.5 Developer Liability Limitation. The Developer is not responsible for: (a) code quality issues arising
+from third-party contributions to the repository; (b) security vulnerabilities introduced after the Developer's final
+handover commit; or (c) any damage arising from the Client's misconfiguration of repository settings, branch
+protection rules, or CI/CD pipelines.
+7. INFRASTRUCTURE ACCOUNTS — OWNERSHIP, ACCESS, AND BILLING
+7.1 Client Account Ownership. Agreeing to the Client's request, all third-party service accounts shall be
+created and owned by the Client, including but not limited to: domain registration, hosting / cloud server,
+Supabase, Firebase project, Razorpay merchant account, Google Maps Platform (Google Cloud billing),
+Cloudflare R2, and MSG91 / SMS gateway. The Client shall be the billing owner of all such accounts.
+7.2 Developer Access During Development. The Client shall provide the Developer with sufficient
+developer, admin, or service-account-level access to all required platforms for the duration of the project.
+Required access must be provided within 3 working days of kickoff. Delay in providing access is a Client-side
+delay and shall extend the project timeline accordingly without liability to the Developer.
+7.3 Access Revocation During Development. The Client shall not revoke, restrict, or modify the
+Developer's access to any project-critical platform during active development. Unauthorized revocation of
+access shall be treated as a project pause event. The Developer reserves the right to halt all work until
+access is restored, and the Client shall bear any timeline extensions or additional costs arising from such
+revocation.
+7.4 Financial Responsibility. All subscription fees, usage charges, per-transaction fees, API charges,
+storage costs, and infrastructure running costs are the sole financial responsibility of the Client. The
+Developer's project fee does not include any third-party service costs. The Developer is not responsible for
+service disruptions caused by the Client's failure to maintain active billing on any platform.
+7.5 Credentials Security. The Developer shall treat all credentials shared by the Client as confidential.
+Post-handover, the Client must rotate all credentials (API keys, passwords, service accounts) provided to the
+Developer as a standard security practice. The Developer shall not be liable for any security incidents arising
+from the Client's failure to rotate credentials after handover.
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+8. SOURCE CODE OWNERSHIP AND TRANSFER
+8.1 Code Transfer on Full Payment. Upon receipt of Milestone 3 payment in full and issuance of mutual
+Acceptance Confirmation under Clause 10, the Client shall receive full ownership of all LNDRY-specific
+custom code developed under this Agreement, including: Flutter app source code for Customer App and
+Vendor App; React/Next.js source code for Admin Dashboard and Website; NestJS/Node.js backend API
+code specific to this project; and database schema, migration files, and API documentation.
+8.2 What Does NOT Transfer. The following shall NOT transfer to the Client under any circumstance: (a)
+the Developer's reusable component libraries, internal frameworks, boilerplate code, and development
+templates; (b) the Proprietary Innovation Features as defined in Clause 5.2, even if any portion is deployed in
+Phase 1; (c) any code, component, or system developed by the Developer for other clients or for general
+commercial use; and (d) the Developer's general-purpose utilities, tooling, and build scripts.
+8.3 Conditional Transfer. Source code transfer is strictly conditional on: (a) full and final payment of all
+milestone amounts including any outstanding invoices; (b) issuance of all applicable TDS certificates by the
+Client; and (c) written Acceptance Confirmation from the Client under Clause 10. The Developer may withhold
+code transfer if any of these conditions are unmet.
+8.4 Interim Repository Access. The Client's access to the LNDRY GitHub repository during development
+(as provided under Clause 6) does not constitute a code transfer. Repository access during development is a
+collaboration arrangement only and confers no ownership rights until the conditions in Clause 8.3 are fully
+met.
+8.5 Client's Rights Post-Transfer. Upon full payment and source code transfer, the Client shall have the
+right to: (a) modify, extend, customise, and redeploy the platform for its own operational needs; (b) deploy and
+operate the platform across all LNDRY-owned entities, wholly-owned subsidiaries, and franchise partners
+operating under the LNDRY brand or any LNDRY-controlled entity; (c) commercialize and grow its laundry
+marketplace business using the platform in any form; and (d) expand into, operate in, franchise across, or
+enter any new markets, geographies, or jurisdictions at its sole discretion. The only restriction that applies
+post-transfer is that the Client shall not resell, license, or sublicense the source code as a standalone
+software product to unrelated third-party businesses that are not LNDRY-affiliated entities — i.e., the Client
+may not white-label the codebase and sell it as software to an entirely separate business. All other
+commercial and geographic use of the platform is fully permitted without restriction.
+9. PAYMENT STRUCTURE, GST, AND MILESTONE CONDITIONS
+Particulars
+
+Amount
+
+Notes
+
+Base Project Value
+
+Rs. 50,000
+
+Phase 1 MVP — All 4 deliverables, fixed
+price
+
+GST @ 18%
+
+Rs. 9,000
+
+Applicable tax | Shotlin GSTIN:
+19HATPM4170H1Z1
+
+TOTAL PAYABLE
+
+Rs. 59,000
+
+Fixed. No hidden charges.
+
+9.1 Milestone Schedule
+Milestone
+
+%
+
+Amount
+
+Trigger
+
+What Is Released
+
+Milestone 1
+— Kickoff
+
+22%
+
+Rs. 12,980
+
+Signed Agreement +
+Client brief confirmation
+in writing
+
+Project initiation, wireframes,
+architecture setup
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+Milestone 2
+— Mid
+Delivery
+
+45%
+
+Rs. 26,550
+
+Customer App (Android
++ iOS) AND Admin
+Dashboard delivered to
+staging & approved by
+Client
+
+Customer App + Admin
+Dashboard — staging delivery.
+Vendor App and Website
+development commences after
+payment.
+
+Milestone 3
+— Final
+
+33%
+
+Rs. 19,470
+
+All 4 deliverables live in
+production +
+Acceptance Criteria
+passed + App Store
+submissions confirmed
+
+Vendor App + Website live.
+Source code transfer and full
+handover. 8-month support
+period commences.
+
+TOTAL
+
+100%
+
+Rs. 59,000
+
+—
+
+All deliverables + source code
++ documentation + 8-month
+support
+
+9.2 Payment Gate — Milestone 2. The Vendor Partner App and Website shall NOT be commenced until
+Milestone 2 payment of Rs. 26,500 is received and cleared. Any delay in Milestone 2 payment will pause
+Vendor App and Website development without liability to the Developer.
+9.3 GST Invoices. Tax-compliant GST invoices shall be issued at each milestone. Client must provide legal
+entity name, GSTIN, and billing address before the first invoice.
+9.4 TDS. If TDS is deducted, Form 16A must be provided within 30 days. Non-provision entitles the
+Developer to withhold final delivery or support until resolved.
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+10. ACCEPTANCE CRITERIA AND DELIVERY PROTOCOL
+10.1 Agreed Acceptance Criteria. As requested by the Client, delivery acceptance for Phase 1 MVP shall
+be validated against the following functional criteria:
+#
+
+Acceptance Criterion
+
+Test Condition
+
+1
+
+Customer places a successful order end-to-end
+
+New user registers, detects location, selects
+service, schedules pickup, and completes
+Razorpay payment in staging environment
+
+2
+
+Vendor accepts / rejects order and processes it
+
+Vendor receives order notification, accepts,
+updates status through all stages to delivery
+
+3
+
+Radius-based vendor matching works correctly
+
+System assigns nearest available vendor
+within 6 km with open capacity; falls back if
+none available
+
+4
+
+Payment flow completes successfully
+
+UPI and card payment processed via
+Razorpay in test mode; receipt generated;
+order status updated
+
+5
+
+Push notifications delivered
+
+Customer and vendor receive FCM push
+notifications at key order status events
+
+6
+
+Admin can manage vendors and orders
+
+Admin can approve/reject vendor, view all
+orders, update order status manually, and
+view basic analytics
+
+7
+
+Production deployment completed
+
+Customer App, Vendor App, Admin
+Dashboard, and Website all accessible in
+production; App Store and Play Store
+submissions initiated
+
+10.2 UAT Protocol and Acceptance Confirmation. Upon staging delivery of each Milestone, the Client
+shall conduct User Acceptance Testing (UAT) and provide either a written Acceptance Confirmation or a
+written Defect Report within 14 working days. Explicit written acceptance is the primary and preferred
+mode of confirmation. On Day 10, the Developer shall send a written reminder to the Client if no response has
+been received. If no written Acceptance Confirmation and no written Defect Report is received within 14
+working days from the date of staging delivery, the milestone shall be deemed accepted and the
+corresponding payment shall become immediately due. The Client may request a single written extension of
+up to 5 additional working days per milestone, provided the extension request is made before Day 14 and
+includes a specific written reason. UAT shall be conducted in the Developer-provided staging environment
+only.
+10.3 Defect Resolution. Defects reported during UAT that fall within the agreed Acceptance Criteria (Clause
+10.1) shall be resolved by the Developer within 5 working days at no additional charge. Issues that go beyond
+the Acceptance Criteria or the agreed scope (Clause 3 and Annexure A) are billable Change Requests.
+10.4 Developer Not Liable for Post-Testing Issues. The Developer is not liable for defects,
+inconsistencies, or failures introduced to the Platform after the Client's written Acceptance Confirmation,
+including those caused by: (a) client-side configuration changes; (b) third-party API updates or deprecations;
+(c) unauthorized repository modifications; or (d) traffic volumes exceeding the agreed test scope.
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+11. DEVELOPMENT PHASES AND TIMELINE
+Estimated project duration: 45 working days (approximately 6 weeks) from confirmed kickoff. Timeline
+extensions shall apply for Client-side delays, scope changes, or third-party service unavailability.
+Phase
+
+Work
+
+Duration
+
+Trigger
+
+Phase
+1
+
+Requirement lock, wireframes,
+architecture, account setup
+confirmation
+
+Days 1–2
+
+On Kickoff (Milestone 1 payment
+received)
+
+Phase
+2
+
+UI/UX Design — Mobile + Web
+
+Days 3–5
+
+—
+
+Phase
+3
+
+Backend API, database, auth,
+Razorpay, Maps, geospatial
+matching engine
+
+Days 6–10
+
+—
+
+Phase
+4
+
+Customer App development (Flutter
+— Android + iOS)
+
+Days 11–17
+
+—
+
+Phase
+5
+
+Admin Dashboard development
+(React)
+
+Days 18–20
+
+MILESTONE 2 payment
+triggered after Phase 4+5
+staging delivery
+
+Phase
+6
+
+Vendor Partner App development
+(Flutter — Android + iOS)
+
+Days 21–25
+
+Commences after Milestone 2
+payment received
+
+Phase
+7
+
+Website Revamp (Next.js 14)
+
+Days 26–33
+
+—
+
+Phase
+8
+
+Full QA, UAT support, bug fixes, and
+App Store submission
+
+Days 34–42
+
+—
+
+Phase
+9
+
+Production deployment, final
+handover, source code transfer
+
+Day 45
+
+MILESTONE 3 — Final payment
+triggered on Acceptance
+Confirmation
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+12. POST-LAUNCH SUPPORT — 8 MONTHS (AS AGREED ON CALL)
+12.1 Support Period. As confirmed verbally on a call between the Client (Anmol Kumar) and the
+Developer's representative (Souvik), and hereby recorded as a binding commitment in this Agreement,
+post-launch support shall be provided for 8 months (240 calendar days) from the confirmed production
+deployment date. This support is provided at no additional charge, strictly within the scope defined in the table
+below. Any requirement outside this defined scope is a billable Change Request under Clause 14.
+Covered — 8-Month Post-Launch Support
+(Zero Charge)
+
+NOT Covered / Billable
+
+Bug fixes within Phase 1 agreed and accepted
+scope
+
+New features, modules, or screens not in
+Annexure A
+
+Technical issues arising from the Developer's
+own code
+
+Issues arising from third-party API changes,
+deprecations, or policy updates
+
+Performance fixes within tested traffic scope
+
+Performance issues caused by traffic volumes
+exceeding tested scope
+
+App Store resubmission for bugs within agreed
+scope
+
+Server upgrades, hosting plan changes, domain
+renewals
+
+Admin panel usage guidance and operational
+queries
+
+Content updates, data migration, or manual data
+entry
+
+Critical bug SLA: 1 working day
+acknowledgement, 3 days resolution
+
+Client-introduced code changes that cause new
+bugs
+
+12.2 Support SLAs. During the 8-month support period, the Developer commits to the following response
+times: Critical bugs (platform down or payment failure): acknowledgement within 1 working day, resolution
+within 3 working days. Non-critical bugs (functional errors within agreed scope): acknowledgement within
+2 working days, resolution within 5 working days.
+12.3 Scope Boundary. The 8-month support commitment does not constitute 8 months of free
+development. Support covers only bugs and technical issues within the Phase 1 approved and accepted
+scope. New screens, new features, UI redesigns, new integrations, or requirements arising from business
+model changes are billable Change Requests regardless of the support period.
+12.4 After Month 8. After the 8-month support period, ongoing maintenance shall be available under a
+monthly retainer at rates to be mutually agreed in writing. Phase 2 development is subject to a separate
+Project Development Agreement.
+13. APP STORE PUBLISHING
+Responsibility
+
+Client
+
+Shotlin
+
+Google Play Console developer account ($25
+one-time)
+
+Yes
+
+No
+
+Apple Developer Program ($99/year)
+
+Yes
+
+No
+
+Store verification, business documents
+
+Yes
+
+No
+
+App build, signing, packaging
+
+No
+
+Yes
+
+Store listing metadata and submission support
+
+No
+
+Yes
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+App Store review outcomes, approval timelines, and policy decisions are outside the Developer's control. App Store submission
+delays do not constitute project delivery delays by the Developer.
+
+14. CHANGE REQUESTS, REVISIONS, AND SCOPE LOCK
+14.1 Included: Two UAT-phase functional revision rounds; minor UI text changes; bug fixes within accepted
+scope; minor flow corrections.
+14.2 Billable Change Requests: New features, screens, APIs, integrations, or flows not in Annexure A;
+design overhauls after approval; new user roles or panels; Phase 2 features; additional cities or languages.
+14.3 Scope Lock: The Phase 1 MVP scope is locked at kickoff. The Client may not reduce scope after
+kickoff without forfeiting the proportional milestone payment for completed work. All post-kickoff change
+requests must be in writing with agreed cost and timeline impact before implementation.
+15. CLIENT RESPONSIBILITIES — PRE-KICKOFF CHECKLIST
+•​ Final confirmed feature list (from this Agreement's Annexure A)
+•​ Brand assets: logo (vector), color codes, typography
+•​ LNDRY GitHub organisation created + Developer granted Owner/Admin access
+•​ Razorpay merchant account created + Developer granted API key access
+•​ Google Cloud Platform account with Maps API billing enabled + service account key provided
+•​ Firebase project created + Developer granted Owner access
+•​ Supabase project created + Developer granted Admin access
+•​ Cloudflare account + R2 bucket access configured for Developer
+•​ MSG91/SMS gateway account + API credentials provided
+•​ Domain registered and DNS access available to Developer for deployment
+•​ Hosting/server account created with Developer access for deployment
+•​ Google Play Console and Apple Developer accounts created for submission support
+•​ Vendor master data (name, address, GPS coordinates, service types, zones) for radius matching
+Failure to provide required access or data within 3 working days of the relevant project phase shall extend the
+timeline accordingly. Non-response for 30 consecutive working days may mark the project inactive, subject to
+a reactivation fee and revised timeline.
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+16. THIRD-PARTY SERVICES AND INFRASTRUCTURE — DISCLAIMER
+16.1 The Platform depends on independently operated third-party services (Razorpay, Google Maps,
+Firebase, Supabase, Cloudflare R2, MSG91, App Stores). The Developer integrates these services but does
+not control their availability, pricing, terms, or policies.
+16.2 The Developer is not liable for: service outages, pricing changes, API deprecations, App Store policy
+changes, payment gateway failures, geolocation inaccuracies, SMS delivery failures, data loss due to
+third-party storage failures, or any loss arising from third-party service disruption.
+16.3 Vendor matching accuracy depends on the quality, completeness, and accuracy of vendor address and
+GPS coordinate data provided by the Client. The Developer shall not be liable for matching failures, missed
+assignments, or operational disruptions arising from incorrect or incomplete vendor data.
+17. CONFIDENTIALITY, IP, AND PRIOR NDA
+17.1 All project materials, code, designs, business data, and API credentials exchanged under this
+Agreement are confidential. Neither party shall disclose such information to third parties without prior written
+consent.
+17.2 The Prior NDA remains valid with respect to the Client's confidential business information. As
+established in Clause 5.4, it does not restrict the Developer's use of independently conceived innovations.
+17.3 The Client shall not publish defamatory, misleading, or damaging statements about the Developer or the
+Project without first providing a written grievance and allowing 15 working days for the Developer to respond.
+17.4 Portfolio Right: Unless the Client objects in writing within 30 days of final delivery, the Developer may
+reference the Project by name and category in its portfolio, without disclosing Client-confidential financial or
+technical data.
+17.5 IP Warranty and Indemnification by Developer. The Developer warrants that: (a) all code and design
+work specifically written and delivered by the Developer under this Agreement is original work created by the
+Developer or its team; (b) where open-source libraries, frameworks, or third-party components are
+incorporated, such components are used in compliance with their applicable licences (MIT, Apache, BSD, or
+equivalent permissive licences that permit commercial use); and (c) to the Developer's knowledge, the
+delivered code does not infringe any third-party intellectual property rights. In the event that a third-party claim
+of IP infringement arises solely and directly from the Developer's own originally written code — and not from
+any content, data, branding, business logic, or third-party services specified or provided by the Client — the
+Developer shall indemnify LNDRY against direct losses arising from such claim, subject to the aggregate
+liability cap in Clause 18.1. This warranty does not extend to: (i) code or components modified by the Client or
+any third party after handover; (ii) open-source libraries or third-party SDKs not authored by the Developer;
+(iii) IP claims arising from the Client's business operations, content, trademarks, or data; or (iv) claims arising
+from the Client's instructions to the Developer regarding specific features, workflows, or integrations.
+18. LIMITATION OF LIABILITY AND INDEMNIFICATION
+18.1 The Developer's total aggregate liability under this Agreement shall not exceed the total amount actually
+paid by the Client to the Developer.
+18.2 The Developer shall not be liable for: indirect, consequential, or punitive losses; loss of revenue, data, or
+profits; third-party service failures; App Store rejections; security breaches after handover; or losses arising
+from the Client's misuse of the Platform.
+18.3 The Client shall indemnify the Developer against all claims, losses, and legal costs arising from: the
+Client's use or misuse of the Platform; unlawful or infringing content provided by the Client; regulatory
+non-compliance by the Client; unauthorized repository modifications; or third-party claims arising from
+Client-side decisions.
+19. CANCELLATION, REFUND, AND INACTIVITY
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+19.1 No refund applies for: Client-approved UI/UX after approval; features not in Annexure A; client-caused
+delays; change of mind; third-party failures; or App Store review decisions.
+19.2 If a confirmed core deliverable is materially undelivered solely due to the Developer's failure and cannot
+be rectified within 15 working days of written notice, a pro-rata credit may be considered after deducting
+completed work and third-party costs.
+19.3 Client inactivity for 30 consecutive working days marks the project inactive. Reactivation requires a
+written request and may attract a reactivation fee and revised timeline.
+20. SECURITY, POST-HANDOVER, AND NON-SOLICITATION
+20.1 Unless separately contracted, the Developer does not guarantee penetration testing, cybersecurity
+audits, legal compliance certification, or managed security. Post-handover, the Client is solely responsible for
+hosting renewals, backups, credential rotation, and data protection law compliance.
+20.2 Non-Solicitation. The Client shall not directly or indirectly solicit, hire, or engage any Developer
+employee, contractor, or collaborator for 24 months after final delivery. Breach attracts liquidated damages of
+6 months' billing rate of the individual.
+21. FORCE MAJEURE
+Neither party is liable for delay or failure caused by events beyond reasonable control: natural disasters,
+pandemics, government orders, internet outages, cyberattacks, civil unrest, data centre failures, or third-party
+platform outages. The affected party shall notify the other within 5 working days. Obligations resume within a
+reasonable time post-event.
+22. DISPUTE RESOLUTION AND GOVERNING LAW
+22.1 Parties shall first attempt good-faith written negotiation within 15 working days of a formal written
+dispute notice.
+22.2 Unresolved disputes shall be referred to arbitration in Kolkata, West Bengal, India under the Arbitration
+and Conciliation Act, 1996 (as amended). The award shall be final and binding.
+22.3 This Agreement is governed by the laws of India. Courts of Kolkata, West Bengal have exclusive
+jurisdiction.
+23. ENTIRE AGREEMENT
+This Agreement (Version 3.0 — Final Execution Copy), including all Annexures, constitutes the entire
+understanding between the parties and supersedes all prior versions (Version 1.0, Version 2.0, Version 3.0
+drafts), proposals, verbal discussions, and informal communications including email, WhatsApp, and
+call-based agreements except those expressly incorporated herein (including the verbal 8-month support
+commitment per Clause 12.1). No amendment is valid unless in writing and signed by both parties.
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+ANNEXURE A — PHASE 1 MVP SCOPE (FROZEN AT KICKOFF)
+A.1 Customer App (Flutter — Android & iOS)
+•​ OTP login, user registration, profile management
+•​ GPS location detection and full address management (add / edit / save / set default)
+•​ Service selection catalog (active services configured in admin)
+•​ Pickup scheduling with configurable 60-minute time windows
+•​ Automatic radius-based vendor matching (6 km, fallback logic, capacity check)
+•​ Real-time order status tracking with GPS rider view
+•​ Razorpay payment: UPI, debit/credit cards, net banking, wallet
+•​ Order history with full details
+•​ Post-delivery ratings and reviews
+A.2 Vendor Partner App (Flutter — Android & iOS)
+•​ OTP login, vendor profile view
+•​ Incoming order notifications with full customer and order details
+•​ Accept / Reject order with configurable auto-reject timer
+•​ Full order status progression updates (7 stages to delivery)
+•​ Daily capacity and per-slot availability management
+•​ Vendor performance metrics: Acceptance Rate, Completion Rate, Avg. Delivery Time, Rating
+•​ Revenue summary dashboard: daily, weekly, monthly, per-order
+A.3 Admin Dashboard (React Web)
+•​ Vendor onboarding: application review, approve, activate, deactivate
+•​ Vendor management: zone, capacity, performance scorecard
+•​ Customer management: profile, order history, account status
+•​ Order management: live view, manual override, exception queue
+•​ Basic analytics: GMV, order volume, vendor performance, customer activity
+A.4 Website (Next.js 14)
+•​ Marketing landing page with service overview and App Store / Play Store links
+•​ Customer booking flow: address → service → slot → payment (Razorpay integrated)
+•​ Partner onboarding form with document upload and admin review integration
+•​ Waitlist / lead collection form for cities pending launch
+
+ANNEXURE B — PHASE 2 FEATURES (DEFERRED — DEVELOPER IP)
+The following features were confirmed by the Client as Phase 2 items via email dated June 2026. As
+established in Clause 5, the Developer retains IP rights over its specific code implementations, design files,
+and feature branding related to these features. Phase 2 development is subject to a separate written
+agreement between the parties.
+Feature
+Digital Wardrobe Vault
+
+Category
+Engagement /
+Retention
+
+IP Status
+Developer's Proprietary IP — Independently
+conceived by Shotlin
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+LNDRY Score / Wardrobe
+Health Gamification
+
+Engagement
+
+Developer's Proprietary IP — Independently
+conceived by Shotlin
+
+Garment QR Chain of
+Custody (6-Point)
+
+Trust / Quality
+
+Developer's Proprietary IP — Independently
+conceived by Shotlin
+
+Trust / Conversion
+
+Developer's Proprietary IP — Independently
+conceived by Shotlin
+
+Brand / Identity
+
+Developer's Proprietary IP — Independently
+conceived by Shotlin
+
+Smart Subscription
+Intelligence
+
+Revenue /
+Retention
+
+Developer's Proprietary IP — Independently
+conceived by Shotlin
+
+Advanced Analytics &
+Gamification
+
+Operations / UX
+
+Developer's Proprietary IP — Independently
+conceived by Shotlin
+
+Damage Protect — In-App
+Garment Insurance
+Eco Impact Dashboard
+
+ANNEXURE C — PAYMENT SUMMARY
+Milestone
+
+Amount (incl. GST)
+
+Trigger
+
+Milestone 1 — Project
+Kickoff (22%)
+
+Rs. 12,980
+
+Signed Agreement + written brief confirmation
+from Client
+
+Milestone 2 — Mid
+Delivery (45%)
+
+Rs. 26,550
+
+Customer App + Admin Dashboard staging
+delivery & Client written approval
+
+Milestone 3 — Final
+Delivery (33%)
+
+Rs. 19,470
+
+All 4 deliverables in production + Acceptance
+Criteria passed + Client's written Acceptance
+Confirmation
+
+TOTAL
+
+Rs. 59,000
+
+GST @ 18% included. Shotlin GSTIN:
+19HATPM4170H1Z1
+
+ANNEXURE D — EXCLUSIONS FROM PHASE 1 SCOPE
+•​ All Phase 2 features listed in Annexure B
+•​ Multi-language support beyond English
+•​ Third-party API subscription fees, usage charges, and payment gateway transaction fees
+•​ Advanced cybersecurity audits, penetration testing, or GDPR/compliance certifications
+•​ CRM, ERP, inventory management, or payroll modules
+•​ AI-based route optimization as a standalone ML system
+•​ Content writing, SEO execution, or paid advertising management
+•​ B2B hotel/corporate portal or enterprise features
+•​ Google Play Console and Apple Developer account fees
+•​ Any feature or integration not expressly listed in Annexure A of this Agreement
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+SHOTLIN DIGITAL PRODUCT STUDIO | Project Development Agreement — LNDRY Care Technology Pvt. Ltd. | Phase 1 MVP |
+Version 3.0 |
+
+Final Execution Copy
+
+SIGNATURES AND ACCEPTANCE
+By signing below, both parties confirm they have read, understood, and agree to be bound by all 23 clauses
+and all Annexures of this Agreement (Version 3.0 — Final Execution Copy). This Agreement is effective from
+14 June 2026, the Project Kickoff Date.
+FOR CLIENT — LNDRY CARE TECHNOLOGY
+PVT. LTD.
+
+FOR DEVELOPER — SHOTLIN DIGITAL
+PRODUCT STUDIO
+
+Name: Anmol Kumar
+
+Name: Sayan Mondal
+
+Designation: Founder & CEO
+
+Designation: Proprietor
+
+Company: LNDRY Care Technology Pvt. Ltd.
+
+Company: Shotlin Digital Product Studio
+
+GSTIN: ________________________________
+
+GSTIN: 19HATPM4170H1Z1
+
+Address:
+________________________________
+________________________________
+
+Address: Ground Floor, Old No. 39374,
+Holding
+379/N, Banipur Palpara Ward 13,
+S.N. Dey
+Road, Habra — 743233,
+North 24 Parganas,
+West Bengal
+
+Authorized Signature:
+______________________________________
+
+Authorized Signature & Company Seal:
+
+Date: ____________________
+
+Date: 14 June 2026
+
+Company Seal:
+
+M/S. SHOTLIN | Habra, West Bengal —
+743233
+
+This Agreement has been prepared by Shotlin Digital Product Studio exclusively for LNDRY Care Technology Pvt. Ltd. | Version 3.0 | Confidential
+
+Shotlin Digital Product Studio | GSTIN: 19HATPM4170H1Z1 | Habra, West Bengal | Confidential
+
+Page
+
+

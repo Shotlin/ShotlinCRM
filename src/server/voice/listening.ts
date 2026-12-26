@@ -1,4 +1,4 @@
-// Local evidence complements Sarvam's VAD. Keep the audio clock running even in silence.
+// Local evidence uses the provider's submitted audio clock. Wall time still measures latency.
 // RMS is measured on signed 16-bit samples, after removing DC. No automatic gain on room noise.
 export class Foreground {
   private floor = 35;
@@ -38,6 +38,9 @@ export class Foreground {
     // Keep softer consonants at the edges and within words.
     return at - this.lastStrong <= 180 || rms >= threshold * 0.55 ? pcm : new Int16Array(pcm.length);
   }
+
+  // Only a freshly gated silent frame can be omitted. No evidence in it.
+  skipSilence(samples: number) { this.samples -= samples; }
 
   get position() { return this.samples / 16; }
 

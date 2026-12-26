@@ -1,3 +1,5 @@
+import { checkDestination } from '../../agent/restrictions';
+import { containsStorageLink } from '../../services/messages/attachment-links';
 // Sending through the official WhatsApp Business Platform (Cloud API).
 const graph = () => `https://graph.facebook.com/${process.env.META_GRAPH_VERSION ?? 'v23.0'}`;
 
@@ -68,6 +70,10 @@ const phoneNumberId = () => {
 };
 
 async function sendPayload(to: string, body: Record<string, unknown>) {
+  checkDestination(to);
+  if (containsStorageLink(JSON.stringify(body))) {
+    throw new CloudSendError('Private storage links cannot be sent. Use the branded CRM sharing page.');
+  }
   const result = await graphCall(`${phoneNumberId()}/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -84,6 +90,7 @@ export const cloudSendText = (to: string, body: string) =>
 export async function cloudSendMedia(
   to: string,
   media: { buffer: Buffer; mimeType: string; filename?: string; kind: string; caption?: string },
+  preflight: () => Promise<void>,
 ) {
   const form = new FormData();
   form.set('messaging_product', 'whatsapp');
@@ -91,6 +98,7 @@ export async function cloudSendMedia(
   form.set('file', new Blob([new Uint8Array(media.buffer)], { type: media.mimeType }), media.filename ?? 'file');
   const uploaded = await graphCall(`${phoneNumberId()}/media`, { method: 'POST', body: form });
   if (!uploaded.id) throw new CloudSendError('WhatsApp did not accept the file');
+  await preflight();
   const caption = media.caption || undefined;
   if (media.kind === 'image') return sendPayload(to, { type: 'image', image: { id: uploaded.id, caption } });
   if (media.kind === 'video') return sendPayload(to, { type: 'video', video: { id: uploaded.id, caption } });
@@ -115,7 +123,7 @@ export const cloudSendTemplate = (to: string, name: string, language: string, va
   });
 
 // One message with a picture, text and a button that opens a web page. Works inside the 24-hour window.
-export async function cloudSendPayButton(to: string, message: { image: Buffer; body: string; button: string; url: string }) {
+export async function cloudSendPayButton(to: string, message: { image: Buffer; body: string; button: string; url: string }, preflight: () => Promise<void>) {
   // Uploaded to WhatsApp first: Meta could not fetch a picture from our own link.
   const form = new FormData();
   form.set('messaging_product', 'whatsapp');
@@ -123,6 +131,7 @@ export async function cloudSendPayButton(to: string, message: { image: Buffer; b
   form.set('file', new Blob([new Uint8Array(message.image)], { type: 'image/jpeg' }), 'shotlin-pay.jpg');
   const uploaded = await graphCall(`${phoneNumberId()}/media`, { method: 'POST', body: form });
   if (!uploaded.id) throw new CloudSendError('WhatsApp did not accept the QR picture');
+  await preflight();
   return sendPayload(to, {
     type: 'interactive',
     interactive: {
@@ -154,6 +163,7 @@ export async function cloudCallAction(
 
 // Has this customer allowed the business to call them? Meta requires it before a business-initiated call.
 export async function cloudCallPermission(to: string): Promise<boolean> {
+  checkDestination(to);
   const user = to.replace(/\D/g, '');
   const result = (await graphCall(`${phoneNumberId()}/call_permissions?user_wa_id=${encodeURIComponent(user)}`, { method: 'GET' })) as {
     permission?: { status?: string };
@@ -172,6 +182,7 @@ export const cloudRequestCallPermission = (to: string, text: string) =>
 
 // Starts a call to the customer with the browser's audio offer. Returns the WhatsApp call id.
 export async function cloudStartCall(to: string, sdpOffer: string): Promise<string> {
+  checkDestination(to);
   const result = (await graphCall(`${phoneNumberId()}/calls`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

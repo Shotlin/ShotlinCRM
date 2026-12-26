@@ -65,7 +65,7 @@ it('plays before EOF and resamples across odd PCM splits without clicks or inser
   expect(frames.flatMap((f) => Array.from(f))).toEqual(Array.from(upsampleTo48(input, 24000)));
 });
 
-it('prefetches in parallel, plays in order and excludes unsent phrases from history', async () => {
+it('prefetches with bounded lookahead, plays in order and excludes unsent phrases from history', async () => {
   let release!: (value: Response) => void;
   const first = new Promise<Response>((resolve) => { release = resolve; });
   const second = pcmResponse(new Uint8Array(960).fill(2));
@@ -79,7 +79,7 @@ it('prefetches in parallel, plays in order and excludes unsent phrases from hist
   });
   audio.add('First.');
   audio.add('Second.');
-  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
   expect(order).toEqual([]);
   release(pcmResponse(new Uint8Array(960).fill(1)));
   await audio.finish();
@@ -102,4 +102,40 @@ it('never restarts a failed stream after playback has begun', async () => {
   source.error(new Error('disconnected'));
   await expect(voice.next()).rejects.toThrow('disconnected');
   expect(fetch).toHaveBeenCalledOnce();
+});
+
+it('cancels unsynthesized speech when interrupted with a long queue', async () => {
+  const fetch = vi.fn(async () => pcmResponse(new Uint8Array(960 * 160).fill(1)));
+  vi.stubGlobal('fetch', fetch);
+  const controller = new AbortController();
+  const audio = new Playback(controller.signal, () => {});
+  audio.add('Long first sentence.');
+  audio.add('Do not bill this sentence.');
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+  controller.abort();
+  await audio.finish();
+  expect(fetch).toHaveBeenCalledOnce();
+  expect(audio.complete).toBe(false);
+});
+
+it('removes only long silent spans and aligns subsequent VAD evidence to sent samples', async () => {
+  vi.stubEnv('CALL_TRIM_SILENCE', 'on');
+  send.mockClear();
+  const events = { speechStart: vi.fn(), discarded: vi.fn(), final: vi.fn(), error: vi.fn() };
+  const listener = new SarvamListener(events);
+  const opening = listener.open();
+  const emit = (event: string, data = {}) => sockets.at(-1)!.emit('message', JSON.stringify({ event, ...data }));
+  emit('session.begin');
+  await opening;
+  try {
+    listener.write(new Int16Array(16000 * 5));
+    expect(send).toHaveBeenCalledTimes(32);
+    listener.write(Int16Array.from({ length: 4800 }, (_, i) => 900 * Math.sin(i / 10)));
+    emit('vad.speech_start');
+    listener.write(new Int16Array(16000));
+    emit('vad.speech_end');
+    emit('transcript.final', { text: 'जी बताइए', utterance_idx: 0, start_s: 0.64, end_s: 0.94 });
+    expect(events.final).toHaveBeenCalledExactlyOnceWith('जी बताइए', expect.any(Number));
+    expect(send).toHaveBeenCalledTimes(32 + 15 + 50);
+  } finally { listener.close(); }
 });

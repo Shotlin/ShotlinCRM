@@ -1,3 +1,4 @@
+import { GSTIN_PATTERN } from '../services/invoicing/validate';
 import type { Block } from '../services/deals/content';
 import { MODULE_NAMES, PRICE, deliverables, inr, quote, type Module, type VendorType } from '../proposals/pricing';
 
@@ -5,6 +6,7 @@ import { MODULE_NAMES, PRICE, deliverables, inr, quote, type Module, type Vendor
 // Pure, so it can be tested. Rupees are written "Rs." because the PDF font has no ₹ sign.
 export type Plan = 'monthly' | 'onetime';
 export type AgreementSpec = {
+  party?: 'individual' | 'business';
   business: string; // the client's business or legal name, as it goes on the agreement
   signatory: string; // the person who signs for the client
   address: string; // full address with city, state and PIN
@@ -69,7 +71,7 @@ export function agreementBlocks(spec: AgreementSpec): Block[] {
   const tills = pos(q.modules);
   const blocks: Block[] = [
     b('h1', '1. Parties and purpose'),
-    b('p', `This Agreement is between Shotlin Digital Product Studio, Sayan Mondal (Proprietor), GSTIN 19HATPM4170H1Z1, Habra, North 24 Parganas, West Bengal ("Shotlin") and ${spec.business}${spec.gstin ? `, GSTIN ${spec.gstin}` : ''}, ${spec.address} ("Client"), signed for the Client by ${spec.signatory}. Shotlin will set up, brand and deliver the FullMart platform described below for the Client's business, on the ${monthly ? 'monthly subscription' : 'one-time purchase'} plan.`),
+    b('p', `This Agreement is between Shotlin Digital Product Studio, Sayan Mondal (Proprietor), GSTIN 19HATPM4170H1Z1, Habra, North 24 Parganas, West Bengal ("Shotlin") and ${spec.business}${spec.party === "individual" ? ", an individual" : ""}${spec.gstin ? `, GSTIN ${spec.gstin}` : ''}, ${spec.address} ("Client"), signed for the Client by ${spec.signatory}. Shotlin will set up, brand and deliver the FullMart platform described below for the Client's business, on the ${monthly ? 'monthly subscription' : 'one-time purchase'} plan.`),
     b('h1', '2. Plan and price'),
     b('table', [
       'Item | Detail',
@@ -162,9 +164,11 @@ export function missingFor(spec: Partial<AgreementSpec>) {
   if (spec.plan !== 'monthly' && spec.plan !== 'onetime') missing.push('monthly or one-time plan');
   if (!spec.modules?.length) missing.push('which modules');
   if (spec.vendor !== 'single' && spec.vendor !== 'multi') missing.push('single or multi vendor');
-  if (!spec.business || spec.business.trim().length < 3) missing.push('business name for the agreement');
+  if (spec.party === 'individual' && spec.gstin) missing.push('confirm business or individual');
+  if (!spec.business || spec.business.trim().length < 3) missing.push(spec.party === 'individual' ? 'full name for the agreement' : 'business name for the agreement');
   if (!spec.signatory || spec.signatory.trim().length < 3) missing.push('name of the person who signs');
-  if (!spec.address || spec.address.trim().length < 12 || !/\d{6}|[a-z]{3,}/i.test(spec.address)) missing.push('full address with city, state and PIN');
+  if (!spec.address || spec.address.trim().length < 12 || !/\b[1-9]\d{5}\b/.test(spec.address)) missing.push('full address with city, state and PIN');
+  if (spec.gstin?.trim() && (!GSTIN_PATTERN.test(spec.gstin.trim().toUpperCase()) || spec.gstin.trim().toUpperCase() === '19HATPM4170H1Z1')) missing.push('valid client GSTIN');
   return missing;
 }
 
@@ -186,4 +190,5 @@ export function agreementMessage(spec: AgreementSpec, url: string, language: 'hi
 }
 
 // After a proposal is signed: the fixed question that collects what the agreement needs.
-export const AGREEMENT_DETAILS_ASK = `Proposal accept karne ke liye dhanyavaad 🙏 Agreement banane ke liye ye bata dijiye:\n1. Monthly plan ya one time plan?\n2. Business ka naam (agreement aur bill par jo aayega)\n3. Sign karne wale ka naam\n4. Poora address (city, state, PIN)\n5. GST number (ho to)`;
+export const DOCUMENT_OPTIONS = 'Agreement banane ke liye ye details bhej dijiye:\n• Business ka naam\n• GST certificate, ya MSME (Udyam) registration, ya koi business registration (jo bhi ho, photo ya PDF)\n• GST ya registration nahi hai to: full name aur address with PIN (ya masked Aadhaar ki dono sides)\n• Sign kaun karega, unka naam\n• Monthly plan ya one-time plan\n\nAadhaar number, OTP ya bank details mat bhejiye.';
+export const AGREEMENT_DETAILS_ASK = 'Proposal accept karne ke liye dhanyavaad 🙏 ' + DOCUMENT_OPTIONS;

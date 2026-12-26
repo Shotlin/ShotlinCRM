@@ -1,0 +1,17 @@
+
+> shotlin-crm@0.2.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/sayan/Desktop/ShotlinCRM
+
+
+ Test Files  78 passed (78)
+      Tests  472 passed (472)
+   Start at  12:10:47
+   Duration  4.91s (environment 59%, import 19%, tests 10%, setup 8%, transform 3%, worker 1%)
+
+Environment  jsdom was created 78 times · 21.32s total, 59% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

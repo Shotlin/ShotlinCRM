@@ -1,3 +1,4 @@
+import { checkDestination } from '../../server/agent/restrictions';
 import makeWASocket, {
   DisconnectReason,
   downloadMediaMessage,
@@ -628,6 +629,7 @@ export class WhatsAppManager {
   }
 
   async sendText(workspaceId: string, phone: string, body: string) {
+  checkDestination(phone);
     if (mockTransport()) return `mock-${crypto.randomUUID()}`;
     const socket = this.requireSocket(workspaceId);
     const jid = `${phone.replace(/\D/g, '')}@s.whatsapp.net`;
@@ -641,6 +643,7 @@ export class WhatsAppManager {
     phone: string,
     media: { buffer: Buffer; mimeType: string; filename?: string; kind: string; caption?: string },
   ) {
+  checkDestination(phone);
     if (mockTransport()) return `mock-${crypto.randomUUID()}`;
     const socket = this.requireSocket(workspaceId);
     const jid = `${phone.replace(/\D/g, '')}@s.whatsapp.net`;

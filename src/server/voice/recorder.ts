@@ -5,6 +5,7 @@ import { db } from '../db/client';
 import { leadNotes, leads, messageMedia } from '../db/schema';
 import { sendManualMessage } from '../services/messages/send';
 import { mediaKindFor, putPrivateMedia } from '../storage';
+import { getPublisher } from '../realtime';
 import { adminPhones } from '../agent/alert';
 
 // Both sides of a call, each on its own continuous track at 16 kHz, mixed into one clear file afterwards.
@@ -91,30 +92,82 @@ function toMp3(wav: Buffer): Promise<Buffer> {
     child.stdout.on('data', (chunk: Buffer) => out.push(chunk));
     child.on('error', reject);
     child.on('close', (code) => (code === 0 ? resolve(Buffer.concat(out)) : reject(new Error(`ffmpeg failed (${code})`))));
+    child.stdin.on('error', reject);
     child.stdin.end(wav);
   });
 }
 
-// After the call: the recording and the call notes go to each founder on WhatsApp.
+type Report = { callId: string; mediaId: string; leadId: string; seconds: number; digestKey?: string };
+const backlog = (workspace: string, owner: string) => `shotlin:voice:recordings:${workspace}:${owner}`;
+
+// Keep only private media references while the owner's WhatsApp window is closed.
+// Delivery keys are stable across reconnects and concurrent flushes.
+export async function flushRecordings(workspaceId: string, founder: { id: string; phone: string }) {
+  if (!adminPhones().includes(founder.phone)) return;
+  const redis = getPublisher();
+  const queue = backlog(workspaceId, founder.id);
+  const waiting = await redis.hgetall(queue);
+  for (const [id, raw] of Object.entries(waiting)) {
+    const entry: Report = JSON.parse(raw);
+    const key = `agent:recording:${entry.callId}:${founder.phone}`;
+    const dest = { workspaceId, leadId: founder.id };
+    try {
+      if (entry.digestKey) {
+        // New summaries share the owner's requested digest. Never release audio
+        // if the matching summary arrived after the owner's current reply.
+        const { pool } = await import('../db/client');
+        const batch = await pool.query(
+          'select batch_key from owner_updates where workspace_id=$1 and lead_id=$2 and event_key=$3',
+          [workspaceId, founder.id, entry.digestKey],
+        );
+        if (batch.rowCount && !batch.rows[0].batch_key) continue;
+        if (!batch.rowCount) entry.digestKey = undefined;
+      }
+      if (!entry.digestKey) {
+        // Legacy recordings still have a separate message key.
+        const [customer] = await db.select({ name: leads.name, phone: leads.phone }).from(leads)
+          .where(and(eq(leads.workspaceId, workspaceId), eq(leads.id, entry.leadId))).limit(1);
+        if (!customer) continue;
+        const body = await callSummary(workspaceId, entry, customer);
+        await sendManualMessage({ ...dest, clientIdempotencyKey: key + ':text', body });
+      }
+      await sendManualMessage({ ...dest, clientIdempotencyKey: key + ':audio', mediaId: entry.mediaId });
+      await redis.hdel(queue, id);
+    } catch (error) {
+      if (!(error instanceof Error) || !error.message.includes('24-hour')) throw error;
+      // Keep the recording in the backlog until a real inbound message.
+      return;
+    }
+  }
+}
+
+async function callSummary(workspaceId: string, entry: Report, customer: { name: string; phone: string }) {
+  const [note] = await db.select({ body: leadNotes.body }).from(leadNotes)
+    .where(and(eq(leadNotes.workspaceId, workspaceId), eq(leadNotes.leadId, entry.leadId), eq(leadNotes.id, `voice-${entry.callId}`))).limit(1);
+  const summary = (note?.body.split('\nTranscript:')[0] ?? '').trim().slice(0, 1100);
+  return `🎧 Call with ${customer.name} (${customer.phone}) · ${entry.seconds}s\n\n${summary || 'No summary available.'}\n\nhttps://crm.shotlin.in/inbox?leadId=${entry.leadId}`;
+}
+
 export async function sendRecording(input: { workspaceId: string; callId: string; leadId: string; name: string; phone: string; wav: Buffer; seconds: number }) {
   const mp3 = await toMp3(input.wav);
   const stored = await putPrivateMedia({ workspaceId: input.workspaceId, buffer: mp3, mimeType: 'audio/mpeg', filename: `call-${input.phone.replace(/\D/g, '')}.mp3`, optimize: false });
-  const [note] = await db.select({ body: leadNotes.body }).from(leadNotes).where(eq(leadNotes.id, `voice-${input.callId}`)).limit(1);
-  const summary = (note?.body.split('\nTranscript:')[0] ?? '').trim().slice(0, 900);
-  const minutes = Math.max(1, Math.round(input.seconds / 60));
+  const redis = getPublisher();
   for (const phone of adminPhones()) {
-    const [founder] = await db.select({ id: leads.id }).from(leads).where(and(eq(leads.workspaceId, input.workspaceId), eq(leads.phone, phone))).limit(1);
+    if (process.env.CALL_REPORT_PHONE && phone !== process.env.CALL_REPORT_PHONE) continue;
+    const [founder] = await db.select({ id: leads.id, phone: leads.phone }).from(leads).where(and(eq(leads.workspaceId, input.workspaceId), eq(leads.phone, phone))).limit(1);
     if (!founder || founder.id === input.leadId) continue;
     const mediaId = randomUUID();
     await db.insert(messageMedia).values({ id: mediaId, workspaceId: input.workspaceId, objectKey: stored.objectKey, mimeType: stored.mimeType, mediaKind: mediaKindFor(stored.mimeType), filename: `call-${input.phone.replace(/\D/g, '')}.mp3`, sizeBytes: stored.sizeBytes, checksum: stored.checksum });
-    const send = (body: string, extra: { mediaId?: string }, tag: string) =>
-      sendManualMessage({ workspaceId: input.workspaceId, leadId: founder.id, body, clientIdempotencyKey: `agent:recording:${input.callId}:${phone}:${tag}`, ...extra });
+    const queue = backlog(input.workspaceId, founder.id);
+    const digestKey = `agent:recording:${input.callId}:${phone}:text`;
+    const report: Report = { callId: input.callId, leadId: input.leadId, mediaId, seconds: input.seconds, digestKey };
+    const { queueOwnerUpdate, notifyOwnerOnce } = await import('../agent/owner-updates');
+    if (!await redis.hsetnx(queue, input.callId, JSON.stringify(report))) continue;
     try {
-      await send(`🎧 Call with ${input.name} (${input.phone}), ${minutes} min.${summary ? `\n\n${summary}` : ''}\n\nCRM: https://crm.shotlin.in/inbox?leadId=${input.leadId}`, {}, 'text');
-      await send('', { mediaId }, 'audio');
-    } catch (error) {
-      // Outside the founder's 24-hour window WhatsApp refuses it; the CRM still has the notes.
-      console.warn('[voice] recording not sent', phone, error instanceof Error ? error.message : error);
+      const body = await callSummary(input.workspaceId, report, input);
+      await queueOwnerUpdate({ workspaceId: input.workspaceId, leadId: founder.id, body, clientIdempotencyKey: digestKey });
+    } catch {
+      await notifyOwnerOnce(input.workspaceId, founder.id).catch(() => console.warn('[voice] recording pending'));
     }
   }
 }

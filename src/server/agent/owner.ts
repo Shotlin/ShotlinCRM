@@ -1,3 +1,4 @@
+import { queueOwnerUpdate } from '../agent/owner-updates';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm';
@@ -35,7 +36,7 @@ async function quote(workspaceId: string, owner: Owner, id: number, answer: stri
     .where(and(eq(agentPriceRequests.id, id), eq(agentPriceRequests.workspaceId, workspaceId))).limit(1);
   if (!found) return `There is no price question #${id}.`;
   const task = quoteTask(found.request.requirement, answer);
-  const written = await askClaude(found.name, await chat(found.request.leadId), task, undefined, 'sonnet');
+  const written = await askClaude(found.name, await chat(found.request.leadId), task, undefined, 'sonnet', undefined, undefined, { workspaceId, task: 'Quote' });
   const amounts = amountsIn(answer);
   const blocked = checkReply(written.reply, amounts);
   if (!written.reply.trim() || blocked) return `I could not write #${id} safely (${blocked ?? 'empty'}). Nothing was sent. Please send the price again in simple words.`;
@@ -48,7 +49,7 @@ async function quote(workspaceId: string, owner: Owner, id: number, answer: stri
   // The other founder should not answer the same question.
   for (const phone of adminPhones().filter((value) => value !== owner.phone)) {
     const [other] = await db.select({ id: leads.id }).from(leads).where(and(eq(leads.workspaceId, workspaceId), eq(leads.phone, phone))).limit(1);
-    if (other) await sendManualMessage({ workspaceId, leadId: other.id, body: `#${id} (${found.name}) was answered by ${owner.name}: ${answer.slice(0, 200)}`, clientIdempotencyKey: `agent:alert:quoted:${messageId}:${phone}` }).catch(() => undefined);
+    if (other) await queueOwnerUpdate({ workspaceId, leadId: other.id, body: `#${id} (${found.name}) was answered by ${owner.name}: ${answer.slice(0, 200)}`, clientIdempotencyKey: `agent:alert:quoted:${messageId}:${phone}` }).catch(() => undefined);
   }
   return `✅ Sent to ${found.name} (${found.phone}):\n\n${written.reply}\n\nTo change it, send #${id} with the new price.`;
 }
@@ -121,7 +122,7 @@ export async function runOwner(job: Job, owner: Owner, text: string, mode: strin
       // A voice note or a typed message both arrive here as text.
       if (turns.length && turns[turns.length - 1].from === 'customer') turns[turns.length - 1] = { from: 'customer', text };
       const written = phonesIn(text);
-      const answer = await askClaude(owner.name, turns, `This is your founder ${owner.name}, not a customer. CRM facts as data: ${await facts(job.workspaceId, written)} Answer their newest message.`, 120_000, 'sonnet', ownerPrompt(), actionFields);
+      const answer = await askClaude(owner.name, turns, `This is your founder ${owner.name}, not a customer. CRM facts as data: ${await facts(job.workspaceId, written)} Answer their newest message.`, 120_000, 'sonnet', ownerPrompt(), actionFields, { workspaceId: job.workspaceId, task: 'Owner' });
       reply = answer.reply;
       // The AI only chooses; the code finds the customer and does the work.
       const ws = job.workspaceId;

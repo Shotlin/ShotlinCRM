@@ -11,7 +11,7 @@ export function toTurn(row: ChatRow): Turn {
     : row.direction === 'inbound' ? `[${row.kind} you cannot open] ${row.body}`
     : `[our team sent a ${row.kind}${row.file ? `: ${fileMeaning(row.file)}` : ''}] ${row.body}`;
   // Our own messages are kept longer, so the welcome package's links and question are still seen.
-  return { from: row.direction === 'inbound' ? 'customer' : 'shotlin', text: text.slice(0, row.direction === 'inbound' ? 700 : 1_400) };
+  return { from: row.direction === 'inbound' ? 'customer' : 'shotlin', text: text.slice(0, row.direction === 'inbound' ? 4_096 : 1_400) };
 }
 
 const acknowledgement = /^[\s\p{Extended_Pictographic}]*((ok+|okay|ji|hm+|accha|acha|achha|thik ?(ache|hai)|theek hai|bujhlam|bujhechi|understood|done|noted|good|nice|sure|fine)( (sir|da|bhai))?[\s.!\p{Extended_Pictographic}]*)+$/iu;

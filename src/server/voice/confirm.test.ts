@@ -42,3 +42,10 @@ describe('document consent', () => {
     expect(documentConsent('agreement', 'Agreement भेज दूँ?', 'भेज दो')).toBe(true);
   });
 });
+
+it('accepts the customer’s Hinglish send command after a proposal readback', async () => {
+  const { documentConsent } = await import('./confirm');
+  const prompt = 'Grocery, single vendor. Proposal भेज दूँ?';
+  expect(documentConsent('proposal', prompt, 'ओके आप प्रपोजल सेंड कर दो।')).toBe(true);
+  expect(documentConsent('proposal', prompt, 'अभी प्रपोजल सेंड मत करो।')).toBe(false);
+});

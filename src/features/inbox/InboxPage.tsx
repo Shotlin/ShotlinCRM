@@ -776,10 +776,8 @@ export function InboxPage() {
             {waMode === 'cloud' && !windowOpen ? (
               <div className="wa-window-closed">
                 <p>
-                  The 24-hour chat window is closed. Send an approved template first. When {selected.name.split(' ')[0] || 'the customer'} replies,
-                  you can write freely again.
+                  Messaging is paused until the customer replies. Only one eligible agreement or payment reminder can go outside the 24-hour window.
                 </p>
-                <WaTemplatePanel lead={selected} templates={waTemplates} />
               </div>
             ) : (
               <>

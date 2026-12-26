@@ -1,3 +1,4 @@
+import { cliUsage, track, type Meter } from '../costing/meter';
 import { spawn } from 'node:child_process';
 import { mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -44,7 +45,7 @@ export function buildPrompt(customerName: string, turns: Turn[], task = 'Write t
 
 // Runs the Claude CLI with every tool switched off: it can only read text and answer with JSON.
 // It gets none of the CRM's secrets (database, WhatsApp token), only its own sign-in.
-export async function askClaude(customerName: string, turns: Turn[], task?: string, timeoutMs = 90_000, model = pickModel(turns), system = knowledgePath(), extra?: ExtraFields): Promise<Decision & Record<string, unknown>> {
+export async function askClaude(customerName: string, turns: Turn[], task?: string, timeoutMs = 90_000, model = pickModel(turns), system = knowledgePath(), extra?: ExtraFields, meter?: Meter): Promise<Decision & Record<string, unknown>> {
   const cwd = await mkdtemp(path.join(tmpdir(), 'agent-'));
   const env: Record<string, string> = { PATH: process.env.PATH ?? '', LANG: 'C.UTF-8' };
   for (const key of ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY']) {
@@ -86,7 +87,11 @@ export async function askClaude(customerName: string, turns: Turn[], task?: stri
       });
       child.stdin.end(buildPrompt(customerName, turns, task));
     });
+    if (meter) await cliUsage(meter, model, out);
     return { ...parseDecision(out), model };
+  } catch (error) {
+    if (meter) await track(meter.workspaceId, 'issue', { code: 'Claude request failed', task: meter.task });
+    throw error;
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

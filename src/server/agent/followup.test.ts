@@ -5,11 +5,11 @@ const noon = new Date('2026-12-12T12:00:00+05:30');
 const ago = (hours: number) => new Date(noon.getTime() - hours * 3_600_000);
 
 describe('follow-ups', () => {
-  it('waits three hours, then chases once, then once more near the end of the window', () => {
+  it('waits three hours, then allows only one reminder', () => {
     expect(dueFollowUp({ now: noon, lastOutboundAt: ago(1), lastInboundAt: ago(2), sent: 0 })).toBe(false);
     expect(dueFollowUp({ now: noon, lastOutboundAt: ago(4), lastInboundAt: ago(5), sent: 0 })).toBe(true);
     expect(dueFollowUp({ now: noon, lastOutboundAt: ago(4), lastInboundAt: ago(10), sent: 1 })).toBe(false);
-    expect(dueFollowUp({ now: noon, lastOutboundAt: ago(4), lastInboundAt: ago(21), sent: 1 })).toBe(true);
+    expect(dueFollowUp({ now: noon, lastOutboundAt: ago(4), lastInboundAt: ago(21), sent: 1 })).toBe(false);
     expect(dueFollowUp({ now: noon, lastOutboundAt: ago(4), lastInboundAt: ago(21), sent: 2 })).toBe(false);
   });
   it('never writes at night or after the window', () => {

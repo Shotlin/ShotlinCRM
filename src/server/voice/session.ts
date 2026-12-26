@@ -1,3 +1,6 @@
+import {canCall} from '../agent/sales-store';
+import { checkDestination } from '../agent/restrictions';
+import { track } from '../costing/meter';
 import type Anthropic from '@anthropic-ai/sdk';
 import { eq } from 'drizzle-orm';
 import { db } from '../db/client';
@@ -14,13 +17,16 @@ import type { PhoneMedia } from './phone';
 import { GreetingHold } from './bridge';
 import { contextPack, findOrCreateCaller, founderCaller, isFounder, runTool, saveCall, type CallState, type Caller } from './memory';
 import { acknowledgement, discardReason, EchoFilter, prematureProposal, unfinished } from './listening';
+import { notice } from './voice-cache';
+import { VoiceUsage } from './usage';
+import { DocumentFlow, deferredAgreement, deferredProposal, noAddress } from './documents';
 import { Playback } from './playback';
 import { SarvamListener } from './sarvam';
 import { getPublisher } from '../realtime';
 import { VOICE_CHANNEL } from './channel';
 import { randomUUID } from 'node:crypto';
 
-export type IncomingCall = { workspaceId: string; callId: string; phone: string; name: string; leadId?: string | null; sdpOffer: string; outbound?: boolean; note?: string; line?: PhoneMedia; retried?: boolean; asClient?: boolean };
+export type IncomingCall = { workspaceId: string; callId: string; phone: string; name: string; leadId?: string | null; sdpOffer: string; outbound?: boolean; note?: string; line?: PhoneMedia; retried?: boolean; asClient?: boolean; qualityTest?: boolean };
 
 const MAX_CALL_MS = Number(process.env.CALL_MAX_MINUTES ?? 15) * 60_000;
 const QUIET_MS = 30_000;
@@ -63,6 +69,8 @@ export class CallSession {
   private heardAt = 0;
   private bargeTimer: NodeJS.Timeout | null = null;
   private recorder = new CallRecorder();
+  private documents = new DocumentFlow();
+  private usage = new VoiceUsage();
   private allowed = new Set<number>();
   private state: CallState = { heard: 0, lastSaid: '' };
   private started = Date.now();
@@ -85,12 +93,21 @@ export class CallSession {
       discarded: () => { this.stats.rejectedAudio++; this.resume(); },
       final: (text, at) => this.heard(text, at),
       error: (message) => console.warn('[voice] listener', this.call.callId, message),
-    });
+    }, this.usage);
   }
 
   async start() {
+    checkDestination(this.call.phone);
+    if (this.call.outbound && !this.call.qualityTest && this.call.leadId && !isFounder(this.call.phone) && !(await canCall(this.call.workspaceId,this.call.leadId,true))) return;
     this.caller = { ...(await findOrCreateCaller(this.call.workspaceId, this.call.phone, this.call.name, this.call.leadId)), asClient: Boolean(this.call.asClient) };
+    if (this.call.outbound && !this.call.qualityTest && this.caller.tags.some((tag) => tag === 'opted-out' || tag === 'agent-off')) {
+      await this.end('contact opted out');
+      return;
+    }
     this.context = await contextPack(this.caller);
+    if (this.call.qualityTest) {
+      this.context += '\nThis is a live voice quality test. Greet briefly as Arjun and ask one natural question about their shop. Skip the recording notice because recording is off. Speak naturally in Hindi or English. No sales actions are available. Never claim a send or booking.';
+    }
     // A call a founder asked for: what he wants from it.
     if (this.call.note?.trim() && !founderCaller(this.caller)) this.context += `\n\nWhy you are calling: your founder asked for this: "${this.call.note.trim().slice(0, 500)}". Do it on this call: understand their business and requirement (modules, single or multi vendor, city, when to start), and when you know enough, offer the proposal.`;
     const quotes = await db.select({ sent: agentPriceRequests.sent }).from(agentPriceRequests).where(eq(agentPriceRequests.leadId, this.caller.leadId));
@@ -141,7 +158,7 @@ export class CallSession {
     }
     this.watch = setInterval(() => void this.tick(), 2_000);
     this.started = Date.now();
-    this.recorder.begin();
+    if (!this.call.qualityTest) this.recorder.begin();
     this.lastActivity = Date.now();
     if (this.call.line && this.call.outbound && !this.pickedUp) {
       // Our phone shows "connected" while it still rings, so say nothing until they speak.
@@ -168,6 +185,7 @@ export class CallSession {
   }
 
   private greeting() {
+    if (this.call.qualityTest) return '[Say नमस्ते, मैं Shotlin का कॉलिंग मेंबर अर्जुन बोल रहा हूँ। Ask about their shop. This test is unrecorded.]';
     return founderCaller(this.caller)
       ? this.call.note
         ? `[You called the founder and he just picked up. Tell him this quickly in Hindi: ${this.call.note}]`
@@ -180,6 +198,7 @@ export class CallSession {
   private async connectWhatsApp(media: CallMedia) {
     if (this.call.outbound) {
       if (!(await this.ring())) {
+        if (this.call.qualityTest) { await this.end('not answered'); return false; }
         // A customer who did not pick up gets one more try after 3 minutes; then the missed-call line.
         if (!this.call.retried && this.caller.leadId && !founderCaller(this.caller)) {
           await sendManualMessage({ workspaceId: this.call.workspaceId, leadId: this.caller.leadId, body: 'Sir, aapko call kiya tha, shayad aap busy the 🙏 3 minute mein dobara call karta hoon.', clientIdempotencyKey: `agent:call:retry:${this.call.callId}` }).catch(() => undefined);
@@ -328,6 +347,10 @@ export class CallSession {
     this.continuation = null;
     this.state.heard++;
     this.state.lastSaid = text;
+    if (!founderCaller(this.caller)) {
+      this.documents.hear(text, this.recent);
+      this.state.holdAgreement = this.documents.deferred || this.documents.kind === 'proposal';
+    }
     this.transcript.push({ who: 'caller', text });
     if (this.hold?.release()) {
       this.started = Date.now();
@@ -360,6 +383,7 @@ export class CallSession {
     this.turn = controller;
     let buffer = '';
     let suppressed = false;
+    let blockedAddress = false;
     const audio = new Playback(controller.signal, (frames, sent) => {
       if (controller.signal.aborted || this.ended) return;
       if (this.media instanceof CallMedia) this.media.play(frames, sent);
@@ -367,26 +391,39 @@ export class CallSession {
         this.media.play(frames);
         frames.forEach(sent);
       }
-    });
+    }, this.usage);
     const entry: (typeof this.playback)[number] = { audio };
     this.playback.push(entry);
     const say = (raw: string) => {
       // Stage directions like "(हँसते हुए)" or "[pause]" must never be read out.
       const sentence = raw.replace(/\([^)]*\)|\[[^\]]*\]|\*[^*]*\*/g, ' ').replace(/\s+/g, ' ').trim();
       if (!sentence) return;
+      if (!founderCaller(this.caller) && this.documents.block(sentence)) {
+        this.usage.blockedAddressRequests++;
+        blockedAddress = true;
+        return;
+      }
       // Do not voice a premature promise while a tool is still being generated.
       if (!proposalSent && prematureProposal(sentence)) { suppressed = true; return; }
       const blocked = checkReply(sentence, this.allowed);
       const line = blocked && /price|password|payment/.test(blocked) ? SAFE_LINE : sentence;
       if (!controller.signal.aborted) audio.add(line);
     };
+    // A caller may start talking before the scheduled opening.
+    if (this.history.length === 1 && !this.call.qualityTest && !founderCaller(this.caller) && !text.startsWith('[')) {
+      audio.add(notice);
+    }
     const t0 = Date.now();
     let gotFirst = false;
     let result;
     try {
       result = await think({
-        context: this.context,
+        context: founderCaller(this.caller) ? this.context : this.context + '\n' + this.documents.instructions,
         founder: founderCaller(this.caller),
+        qualityTest: this.call.qualityTest,
+        demoSent: this.caller.demoSent,
+        usage: this.usage,
+        workspaceId: this.call.workspaceId,
         messages: this.history,
         signal: controller.signal,
         onText: (delta) => {
@@ -398,11 +435,18 @@ export class CallSession {
       });
     } catch (error) {
       if (controller.signal.aborted) return;
+      void track(this.call.workspaceId, 'issue', { code: 'Voice response failed' });
       controller.abort();
       throw error;
     }
     this.stats.brainTotal.push(Date.now() - t0);
     if (buffer.trim()) say(buffer.trim());
+    if (!audio.text && blockedAddress && !result.toolCalls.length) {
+      const reply = this.documents.kind === 'agreement' ? deferredAgreement : this.documents.deferred ? deferredProposal : noAddress;
+      if (this.recent !== reply) audio.add(reply);
+      else if (this.documents.kind === 'proposal') audio.add('Proposal के लिए आपकी बताई जानकारी ही रखेंगे।');
+      else audio.add('ठीक है, जब आप तैयार हों तो बताइएगा।');
+    }
     if (!audio.text && suppressed && !result.toolCalls.length) say('आप किस बात की जानकारी चाहेंगे?');
     await audio.finish();
     if (controller.signal.aborted || this.ended) return;
@@ -411,7 +455,7 @@ export class CallSession {
     if (result.stopReason === 'refusal') this.history.push({ role: 'user', content: '[continue]' });
     for (const call of result.toolCalls) {
       const cancelled = controller.signal.aborted || this.ended || !!this.bargeTimer || (text.startsWith('[') && call.name !== 'end_call');
-      const output = cancelled ? 'Interrupted. Action skipped.' :
+      const output = this.call.qualityTest && call.name !== 'end_call' && call.name !== 'lookup_call_facts' ? 'Test only. Nothing performed.' : cancelled ? 'Interrupted. Action skipped.' :
         await runTool(this.caller, this.call.callId, call.name, call.input, this.state);
       if (!cancelled && !controller.signal.aborted && call.name === 'end_call') this.hangupAfterSpeech = true;
       this.pendingResults.push({ type: 'tool_result', tool_use_id: call.id, content: output });
@@ -432,21 +476,33 @@ export class CallSession {
     this.recordPlayback();
     if (this.pendingText) this.transcript.push({ who: 'caller', text: this.pendingText });
     this.turn?.abort();
+    if (reason === 'start failed') void track(this.call.workspaceId, 'issue', { code: 'Call setup failed' });
     console.log('[voice] ending', this.call.callId, reason);
     if (this.bargeTimer) clearTimeout(this.bargeTimer);
     const replies = this.stats.replies.slice().sort((a, b) => a - b);
-    console.log('[voice] quality', this.call.callId, JSON.stringify({ inFrames: this.stats.inFrames, inGapsOver100ms: this.stats.inGaps, maxInGapMs: this.stats.maxGapMs, outLateFrames: this.stats.outLate, interrupts: this.stats.interrupts, ignored: this.stats.ignored, rejectedAudio: this.stats.rejectedAudio,
+    const quality = { inFrames: this.stats.inFrames, inGapsOver100ms: this.stats.inGaps, maxInGapMs: this.stats.maxGapMs, outLateFrames: this.stats.outLate, interrupts: this.stats.interrupts, ignored: this.stats.ignored, rejectedAudio: this.stats.rejectedAudio,
       echoFrames: this.stats.echoFrames, echoes: this.stats.echoes, partials: this.stats.partials, voiceToFinalMsMedian: median(this.stats.finalMs),
-      voiceToAudioMsMedian: median(this.stats.responseMs), finalToAudioMsMedian: replies[Math.floor(replies.length / 2)] ?? null, finalToAudioMsMax: replies.at(-1) ?? null, brainFirstWordMsMedian: median(this.stats.brain), brainTotalMsMedian: median(this.stats.brainTotal), turns: replies.length }));
+      voiceToAudioMsMedian: median(this.stats.responseMs), finalToAudioMsMedian: replies[Math.floor(replies.length / 2)] ?? null, finalToAudioMsMax: replies.at(-1) ?? null, brainFirstWordMsMedian: median(this.stats.brain), brainTotalMsMedian: median(this.stats.brainTotal), turns: replies.length };
+    console.log('[voice] quality', this.call.callId, JSON.stringify(quality));
+    let metered: Promise<void> | undefined;
+    if (this.stats.inFrames) {
+      const route = this.call.line ? 'other' : !this.call.outbound ? 'inbound' :
+        /^91\d{10}$/.test(this.call.phone.replace(/\D/g, '')) ? 'india-outbound' : 'other';
+      const usage = this.usage.estimate((Date.now() - this.started) / 1000, route);
+      console.log('[voice] usage', this.call.callId, JSON.stringify(usage));
+      metered = track(this.call.workspaceId, 'voice', { ...usage, ...quality }, this.call.callId, new Date(this.started));
+    }
     this.listener.close();
     if (!this.call.line && reason !== 'caller hung up') await cloudCallAction(this.call.callId, 'terminate').catch(() => undefined);
     await this.media.close();
+    await metered;
+    if (this.call.qualityTest) { this.finish(); return; }
     if (this.call.line && reason === 'not answered') await sendMissedCallNote({ ...this.call, phone: this.caller.phone, leadId: this.caller.leadId });
     const seconds = Math.round((Date.now() - this.started) / 1000);
     await saveCall(this.caller, this.call.callId, this.context, this.transcript, seconds).catch((error) => console.warn('[voice] save failed', error instanceof Error ? error.message : error));
     // The founders get the recording and the notes on WhatsApp.
-    const wav = this.transcript.length && this.recorder.seconds > 5 ? this.recorder.wav() : null;
-    if (wav) await sendRecording({ workspaceId: this.call.workspaceId, callId: this.call.callId, leadId: this.call.asClient ? '' : this.caller.leadId, name: this.caller.name, phone: this.caller.phone, wav, seconds: this.recorder.seconds })
+    const wav = this.recorder.wav();
+    if (wav) await sendRecording({ workspaceId: this.call.workspaceId, callId: this.call.callId, leadId: this.caller.leadId, name: this.caller.name, phone: this.caller.phone, wav, seconds })
       .catch((error) => console.warn('[voice] recording failed', error instanceof Error ? error.message : error));
     this.finish();
   }

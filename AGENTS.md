@@ -43,3 +43,11 @@ This project uses BoardUI (React + Tailwind CSS v4, source-owned components unde
 
 When unsure about a token, a component's API, or working example code, ask the BoardUI MCP server: `get_theme`, `get_component`, `get_usage_examples`.
 <!-- boardui:rules:end -->
+
+## Shotlin agreement delivery
+
+Use the existing Shotlin CRM agreement and digital signing workflow. The only agreement link to share with the owner or client is the verified branded signing page at `https://crm.shotlin.in/s/<token>`. Never substitute a storage URL, a direct PDF endpoint or a temporary download link. If the signing page is unavailable, report the blocker and hold the send.
+
+Match the lead, approved terms, GST details, signature placement and payment milestones. Verify the PDF and digital signing controls without signing. Give the owner the actual CRM signing URL first. Wait for approval and resolve outstanding signer questions before external delivery. Check for prior delivery before sending. Use the CRM payment flow after the client's signature and verify the amount due.
+
+For owner-requested WhatsApp agreement delivery, send Sayan's verified admin WhatsApp the exact message and branded agreement link first, then the payment preview with its QR and button. Label live previews clearly. Wait for Sayan's approval before sending to the client. Check manual and automated delivery receipts first and never repeat an already delivered message.

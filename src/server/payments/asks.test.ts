@@ -7,7 +7,7 @@ describe('asksToPay', () => {
     for (const text of ['payment kaise karna hai', 'how to pay?', 'UPI id bhejo', 'scanner send karo', 'account details do', 'QR code bhejiye', 'paise kahan bhejne hai', 'payment karna hai', 'पेमेंट कैसे करें']) expect(asksToPay(text), text).toBe(true);
   });
   it('ignores questions about payments inside their app', () => {
-    for (const text of ['app me payment kaise hoga', 'payment gateway integrate hoga?', 'customer payment kaise karega', 'price kya hai', 'UPI payment option milega app mein?']) expect(asksToPay(text), text).toBe(false);
+    for (const text of ['app me payment kaise hoga', 'payment gateway integrate hoga?', 'customer payment kaise karega', 'price kya hai', 'UPI payment option milega app mein?', 'order kaha ayenge dilivery kaise hogi or payment term kya honge ?']) expect(asksToPay(text), text).toBe(false);
   });
 });
 

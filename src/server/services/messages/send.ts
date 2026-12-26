@@ -1,3 +1,4 @@
+import { suppressed } from '../../agent/restrictions';
 import { and, eq, isNull } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { db } from '../../db/client';
@@ -11,7 +12,8 @@ import {
   whatsappConnections,
 } from '../../db/schema';
 import { cloudConfigured, usesCloudTransport } from '../../integrations/whatsapp/send';
-import { isWindowOpen } from '../conversations/window';
+import { containsStorageLink } from './attachment-links';
+import { canDispatch, WindowClosed } from './window-policy';
 import { queueOutboundJob } from '../../queues';
 import { publishChange } from '../../realtime';
 import { getPrivateMedia } from '../../storage';
@@ -31,12 +33,18 @@ export type SendMessageInput = {
 };
 
 export async function sendManualMessage(input: SendMessageInput) {
+  if (/^agent:(notice|reminder|digest|permission|proof):/.test(input.clientIdempotencyKey)) throw new WindowClosed();
+  return sendInternalMessage(input);
+}
+
+export async function sendInternalMessage(input: SendMessageInput) {
   const [lead] = await db
     .select()
     .from(leads)
     .where(and(eq(leads.id, input.leadId), eq(leads.workspaceId, input.workspaceId)))
     .limit(1);
   if (!lead) throw new Error('Lead not found in this workspace');
+  if (suppressed(lead)) throw new Error('Contact restricted. No message was queued.');
   const phone = normalizePhone(lead.phone);
   if (phone.length < 7 || phone.length > 15) throw new Error('The lead needs a valid phone number');
 
@@ -47,19 +55,14 @@ export async function sendManualMessage(input: SendMessageInput) {
     .limit(1);
   if (usesCloudTransport()) {
     if (!cloudConfigured()) throw new Error('The WhatsApp API is not fully set up on the server yet');
-    if (!input.waTemplate) {
-      const [conversation] = await db
-        .select({ lastInboundAt: conversations.lastInboundAt })
-        .from(conversations)
-        .where(and(eq(conversations.workspaceId, input.workspaceId), eq(conversations.leadId, lead.id)))
-        .limit(1);
-      if (!isWindowOpen(conversation?.lastInboundAt)) {
-        throw new Error('The 24-hour chat window is closed. Send an approved template first.');
-      }
-    }
   } else if (connection?.state !== 'connected') {
     throw new Error('Connect your WhatsApp linked device before sending messages');
   }
+
+  if (containsStorageLink(input.body ?? '') || input.waTemplate?.variables.some(containsStorageLink)) {
+    throw new Error('Private storage links cannot be sent. Use the branded CRM sharing page.');
+  }
+  if (!(await canDispatch(input.workspaceId, lead, input))) throw new WindowClosed();
 
   const existing = await db
     .select({ id: messages.id })
@@ -197,14 +200,18 @@ export async function loadOutboundPayload(workspaceId: string, messageId: string
     .where(eq(messageMedia.messageId, messageId))
     .limit(1);
 
+  const proof = row.message.clientIdempotencyKey?.startsWith('agent:proof:');
+  const convert = proof && media?.mimeType === 'image/webp';
+  const bytes = media ? await getPrivateMedia(media.objectKey) : null;
   return {
     ...row,
-    media: media
+    media: media && bytes
       ? {
-          buffer: await getPrivateMedia(media.objectKey),
-          mimeType: media.mimeType,
-          filename: media.filename ?? undefined,
+          buffer: convert ? await (await import('sharp')).default(bytes).png().toBuffer() : bytes,
+          mimeType: convert ? 'image/png' : media.mimeType,
+          filename: convert ? 'payment.png' : media.filename ?? undefined,
           kind: media.mediaKind,
+          caption: /^agent:(proof|paid:invoice):/.test(row.message.clientIdempotencyKey ?? '') ? row.message.body : undefined,
         }
       : undefined,
   };

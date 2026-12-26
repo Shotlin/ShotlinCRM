@@ -1,3 +1,6 @@
+// Permission never moves an appointment forward.
+export const meetingPending = (at?: Date | null, now = Date.now()) => !!at && at.getTime() > now;
+
 export const REMIND_MINUTES = 10;
 
 // Ring from ten minutes before the meeting. A meeting already well past is left alone.

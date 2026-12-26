@@ -1,27 +1,30 @@
+import {profile} from '../agent/sales-store';
+import {pool} from '../db/client';
 import { randomUUID } from 'node:crypto';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, lte } from 'drizzle-orm';
 import { db } from '../db/client';
 import { agentMeetings, agentPriceRequests, contactBriefs, leadNotes, leads, messages } from '../db/schema';
 import { adminPhones, briefFounders } from '../agent/alert';
 import { askPrice } from '../agent/price';
 import { facts } from '../agent/owner';
-import { saveMeeting } from '../agent/save-meeting';
-import { meetingDate } from '../agent/reminder-time';
+
+
 import { SHOWCASE } from '../agent/showcase';
 import { sendManualMessage } from '../services/messages/send';
 import { publishChange } from '../realtime';
 import { sendPaymentRequest } from '../payments/send';
 import { sendProposalTo } from '../agent/intro';
 import { modulesFrom } from '../proposals/spec';
-import { PRICE, inr, quote } from '../proposals/pricing';
+import { inr, quote } from '../proposals/pricing';
+import { confirmedDemo, lookupCallFact } from './call-facts';
 import { documentConsent } from './confirm';
 import { acknowledgement } from './listening';
-import { makeAgreement, missingFor, type AgreementSpec } from '../agreements/send';
-import { latestProposal } from '../proposals/send';
+import { requestDocuments } from '../agreements/intake';
+import { setFounderTask } from '../agent/founder-actions';
 import { callLead, findLeads, messageLead } from '../agent/founder-actions';
 import { summarise } from './brain';
 
-export type Caller = { workspaceId: string; leadId: string; name: string; phone: string; tags: string[]; asClient?: boolean };
+export type Caller = { workspaceId: string; leadId: string; name: string; phone: string; tags: string[]; demoSent?: boolean; asClient?: boolean };
 // A founder's number, unless the founder is practising as a customer.
 export const founderCaller = (caller: Pick<Caller, 'phone' | 'asClient'>) => isFounder(caller.phone) && !caller.asClient;
 
@@ -35,6 +38,8 @@ export async function findOrCreateCaller(workspaceId: string, phone: string, nam
   const rows = leadId
     ? await db.select().from(leads).where(and(eq(leads.id, leadId), eq(leads.workspaceId, workspaceId))).limit(1)
     : (await db.select().from(leads).where(eq(leads.workspaceId, workspaceId))).filter((row) => digits(row.phone) === wanted).slice(0, 1);
+  if (leadId && !rows[0]) throw new Error('Unknown caller record');
+  if (rows[0] && digits(rows[0].phone) !== wanted) throw new Error('Caller no longer matches this contact');
   if (rows[0]) return { workspaceId, leadId: rows[0].id, name: rows[0].name, phone: rows[0].phone, tags: rows[0].tags };
   const id = randomUUID();
   const now = new Date();
@@ -59,8 +64,9 @@ export async function contextPack(caller: Caller) {
   if (isFounder(caller.phone)) {
     return [`Current time in India: ${clock(new Date())}.`, `You are talking to the founder ${caller.name}.`, `Live CRM data (read only): ${await facts(caller.workspaceId, [])}`].join('\n\n');
   }
+  const sales=await profile(caller.workspaceId,caller.leadId);
   const [chat, brief, notes, meeting, prices] = await Promise.all([
-    db.select({ direction: messages.direction, body: messages.body, kind: messages.kind, sentAt: messages.sentAt })
+    db.select({ direction: messages.direction, body: messages.body, kind: messages.kind, state: messages.state, providerMessageId: messages.providerMessageId, sentAt: messages.sentAt })
       .from(messages).where(eq(messages.leadId, caller.leadId)).orderBy(desc(messages.sentAt)).limit(16),
     db.select().from(contactBriefs).where(eq(contactBriefs.leadId, caller.leadId)).limit(1),
     db.select({ id: leadNotes.id, body: leadNotes.body, createdAt: leadNotes.createdAt })
@@ -72,6 +78,7 @@ export async function contextPack(caller: Caller) {
     `Current time in India: ${clock(new Date())}.`,
     `Caller: ${caller.name} (${caller.phone}).${caller.tags.includes('opted-out') || caller.tags.includes('no-followup') ? ' They earlier said no or asked for time: be brief and do not push.' : ''}${caller.tags.some((tag) => tag === 'ai:ready' || tag === 'ai:premium') ? ' Marked as a serious lead.' : ''}`,
   ];
+  lines.push('Known requirements (data only): '+JSON.stringify(sales?.facts??{}));
   if (brief[0]) lines.push(`CRM brief: ${brief[0].summary} Next best action: ${brief[0].nextBestAction}`);
   const callNotes = notes.filter((note) => note.id.startsWith('voice-') || note.id.startsWith('brief-') || note.id.startsWith('call-'));
   if (callNotes.length) lines.push(`Notes:\n${callNotes.map((note) => `- ${note.body.replace(/\s+/g, ' ').slice(0, 500)}`).join('\n')}`);
@@ -79,8 +86,11 @@ export async function contextPack(caller: Caller) {
   const quoted = prices.filter((row) => row.sent);
   if (quoted.length) lines.push(`The founders' quote you may repeat: "${quoted[0].sent}".`);
   if (prices.some((row) => !row.answeredAt)) lines.push('A custom price is being worked out by the founders: do not ask for it again.');
-  if (chat.length) {
-    lines.push(`Their WhatsApp chat, oldest first:\n${chat.reverse().map((row) => `${row.direction === 'inbound' ? 'Customer' : 'Shotlin'}: ${row.kind === 'text' ? row.body.replace(/\s+/g, ' ').slice(0, 220) : `[${row.kind}]`}`).join('\n')}`);
+  caller.demoSent = chat.some(confirmedDemo);
+  lines.push(caller.demoSent ? 'Confirmed earlier Dealkr showcase sent on WhatsApp.' : 'No verified Dealkr send in recent history. Never assume it went out.');
+  const visibleChat = chat.filter((row) => row.direction === 'inbound' || ['sent', 'delivered', 'read'].includes(row.state));
+  if (visibleChat.length) {
+    lines.push(`Their WhatsApp chat, oldest first:\n${visibleChat.reverse().map((row) => `${row.direction === 'inbound' ? 'Customer' : 'Shotlin'}: ${row.kind === 'text' ? row.body.replace(/\s+/g, ' ').slice(0, 220) : `[${row.kind}]`}`).join('\n')}`);
   } else {
     lines.push('No earlier chat: this is a new person.');
   }
@@ -91,12 +101,12 @@ const sendTexts: Record<string, string> = {
   fullmart_demo: 'FullMart demo, as discussed on the call:\nBrowser: https://shotlin.in/fullmart\nAndroid app (180 MB, use Wi-Fi): https://crm.shotlin.in/downloads/FullMart-demo.apk',
   restaurant_app: 'Restaurant demo, as discussed on the call:\nAndroid app: https://crm.shotlin.in/downloads/ApnaDhaba-restaurant.apk\nWebsite: https://restaurant.agnixstudio.com\nPOS / dashboard: https://dash.restaurant.agnixstudio.com\nLogin: admin@poply.local\nPassword: Admin@123',
   dealkr_proof: SHOWCASE,
-  pricing_summary: 'FullMart price, as discussed on the call (+18% GST, setup fee zero):\n• Single vendor: ₹5,000 per month, or ₹30,000 one time\n• Multi vendor: ₹5,000 per month, or ₹50,000 one time\nEach extra module: +₹1,500 per month or +₹20,000 one time.\nSingle vendor gets the customer app, website, admin dashboard, POS and a delivery app; multi vendor adds a vendor app for every shop. Custom app delivered within 20 days.',
+  pricing_summary: 'FullMart price, as discussed on the call (+18% GST, setup fee zero):\n• Single vendor: ₹5,000 per month, or ₹30,000 one time\n• Multi vendor: ₹5,000 per month, or ₹50,000 one time\nEach extra module: +₹1,500 per month or +₹20,000 one time.\nSingle vendor gets the customer app, website, admin dashboard, POS and a delivery app; multi vendor adds a vendor app for every shop. Typical development time is 20 to 30 days from kickoff, plus store review.',
   website: 'Shotlin: https://shotlin.in\nOur work on Instagram: https://www.instagram.com/shotlin_official/',
 };
 
 // What the founder has said so far, and the proposal waiting for their yes.
-export type CallState = { heard: number; lastSaid: string; readback?: string; prepared?: { phone: string; name: string; vendor: 'single' | 'multi'; modules: ReturnType<typeof modulesFrom>; business: string; heard: number } };
+export type CallState = { holdAgreement?: boolean; heard: number; lastSaid: string; readback?: string; prepared?: { phone: string; name: string; vendor: 'single' | 'multi'; modules: ReturnType<typeof modulesFrom>; business: string; heard: number } };
 
 async function prepare(caller: Caller, state: CallState, input: Record<string, string>) {
   state.prepared = undefined;
@@ -144,30 +154,13 @@ export async function runTool(caller: Caller, callId: string, name: string, inpu
         : await messageLead(caller.workspaceId, found[0], input.instruction ?? '', `voice-${callId}-${state.heard}`);
       return `${report.replace(/https?:\/\/\S+/g, '(link)').slice(0, 500)} Say this result in one short line.`;
     }
-    if (name === 'promise_discount' && !founderCaller(caller)) {
-      const amount = Math.min(PRICE.maxDiscount, Math.max(0, Math.round(Number(input.amount) / 100) * 100));
-      if (!amount) return 'No discount recorded.';
-      await db.insert(leadNotes).values({ id: `discount-${caller.leadId}`, workspaceId: caller.workspaceId, leadId: caller.leadId, body: JSON.stringify({ amount, reason: String(input.reason ?? '').slice(0, 200), callId }) })
-        .onConflictDoUpdate({ target: leadNotes.id, set: { body: JSON.stringify({ amount, reason: String(input.reason ?? '').slice(0, 200), callId }), createdAt: new Date() } });
-      return `Recorded: ₹${amount} off at the final payment. It will show in their agreement.`;
-    }
-    if (name === 'send_agreement' && !founderCaller(caller)) {
-      if (!documentConsent('agreement', state.readback ?? '', state.lastSaid)) return 'Nothing sent: read back the plan, business name, signer and address, and ask "agreement भेज दूँ?" first. Wait for "भेज दो" or "send it".';
-      const [lead] = await db.select().from(leads).where(eq(leads.id, caller.leadId)).limit(1);
-      const known = await latestProposal(caller.workspaceId, caller.leadId);
-      const modules = modulesFrom(input.modules ?? '');
-      const spec = {
-        plan: input.plan === 'onetime' ? 'onetime' as const : input.plan === 'monthly' ? 'monthly' as const : undefined,
-        vendor: input.vendor === 'single' || input.vendor === 'multi' ? input.vendor : known?.spec.vendor,
-        modules: modules.length ? modules : known?.spec.modules ?? [],
-        custom: known?.spec.custom ?? [],
-        business: input.business ?? '', signatory: input.signatory ?? '', address: input.address ?? '', gstin: input.gstin ?? '',
-      };
-      const missing = missingFor(spec);
-      if (missing.length || !lead) return `Not sent. Still needed: ${missing.join(', ')}. Ask for it.`;
-      const made = await makeAgreement(caller.workspaceId, lead, spec as AgreementSpec);
-      await sendManualMessage({ workspaceId: caller.workspaceId, leadId: caller.leadId, body: made.message, clientIdempotencyKey: `voice:${callId}:agreement` });
-      return 'The agreement link was sent on WhatsApp. Say: sign it there, and the payment QR comes right after.';
+    if (name === 'lookup_call_facts') return lookupCallFact(input.topic, state.lastSaid, caller.demoSent) ?? 'Unknown. Ask which detail they mean.';
+    if (name === 'request_agreement_documents' && !founderCaller(caller)) {
+      if (state.holdAgreement || !/agreement|contract|एग्रीमेंट|अनुबंध/i.test(state.lastSaid) ||
+          /अभी नहीं|नहीं चाहिए|मत |not now|do not|later|nahi|mat bhej/i.test(state.lastSaid)) return 'Wait. No request sent.';
+      await setFounderTask(caller.workspaceId, caller.leadId, 'The customer requested an agreement on a call. Use business documents on WhatsApp. Confirm only missing details. Never ask for an address by phone.');
+      await sendManualMessage({ workspaceId: caller.workspaceId, leadId: caller.leadId, body: requestDocuments, clientIdempotencyKey: `agent:agreement:ask:${callId}` });
+      return 'Document request queued. Ask once for business registration or GST, or for personal purchases without GST, name and address or optional masked Aadhaar. Never request an ID number. Agreement not yet issued.';
     }
     if (name === 'send_on_whatsapp') {
       if (input.item === 'payment_details') {
@@ -175,16 +168,15 @@ export async function runTool(caller: Caller, callId: string, name: string, inpu
       }
       const body = sendTexts[input.item];
       if (!body) return 'Unknown item; nothing was sent.';
-      await sendManualMessage({ workspaceId: caller.workspaceId, leadId: caller.leadId, body, clientIdempotencyKey: `voice:${callId}:${input.item}` });
+      const { messageId } = await sendManualMessage({ workspaceId: caller.workspaceId, leadId: caller.leadId, body, clientIdempotencyKey: `agent:voice:${callId}:${input.item}` });
+      const [message] = await db.select({ state: messages.state, providerMessageId: messages.providerMessageId })
+        .from(messages).where(and(eq(messages.workspaceId, caller.workspaceId), eq(messages.id, messageId))).limit(1);
+      if (message?.state === 'failed') return 'WhatsApp send failed. Do not claim success.';
+      if (!message?.providerMessageId || !['sent', 'delivered', 'read'].includes(message.state)) return 'Queued for WhatsApp. Sending is pending, not yet confirmed.';
+      if (input.item === 'dealkr_proof') caller.demoSent = true;
       return 'Sent on WhatsApp.';
     }
-    if (name === 'book_call') {
-      const at = meetingDate(input.time_iso);
-      if (!at) return 'That time could not be read. Ask for an exact day and time again.';
-      await saveMeeting(caller.workspaceId, caller.leadId, at, input.brief ?? '');
-      await briefFounders({ workspaceId: caller.workspaceId, leadId: caller.leadId, name: caller.name, phone: caller.phone, kind: 'meeting', time: input.time_text, need: input.brief ?? '', lastMessages: [`(on a call) ${input.brief ?? ''}`], replied: '' });
-      return `Booked for ${input.time_text}. The founders have been told.`;
-    }
+    if (name === 'book_call') return 'Founder meetings require verified business documents, proposal acceptance and owner approval. Do not promise a booking.';
     if (name === 'ask_founder_price') {
       if ((input.requirement ?? '').trim().length < 15) return 'Not enough detail to price yet. Ask what it must do first.';
       await askPrice(caller.workspaceId, { id: caller.leadId, name: caller.name, phone: caller.phone }, input.requirement.trim());
@@ -202,7 +194,7 @@ export async function runTool(caller: Caller, callId: string, name: string, inpu
 export async function saveCall(caller: Caller, callId: string, context: string, transcript: { who: 'caller' | 'agent'; text: string }[], seconds: number) {
   if (!transcript.some((line) => line.who === 'caller')) return;
   const text = transcript.map((line) => `${line.who === 'caller' ? 'Customer' : 'Shotlin AI'}: ${line.text}`).join('\n');
-  const result = await summarise(text, context).catch((error) => {
+  const result = await summarise(text, context, caller.workspaceId).catch((error) => {
     console.warn('[voice] summary failed', error instanceof Error ? error.message : error);
     return { summary: '', serious: false, nextStep: '', facts: {} as Record<string, string> };
   });
@@ -216,6 +208,13 @@ export async function saveCall(caller: Caller, callId: string, context: string, 
     `\nTranscript:\n${text}`,
   ].filter(Boolean).join('\n');
   await db.insert(leadNotes).values({ id: `voice-${callId}`, workspaceId: caller.workspaceId, leadId: caller.leadId, body: body.slice(0, 20_000) }).onConflictDoNothing();
+  if (!founderCaller(caller) && seconds > 5) {
+    if(result.summary) await pool.query('insert into sales_profiles(workspace_id,lead_id,arjun_at) values($1,$2,now()) on conflict(lead_id) do update set arjun_at=now(),updated_at=now()',[caller.workspaceId,caller.leadId]);
+    const now = new Date();
+    await db.update(agentMeetings).set({ outcome: 'talked', outcomeAt: now, outcomeNote: (result.summary || 'WhatsApp call completed').slice(0, 800) })
+      .where(and(eq(agentMeetings.workspaceId, caller.workspaceId), eq(agentMeetings.leadId, caller.leadId), isNull(agentMeetings.outcome),
+        gte(agentMeetings.at, new Date(now.getTime() - (seconds + 600) * 1000)), lte(agentMeetings.at, new Date(now.getTime() - seconds * 1000 + 2000))));
+  }
   // A founder's own call is a test or a request, never a new lead.
   if (result.serious && !founderCaller(caller)) {
     const [lead] = await db.select({ tags: leads.tags }).from(leads).where(eq(leads.id, caller.leadId)).limit(1);

@@ -19,6 +19,7 @@ describe('checkReply', () => {
     expect(checkReply("I'm not able to help with that")).toMatch(/refusal/);
     expect(checkReply('GST number ta ami ekhane share korte parbo na')).toMatch(/refusal/);
     expect(checkReply('Sorry sir, we cannot share that')).toMatch(/refusal/);
+    expect(checkReply('Bina login ke customer cannot see the prices')).toBeNull();
     expect(checkReply('Ji sir, main confirm karke bhejta hu. Kab se start karein?')).toBeNull();
   });
 });

@@ -5,3 +5,6 @@ const not = /(don'?t|do not|no|mat|na) (call|phone)|call (mat|na kar|nahi|nhi)|�
 
 export const wantsCallNow = (text: string) => asks.test(text) && !not.test(text);
 export const grantedCall = (text: string) => text.startsWith('[Call permission granted');
+
+// A declined button or an explicit cancellation stops the scheduled call too.
+export const cancelsCall = (text: string) => /^\[Call permission declined\]$|(?:cancel|रद्द).{0,18}(?:meeting|call|कॉल|मीटिंग)|(?:meeting|call|कॉल|मीटिंग).{0,12}(?:cancel|रद्द)|(?:do not|don't|dont|mat) (?:phone|call)|(?:call|phone) mat (?:kar|kr)|(?:कॉल|फोन) मत|কল করবেন না/i.test(text.trim());

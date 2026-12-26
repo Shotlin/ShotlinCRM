@@ -17,7 +17,8 @@ export async function sweepUnanswered() {
       from messages m where m.state <> 'failed' and m.sent_at > now() - interval '2 days'
       order by m.lead_id, m.sent_at desc, m.created_at desc
     ) x
-    where x.direction = 'inbound' and x.sent_at < now() - interval '2 minutes' and x.sent_at > now() - interval '23 hours'
+    join leads l on l.id=x.lead_id
+    where not (l.tags ?| array['agent-off','opted-out','restricted:+92','restricted:nonbuyer']) and x.direction = 'inbound' and x.sent_at < now() - interval '2 minutes' and x.sent_at > now() - interval '23 hours'
     order by x.sent_at
   `);
   let answered = 0;

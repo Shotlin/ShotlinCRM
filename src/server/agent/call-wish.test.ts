@@ -17,3 +17,9 @@ describe('call requests', () => {
     expect(wantsCallNow('call par baat karni hai')).toBe(true);
   });
 });
+
+it('cancels a pending slot on a declined permission or explicit refusal', async () => {
+  const { cancelsCall } = await import('./call-wish');
+  for (const text of ['[Call permission declined]', 'call mat karna', 'कॉल मत कीजिए', 'cancel the meeting']) expect(cancelsCall(text)).toBe(true);
+  for (const text of ['cancel order', 'kal call karna', 'call me']) expect(cancelsCall(text)).toBe(false);
+});

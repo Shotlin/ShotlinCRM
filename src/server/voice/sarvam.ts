@@ -1,3 +1,4 @@
+import type { VoiceUsage } from './usage';
 import WebSocket from 'ws';
 import { Foreground } from './listening';
 import { levelSpeech, readWav, toFrames, upsampleTo48 } from './audio';
@@ -24,9 +25,12 @@ export class SarvamListener {
   private endedAt?: number;
   private lastFinal = -1;
   private ready = false;
+  private silence = 0;
+  private readonly trimSilence = process.env.CALL_TRIM_SILENCE === 'on';
+  private readonly tailSamples = 16 * Math.max(640, Number(process.env.CALL_SILENCE_MS ?? 340) + 300);
   private ping: NodeJS.Timeout | null = null;
 
-  constructor(private readonly handlers: ListenerEvents) {}
+  constructor(private readonly handlers: ListenerEvents, private readonly usage?: VoiceUsage) {}
 
   async open() {
     const params = new URLSearchParams({
@@ -42,6 +46,9 @@ export class SarvamListener {
       min_speech_duration_ms: process.env.CALL_MIN_SPEECH_MS ?? '200',
       silence_duration_ms: process.env.CALL_SILENCE_MS ?? '340',
     });
+    if (params.get('model') === 'saaras:v4') {
+      params.set('keyterms', JSON.stringify(['Shotlin', 'FullMart', 'Dealkr', 'Ola Maps', 'Hostinger', 'DLT', 'POS']));
+    }
     const socket = new WebSocket(`wss://api.sarvam.ai/speech-to-text-realtime/ws?${params}`, { headers: { 'API-SUBSCRIPTION-KEY': key() } });
     this.socket = socket;
     await new Promise<void>((resolve, reject) => {
@@ -96,7 +103,9 @@ export class SarvamListener {
   }
 
   private send(payload: object) {
-    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(payload));
+    if (this.socket?.readyState !== WebSocket.OPEN) return false;
+    this.socket.send(JSON.stringify(payload));
+    return true;
   }
 
   // Forward each WhatsApp frame immediately. Split larger phone-bridge packets too.
@@ -104,7 +113,18 @@ export class SarvamListener {
     if (!this.ready) return;
     for (let at = 0; at < pcm16.length; at += 320) {
       const chunk = this.foreground.audio(pcm16.subarray(at, at + 320), this.start !== null && this.endedAt == null);
-      this.send({ event: 'audio_input', audio: Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength).toString('base64') });
+      // Keep listening locally during playback. Only skip all-zero frames
+      // after a full VAD tail, never a soft consonant or an active utterance.
+      if (this.trimSilence) {
+        this.silence = chunk.some((x) => x !== 0) ? 0 : this.silence + chunk.length;
+        if (this.silence > this.tailSamples && this.start === null) {
+          this.foreground.skipSilence(chunk.length);
+          if (this.usage) this.usage.skippedSilenceSamples += chunk.length;
+          continue;
+        }
+      }
+      const sent = this.send({ event: 'audio_input', audio: Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength).toString('base64') });
+      if (sent && this.usage) this.usage.sttSamples += chunk.length;
     }
   }
 

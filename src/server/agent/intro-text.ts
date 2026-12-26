@@ -3,7 +3,7 @@ import { showcaseWithQuestion } from './showcase';
 import { foodBusiness, language, texts } from './welcome';
 
 // A founder writes on WhatsApp "send our details to +91…". The agent sends only fixed, approved texts:
-// the welcome package, or an approved template when WhatsApp's 24-hour window is closed.
+// the welcome package waits for the next reply when the chat is closed.
 // Prices here must match docs/ai-brain/agent.md, and each text must pass the safety check.
 export const products = ['grocery', 'restaurant', 'fullmart'] as const;
 export type Product = (typeof products)[number];

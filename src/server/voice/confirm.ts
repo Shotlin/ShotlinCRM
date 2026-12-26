@@ -26,12 +26,12 @@ export function matchCustomer<T extends Candidate>(rows: T[], wanted: string): T
 // A conversational "जी" may answer a question. It cannot authorize a document.
 // Accept a short, unambiguous instruction only after the relevant spoken readback.
 export function documentConsent(kind: 'proposal' | 'agreement', readback: string, reply: string) {
-  const document = kind === 'proposal' ? /proposal|प्रपोज़?ल|प्रस्ताव/i : /agreement|एग्रीमेंट|अनुबंध/i;
+  const document = kind === 'proposal' ? /proposal|प्र[ो]?पोज़?ल|प्रस्ताव/i : /agreement|एग्रीमेंट|अनुबंध/i;
   if (!document.test(readback) || !/(?:भेज|bhej|send).{0,65}[?？]/i.test(readback)) return false;
   if (/[?？]/.test(reply)) return false;
   const words = reply.toLowerCase().replace(/[।!.,，]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const request = words.replace(/^(?:(?:जी|हाँ|हां|yes|haan?|ji|ok(?:ay)?|please|ठीक है|बिल्कुल) )+/u, '');
+  const request = words.replace(/^(?:(?:जी|हाँ|हां|yes|haan?|ji|ok(?:ay)?|ओके|आप|please|ठीक है|बिल्कुल) )+/u, '');
   if (kind === 'proposal' && /agreement|एग्रीमेंट/i.test(request)) return false;
-  if (kind === 'agreement' && /proposal|प्रपोज़?ल/i.test(request)) return false;
-  return /^(?:(?:proposal|agreement|प्रपोज़?ल|एग्रीमेंट) )?(?:send(?: it| (?:the )?(?:proposal|agreement))?(?: please| कर दो| कर दीजिए| kar do)?|भेज ?(?:दो|दीजिए|दीजिये|दें|दो ना)|भेजो|bhej ?(?:do|dijiye|dena)|bhejo)$/iu.test(request);
+  if (kind === 'agreement' && /proposal|प्र[ो]?पोज़?ल/i.test(request)) return false;
+  return /^(?:(?:proposal|agreement|प्र[ो]?पोज़?ल|एग्रीमेंट) )?(?:(?:send|सेंड)(?: it| (?:the )?(?:proposal|agreement))?(?: please| कर दो| कर दीजिए| kar do)?|भेज ?(?:दो|दीजिए|दीजिये|दें|दो ना)|भेजो|bhej ?(?:do|dijiye|dena)|bhejo)$/iu.test(request);
 }

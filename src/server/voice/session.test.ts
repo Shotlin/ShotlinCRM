@@ -36,7 +36,7 @@ vi.mock('../integrations/whatsapp/send', () => ({ cloudCallAction: vi.fn(async (
 vi.mock('../services/calls', () => ({ markCall: vi.fn() }));
 vi.mock('../services/messages/send', () => ({}));
 vi.mock('../realtime', () => ({}));
-vi.mock('./recorder', () => ({ CallRecorder: class { begin() {} } }));
+vi.mock('./recorder', () => ({ CallRecorder: class { begin() {} wav() { return null; } } }));
 vi.mock('./memory', () => ({
   findOrCreateCaller: () => ({ phone: 'test' }), contextPack: () => '', founderCaller: () => false,
   runTool: vi.fn(async () => 'ready'), saveCall: vi.fn(async () => {}),
@@ -123,4 +123,37 @@ it('keeps tool-only turns out of the readback and records the actual spoken ques
   expect(vi.mocked(runTool).mock.calls[1][4].readback).toBe(question);
   await call.end('test');
   expect(vi.mocked(saveCall).mock.calls[0][3]).toContainEqual({ who: 'agent', text: question });
+});
+
+it('isolates a quality test from sales actions and saved call notes', async () => {
+  await call.end('test');
+  vi.clearAllMocks();
+  call = new CallSession({ workspaceId: 'test', callId: 'test', name: 'test', phone: 'test', sdpOffer: '', asClient: true, qualityTest: true });
+  const starting = call.start();
+  await vi.advanceTimersByTimeAsync(1000);
+  await starting;
+  vi.mocked(think).mockResolvedValueOnce(action);
+  final('website भेजो');
+  await vi.advanceTimersByTimeAsync(10);
+  await call.end('test');
+  expect(runTool).not.toHaveBeenCalled();
+  expect(saveCall).not.toHaveBeenCalled();
+});
+
+it('suppresses repeated address questions after a document deferral and preserves the proposal', async () => {
+  vi.mocked(think).mockImplementation(async ({ onText }) => {
+    onText('अपना address बता दीजिए।');
+    return response;
+  });
+  final('पहले proposal बनाओ। एड्रेस अभी नहीं, document से देख लो।');
+  await vi.advanceTimersByTimeAsync(10);
+  expect(vi.mocked(think).mock.calls[0][0].context).toContain('Address deferred');
+  final('Grocery single vendor चाहिए।');
+  await vi.advanceTimersByTimeAsync(10);
+  expect(vi.mocked(think).mock.calls[1][0].context).toContain('Address deferred');
+  await call.end('test');
+  const lines = vi.mocked(saveCall).mock.calls[0][3];
+  expect(JSON.stringify(lines)).not.toContain('अपना address');
+  expect(JSON.stringify(lines)).toContain('पहले proposal');
+  expect(runTool).not.toHaveBeenCalled();
 });

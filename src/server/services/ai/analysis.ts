@@ -1,3 +1,4 @@
+import {suppressed,nonBuyer} from '../../agent/restrictions';
 import { createHash, randomUUID } from 'node:crypto';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../../db/client';
@@ -107,6 +108,10 @@ export async function analyzeMessageFromRun(runId: string, workspaceId: string) 
   }
 
   const { message } = row;
+  if (suppressed(row.lead) || row.lead.tags.includes('agent-off') || (!row.lead.clientId && message.direction==='inbound' && nonBuyer(message.body))) {
+    await db.update(aiAnalysisRuns).set({state:'partial',errorCode:'policy_skip',completedAt:new Date()}).where(eq(aiAnalysisRuns.id,runId));
+    return;
+  }
   if (message.kind !== 'text') {
     const now = new Date();
     const caption = message.body.trim()

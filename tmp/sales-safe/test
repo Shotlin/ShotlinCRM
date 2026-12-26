@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 /Users/sayan/Desktop/ShotlinCRM
+
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  12:02:55
+   Duration  512ms (environment 73%, setup 13%, transform 9%, import 3%, tests 2%, worker 1%)
+

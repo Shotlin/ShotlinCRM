@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, desc, eq, inArray, isNull, like } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, like, notInArray } from 'drizzle-orm';
 import { db } from '../db/client';
 import { clients, dealDocuments, leadNotes, leads, shareLinks } from '../db/schema';
 import { createDeal } from '../services/deals/store';
@@ -19,7 +19,7 @@ const clean = (text: string, max: number) => text.replace(/\s+/g, ' ').trim().sl
 // The client record the agreement names. The lead is linked to it.
 async function clientFor(workspaceId: string, lead: typeof leads.$inferSelect, spec: AgreementSpec) {
   const notes = `Address: ${clean(spec.address, 300)}${spec.gstin ? ` · GSTIN ${clean(spec.gstin, 20).toUpperCase()}` : ''} · Signatory: ${clean(spec.signatory, 80)}`;
-  const values = { name: clean(spec.signatory, 80), company: clean(spec.business, 120), phone: lead.phone, notes };
+  const values = { name: clean(spec.signatory, 80), company: spec.party === 'individual' ? '' : clean(spec.business, 120), phone: lead.phone, notes };
   if (lead.clientId) {
     await db.update(clients).set(values).where(and(eq(clients.id, lead.clientId), eq(clients.workspaceId, workspaceId)));
     return lead.clientId;
@@ -63,7 +63,7 @@ export async function makeAgreement(workspaceId: string, lead: typeof leads.$inf
   });
   // Only the newest unsigned agreement link stays open.
   const older = (await db.select({ id: dealDocuments.id }).from(dealDocuments)
-    .where(and(eq(dealDocuments.workspaceId, workspaceId), eq(dealDocuments.leadId, lead.id), eq(dealDocuments.kind, 'agreement'), like(dealDocuments.title, `%${AGREEMENT_TITLE}`))))
+    .where(and(eq(dealDocuments.workspaceId, workspaceId), eq(dealDocuments.leadId, lead.id), eq(dealDocuments.kind, 'agreement'), notInArray(dealDocuments.status, ['signed', 'client_signed']), like(dealDocuments.title, `%${AGREEMENT_TITLE}`))))
     .map((row) => row.id).filter((other) => other !== id);
   if (older.length) await db.update(shareLinks).set({ revokedAt: new Date() }).where(and(eq(shareLinks.workspaceId, workspaceId), inArray(shareLinks.targetId, older), isNull(shareLinks.revokedAt)));
   const link = await createShareLink(workspaceId, 'agreement', id, 'Agreement sent on WhatsApp', 30);

@@ -372,7 +372,7 @@ export function CallManager() {
               <small>
                 {ask.windowOpen
                   ? 'WhatsApp needs their permission first. Send a request in the chat?'
-                  : 'WhatsApp needs their permission first. The 24-hour chat window is closed, so send a template message first.'}
+                  : 'WhatsApp needs their permission first. Wait for their reply before requesting a call.'}
               </small>
             </div>
           </div>

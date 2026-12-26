@@ -27,3 +27,9 @@ describe('agreement', () => {
     expect(agreementMessage(spec, 'https://crm.shotlin.in/s/x', 'hinglish')).toContain('₹16,520');
   });
 });
+
+it('rejects incomplete addresses, malformed GSTIN and the supplier GSTIN on customer records', () => {
+  expect(missingFor({ ...spec, address: 'Market Road, Kadi, Gujarat' })).toHaveLength(1);
+  expect(missingFor({ ...spec, gstin: '123456' })).toContain('valid client GSTIN');
+  expect(missingFor({ ...spec, gstin: '19HATPM4170H1Z1' })).toContain('valid client GSTIN');
+});

@@ -20,12 +20,12 @@ export function amountsIn(text: string): Set<number> {
   return found;
 }
 
-export function checkReply(reply: string, quoted: Set<number> = new Set()): string | null {
+export function checkReply(reply: string, quoted: Set<number> = new Set(), maxLength: 1200 | 3900 = 1200): string | null {
   if (!reply.trim()) return null;
-  if (reply.length > 1_200) return 'reply is too long';
+  if (reply.length > maxLength) return 'reply is too long';
   if (/shotlin\.com/i.test(reply.replace(/shotlin_help@shotlin\.com/gi, ''))) return 'wrong website';
   // Sayan's rule: never tell a client no. Say we will check and come back instead.
-  if (/not able to help|\bcan(no|')?t (share|provide|send|do|help|offer)\b|\bcannot\b|not possible|possible nahi|share nahi ka?r|nahi (kar|bhej|de) sakt|(korte|dite|pathate) parbo na|করতে পারব না|দিতে পারব না|नहीं (कर|दे|भेज) सकत/i.test(reply)) {
+  if (/not able to help|\bcan(no|')?t (share|provide|send|do|help|offer)\b|\b(we|i|hum)\s+cannot\b|not possible|possible nahi|share nahi ka?r|nahi (kar|bhej|de) sakt|(korte|dite|pathate) parbo na|করতে পারব না|দিতে পারব না|नहीं (कर|दे|भेज) सकत/i.test(reply)) {
     return 'refusal wording';
   }
   for (const match of reply.matchAll(/(?:₹|\brs\.?\s?|\binr\s?)\s?(\d[\d,]*(?:\.\d+)?)(\s?(?:k\b|lakh|crore))?/gi)) {

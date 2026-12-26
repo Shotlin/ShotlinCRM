@@ -1,0 +1,1425 @@
+LNDRY / 22 DEC 2026 · Final R7
+
+LNDRY MARKETPLACE / ALL DEVELOPMENT PHASES COMPLETE
+
+Source code handover
+Ownership transfer and
+maintenance
+Final supplemental agreement · 22 December 2026
+PROJECT TOTAL
+
+RECEIVED
+
+FINAL BALANCE
+
+Including GST
+
+Two payments
+
+Due on client signature
+
+₹59,000
+
+₹32,980
+
+₹26,020
+
+Shotlin Digital Product Studio
+Sayan Mondal · Proprietor
+Developer / Assignor
+
+LNDRY Care Technologies Private Limited
+Anmol Kumar · Director, Founder & CEO
+Client / Assignee
+
+Ground Floor, Old No. 39374, Holding 379/N,
+Banipur Palpara Ward 13, S.N. Dey Road, Habra,
+North 24 Parganas, West Bengal 743233, India.
+
+Principal place of business
+Unit 301, Floor 3 / Shaft 1, Tower H, Brahma Sky
+City, Dhanori, Pune, Maharashtra 411015, India.
+
+GSTIN 19HATPM4170H1Z1
++91 97758 45587
+sayan@opslin.com
+
+GSTIN 27AAGCL9494E1Z1
++91 98101 46061
+
+Effect of signing
+This agreement supersedes all prior unsigned handover versions. LNDRY owes the balance on
+signature. Ownership passes only after both parties sign and full payment clears.
+
+All development phases complete
+Six calendar months of maintenance start under clause 4.1 after full payment. Sections 4–5 define covered
+work and deferred Apple submission.
+This agreement supplements the Project Development Agreement, Version 3.0 dated 12 June 2026.
+Schedule A covers the delivered software. Schedule B records actual handover separately.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+01 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+01 / PAYMENT AND ACCEPTANCE
+
+Parties and agreement scope
+1.1 Parties and legal capacity
+Shotlin Digital Product Studio, acting through Sayan Mondal, Proprietor, is the Developer and Assignor.
+LNDRY Care Technologies Private Limited is the sole Client, beneficiary and Assignee of the rights
+granted to LNDRY. The registered particulars on page 1 form part of this agreement.
+Anmol Kumar signs solely as LNDRY’s authorised Director. He gives no personal guarantee and incurs no
+personal liability for company debts by signing. This does not exclude responsibility for his own
+independent acts or personal obligations arising under applicable law.
+Shotlin shall ensure that employees, contractors, freelancers and subcontractors contributing to the
+assigned work have signed appropriate confidentiality and rights-assignment arrangements in favour of
+Shotlin or directly in favour of LNDRY, as applicable. Shotlin will confirm the chain of rights for the work
+it supplies.
+
+1.2 Relationship with the development agreement
+This supplemental agreement takes effect upon signature by both parties. It governs final payment,
+acceptance, assignment, source delivery, independent developers, support, data, security, accounts,
+deployment, publication, exit, liability and dispute resolution. Clause 10.3 governs conflicts with the
+original agreement.
+After transfer, LNDRY may independently operate and develop its marketplace subject to the rights and
+restrictions in section 2. Section 4 determines when complimentary support applies.
+Agreement guide
+
+Where to find the terms
+
+Payment and rights
+
+Sections 1–2 cover payment clearance and ownership.
+
+Delivery and support
+
+Sections 3–5 cover technical delivery, changes and app stores.
+
+Operations and exit
+
+Sections 6–10 cover accounts, risk, transition and execution.
+
+Verification
+
+Schedule A lists tests. Schedule B records actual receipt.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+02 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+01 / PAYMENT AND ACCEPTANCE
+
+Final balance and transfer date
+1.3 Project consideration and billing
+
+The fee is ₹50,000 plus ₹9,000 GST. LNDRY has paid ₹12,980 and ₹20,000. The remaining ₹26,020 is due
+immediately on LNDRY’s signature. Record any invoice correction or lawful TDS with supporting evidence. No
+duplicate GST, royalty, compulsory renewal or separate transfer fee applies. Minor defects, verification and Apple
+enrolment do not defer payment.
+Shotlin received ₹12,980 (₹11,000 plus ₹1,980 GST) on 14 June 2026 under SL/ADV/26-27/102. LNDRY’s GST
+registration took effect on 30 July 2026, so the advance was recorded without its GSTIN. Shotlin will issue
+eligible subsequent B2B tax invoices using LNDRY’s valid GSTIN 27AAGCL9494E1Z1 and reconcile GST already
+accounted for on the advance to avoid double taxation. Input tax credit eligibility is subject to applicable law.
+Account entry
+
+Amount including applicable GST
+
+Total consideration
+
+₹59,000
+
+First advance
+
+₹12,980
+
+Second payment
+
+₹20,000
+
+Final balance
+
+₹26,020 due on client signature
+
+1.4 Payment clearance and handover
+
+The transfer date is the later of both signatures and full cleared settlement, including properly evidenced
+statutory deductions. Initiating a transfer or sharing a screenshot is insufficient. Shotlin may withhold final code
+and assignment until then, without disabling existing production services. No unilateral set-off applies except as
+required by law.
+LNDRY shall provide the payment reference. Any lawful withholding must be evidenced, credited as applicable
+and supported by certificates when due. The parties record clearance and technical receipt separately in
+Schedule B. Neither event proves the other. Section 3 sets delivery deadlines. No extra fee applies to the agreed
+assignment or handover.
+
+1.5 Completed development and reserved rights
+
+LNDRY acknowledges completion of all agreed development phases, including Phases 1 and 2. The Android apps
+have been uploaded to Google Play. The deferred iOS submission is separate. Signing preserves claims for
+missing agreed items and covered defects, including defects that were not reasonably apparent at inspection.
+LNDRY may record missing code, credentials, configurations or manuals, nonconforming features, security
+concerns and rights defects in Schedule B. Acceptance of one item does not waive hidden defects elsewhere.
+Claims remain subject to the agreed scope, support period and section 7.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+03 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+02 / INTELLECTUAL PROPERTY
+
+Ownership of the delivered work
+2.1 Exclusive assignment of LNDRY-specific work
+
+On the transfer date, Shotlin assigns LNDRY all transferable rights in the custom work created for the
+marketplace, worldwide for the entire remaining statutory copyright term. LNDRY may operate, copy, modify,
+distribute and develop it commercially for its business, affiliates and franchises. The price on clause 1.3 covers
+this exclusive assignment. Non-use in the first year does not cause the assignment to lapse.
+The Assigned Works are the transferable project-specific materials created or customised by Shotlin for the paid
+development scope in Schedule A. They include the custom business code, operating algorithms, vendor
+management, marketplace workflows, commission structures, pricing configurations, interface designs and the
+following materials, to the extent developed for this project.
+Category
+
+Assigned materials
+
+Applications
+
+Flutter customer and combined vendor/rider apps for Android and iOS,
+Next.js website and React administration dashboard.
+
+Server and data
+
+Backend logic, APIs, database design, schema, migrations, integration code
+and project-specific configurations.
+
+Design and release
+
+Figma files created for LNDRY, graphics, icons, interface layouts, build scripts
+and technical, deployment and API documentation.
+
+Corrections
+
+Covered project-specific fixes, patches and changes supplied by Shotlin
+under clause 2.2.
+
+The assignment includes reproduction, storage, hosting, execution, adaptation, distribution, commercial operation,
+communication, maintenance and creation of derivative works, subject to clauses 2.3 and 2.4. Possession of a
+copy before transfer gives no independent redistribution rights.
+Permanent non-reuse
+Shotlin will never reuse, sell, license, publish, adapt or incorporate LNDRY-specific code, designs, data or
+confidential workflows into another product, portfolio or client project. Shotlin may handle these materials
+solely to deliver authorised services to LNDRY or satisfy mandatory legal duties. This restriction continues
+after the engagement ends. This includes all other laundry, dry-cleaning and cleaning services, competing
+marketplaces and other industries.
+
+2.2 Future modifications and additional assignments
+Covered Shotlin fixes and included modifications belong to LNDRY upon delivery once the original transfer
+conditions are met. For separately commissioned work, transfer follows full payment of that quotation under its
+written assignment. No automatic transfer of unpaid work applies.
+Shotlin will sign reasonable confirmatory documents to record the agreed assignment. New proposals do not
+transfer rights in unpaid work.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+04 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+02 / INTELLECTUAL PROPERTY
+
+Embedded software and licences
+2.3 Retained rights and external components
+Shotlin retains its independently developed frameworks, general algorithms and reusable business logic.
+Shotlin will identify embedded components in writing. This exception never permits reuse of LNDRYspecific code or confidential information. LNDRY receives a perpetual, worldwide, royalty-free, nonexclusive right to use, maintain and adapt necessary embedded components within its platform through
+authorised developers. Third-party licences remain controlling. Standalone resale, white-labelling or
+sublicensing to unrelated businesses requires Shotlin’s written consent.
+Shotlin retains pre-existing libraries, templates, methods and generic tools. The embedded licence starts
+on the transfer date and includes copying necessary for builds, testing, deployment and recovery. It does
+not confer standalone title to these components or access to unrelated projects.
+Shotlin will provide a register of known third-party and open-source components, versions, licence
+terms, required notices and applicable restrictions. External SDKs, software, trademarks, subscriptions
+and services remain subject to their owners’ rights.
+
+2.4 Commercial use and independent development
+LNDRY may use its employees, subsidiaries, authorised businesses, franchisees and independent
+developers to operate its marketplace. After transfer, LNDRY may grant secure access, change its
+applications, upgrade dependencies, alter databases and APIs, integrate services, deploy builds and
+create derivatives for its business. No recurring Shotlin royalty applies.
+These ownership rights survive the end of maintenance. Changes to supported code without prior
+written approval end complimentary support under clause 4.4. Separate applications may connect
+through the existing API under clause 4.3.
+
+2.5 Authority and non-infringement
+Shotlin warrants it has authority to grant the specified rights, has secured appropriate contributor
+permissions and has not knowingly incorporated unauthorised proprietary material, malware, hidden
+access or remote-control mechanisms. It will disclose known licence obligations and reasonably assist
+with legitimate claims under clause 7.4.
+Independent software development
+No industry exclusivity or non-compete applies. Shotlin may independently develop competing
+laundry or cleaning products with similar standard functions using its own knowledge, tools and
+generic algorithms. It must never use LNDRY-specific code, designs, confidential logic or business
+information for that work.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+05 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+03 / TECHNICAL HANDOVER
+
+Source delivery and access
+3.1 Mandatory deliverables and timing
+Shotlin will deliver the complete project-specific source and supporting materials in Schedule A in
+usable form. LNDRY must be able to build, maintain and deploy the agreed components using the
+supplied instructions, authorised accounts and applicable external services. Compiled files or
+screenshots alone are insufficient.
+From the transfer date
+
+Responsibility
+
+Within 3 working days
+
+Shotlin will push the final source code to GitHub and transfer ownership
+of the repository to LNDRY Care Technologies Private Limited.
+
+Within 10 working days
+
+Shotlin will supply the Schedule A technical package and offer joint
+verification. Both deadlines start on the same transfer date.
+
+External blockers
+
+Document any missing access, client information or provider restriction
+promptly. Record the affected item, required action and revised date
+agreed in writing. Unaffected work continues.
+
+Documentation covers delivered functions and applicable infrastructure. Bespoke training materials,
+replacement architecture, capacity expansion and unrelated environments require a separate quotation.
+Working days follow clause 4.2.
+
+3.2 Repository ownership and administrative control
+LNDRY will nominate its company-controlled GitHub destination and accept the transfer. LNDRY then
+controls access, permissions, authorised developers, backups and further development. Shotlin will
+retain no exclusive control. Its support access must be documented and revocable.
+Prior access permits ordinary business operation without accelerating the assignment. The transfer
+covers only the final LNDRY project code. Shared accounts, internal systems and unrelated repositories
+are excluded.
+Evidence of delivery
+Record ownership confirmation and the date in Schedule B. Record account access by role and
+service only. Never record passwords or other live credentials in this agreement.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+06 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+03 / TECHNICAL HANDOVER
+
+Verification and recovery
+3.3 Joint technical acceptance
+The parties will use Schedule A to verify each delivered item and record the outcome in Schedule B.
+Shotlin will provide reasonable help during those checks. Verification should use a safe test environment
+wherever a test might affect customers or transactions.
+Check
+
+Evidence of successful handover
+
+Access and completeness
+
+LNDRY confirms ownership, access to the final source and the ability to
+retrieve it independently. Compare components with Schedule A.
+
+Build and release
+
+Follow the build instructions with appropriate dependencies and clientsupplied accounts. Confirm availability of instructions and configurations.
+
+Operations
+
+Check applicable administrative roles, database access, recovery
+materials and continued operation of existing production services.
+
+Exceptions
+
+Document missing items and reproducible defects separately. Agree a
+responsible party and completion date for each.
+
+3.4 Dependencies and authorised support access
+Shotlin must identify known operational dependencies. It shall not retain hidden accounts,
+undocumented administrator rights, backdoors or undisclosed remote access. Any support access
+requires LNDRY’s authorisation and must be limited to the minimum permissions and duration required.
+Remove access once no longer needed.
+
+3.5 Backup and recovery
+Shotlin will supply a usable export or backup of the relevant LNDRY database through a secure channel,
+together with restoration instructions. Both parties will check integrity and usability without overwriting
+live data. LNDRY will retain an independent copy of the delivered software and manage subsequent
+backup schedules, recovery infrastructure and access controls.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+07 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+04 / MAINTENANCE
+
+When the six months begin
+4.1 Payment, verification and commencement
+After both signatures and full cleared settlement, Shotlin will deliver the agreed technical package
+under section 3. LNDRY shall verify the complete package within seven working days of receipt.
+Complimentary maintenance runs for six calendar months from the applicable start date below.
+Event
+
+Maintenance start date
+
+Verified handover
+
+The date LNDRY verifies actual technical handover. The parties record that
+date separately in Schedule B.
+
+No material objection
+
+If LNDRY gives no documented material deficiency notice within seven
+working days after receiving the complete package, verification is deemed
+complete for maintenance timing alone at the end of that window.
+
+Client-only delay
+
+If only LNDRY’s missing access, information, availability or cooperation
+blocks handover, support begins no later than the 15th working day after
+written readiness notice. Earlier verified or deemed commencement still
+applies.
+
+A readiness notice is valid only after full clearance and both signatures, when Shotlin is ready to deliver
+and identifies the client action preventing handover. Deemed commencement proves neither actual
+receipt nor payment.
+
+Material deficiencies
+A material deficiency is an omission or failure within the agreed deliverables that substantially prevents
+independent deployment or operation of an essential component. LNDRY must identify the affected item,
+evidence and impact. Shotlin will remedy genuine deficiencies attributable to it. The verification window
+for the affected item runs from corrected delivery. The client-delay rule cannot be used to bypass an
+unresolved material deficiency attributable to Shotlin.
+No automatic extension
+Minor issues, cosmetic preferences, enhancement requests, deferred Apple enrolment, later fixes
+and updates do not postpone, restart or extend the term. Shotlin may suspend support and final
+handover on written notice while payment is overdue. Any further rescheduling due to prolonged
+delay requires mutual written agreement.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+08 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+04 / SUPPORT COMMITMENTS
+
+Coverage and service targets
+During active maintenance, Shotlin will diagnose, correct, patch and assist redeployment for reproducible defects
+in its supported release under clauses 4.3–4.5.
+Coverage includes both mobile apps, website, dashboard, backend, database logic, payment, OTP, SMS and
+notification integrations, functional interface problems, abnormal lag, build and deployment defects attributable
+to Shotlin within agreed operating conditions.
+
+4.2 Reporting, response and resolution
+Report through the agreed written channel with the affected build, symptoms, safe logs and reproduction steps
+where available. Response means acknowledgement and start of investigation. Both clocks start on receipt of an
+actionable report. Working hours are Monday–Friday, 10 am–6 pm IST, excluding West Bengal public holidays. P1
+and P2 resolution clocks count elapsed hours, including Saturdays, but pause throughout Sundays and West
+Bengal public holidays. Response times count working time only.
+Priority and impact
+
+Response
+
+Resolution target
+
+P1 Critical
+Outage, major crash, payment or
+order failure
+
+2 working hours
+
+36 hours
+
+P2 High
+Booking, order processing,
+acceptance or tracking failure
+
+4 working hours
+
+72 hours
+
+P3 Medium
+A workaround exists
+
+1 working day
+
+4 working days
+
+P4 Low
+Minor display or UI fault
+
+2 working days
+
+6 working days
+
+Working days are Monday to Friday excluding West Bengal public holidays.
+Resolution means a correction or a mutually accepted workaround. If complexity or an external dependency
+prevents timely completion, Shotlin will explain findings, next steps and a revised estimate in writing. Resolution
+clocks also pause while a documented external dependency, missing access or client input blocks work. Shotlin
+will notify LNDRY when the pause starts and when work resumes. Support may be suspended for overdue
+payment on notice.
+These are service targets for covered defects, with no automatic penalty or service credit. They exclude new
+work and routine changes. Eligible issues reported before expiry remain eligible after the applicable expiry date,
+subject to the change-control terms. Late payment, inactivity and delayed publication do not extend the
+maintenance period.
+Critical issues take priority. No 24/7 monitoring or dedicated staff are included. Clause 7.5 governs unresolved
+material defects.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+09 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+04 / MAINTENANCE
+
+Independent development
+4.3 Independent teams and separate API integrations
+
+LNDRY may appoint another developer to build software in a separate repository and deployment. Use
+documented endpoints, authorised credentials, agreed limits and supported data formats. Do not write directly to
+the original database, bypass access controls or change the supported repositories. This arrangement preserves
+eligible maintenance for the original platform.
+The parties will document applicable request limits, authentication requirements and supported formats before
+connecting a separate application. LNDRY is responsible for its team’s access controls, testing, usage and data
+practices. Appointment of another developer alone does not end support.
+The supported version
+The supported version is the final source code delivered to LNDRY at handover. Only subsequent patches
+and changes issued or expressly approved in writing by Shotlin become part of that supported version.
+This condition governs complimentary support and does not revoke ownership.
+
+4.4 Changes to the delivered platform
+
+During the six-month period, if LNDRY or another developer changes any code in the transferred repository or
+deployed software without Shotlin’s prior written approval, complimentary maintenance for the delivered
+platform ends from that change. This applies even if the change is later reversed. Shotlin will give written notice
+identifying the change and available evidence. Reinstatement requires a separate written agreement.
+This includes merges, dependency updates, database migrations, build scripts, deployment code and altered
+releases. Read-only inspection, cloning, backups, ordinary content administration and secure credential rotation
+without code changes are permitted. Existing obligations that cannot lawfully be excluded remain unaffected.
+LNDRY and its developers are responsible for their applications and usage. Shotlin excludes liability to the extent
+failures, slowdowns, security vulnerabilities, data corruption, excess resource use or disruption result from
+external software, unauthorised integrations, excessive API traffic or third-party changes. Document usage limits
+before connection. A defect reproducible in the unchanged API within agreed limits remains covered during
+active support.
+Example / A separate reporting application
+If the original API returns the correct data but the reporting application calculates a wrong total, the
+external developer is responsible. If the unchanged API itself reproduces the fault under agreed
+conditions, Shotlin handles the covered defect while support remains active.
+LNDRY bears additional infrastructure charges caused by excessive use of its APIs. External investigation, data
+recovery, optimisation and repairs require a written quote, approval and payment before work begins. Covered
+defects in the original API remain free.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+10 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+04 / MAINTENANCE
+
+What requires a quotation
+4.5 Included adjustments, exclusions and paid services
+
+The parties will classify requests by their actual purpose and combined effect. A defect is a failure of agreed
+functionality. A request for a new capability is separately chargeable even when it appears in an existing screen.
+Shotlin will reasonably accommodate minor to moderate usability improvements, workflow refinements and
+optimisation of existing functions within the original architecture. Classification depends on purpose, engineering
+effort, dependencies and cumulative impact, regardless of the name given to a request. No fixed monthly hours,
+continuous development or dedicated engineering team are included.
+Request
+
+Treatment during active maintenance
+
+Correct a defect
+
+Included. Diagnose and repair a reproducible failure in agreed functionality.
+Supply the patch and reasonable redeployment help.
+
+Adjust an existing feature
+
+Reasonable minor to moderate adjustments to an existing rule, layout or filter
+are included within the original scope. Both parties must agree in writing on
+scope and timing first. No unlimited revisions.
+
+Build a new function
+
+Always quoted separately, even if small. Examples include a subscription
+module, franchise dashboard, AI integration, additional app, payment provider
+or API endpoint.
+
+Major modification
+
+A redesign, rewrite, architecture change, substantial database change or
+capacity upgrade requires a separate quote. A series of related requests is
+assessed together.
+
+Written approval and payment before work
+Shotlin will describe scope, price, taxes, dependencies, delivery dates and acceptance criteria in a written
+quotation. Work begins after LNDRY accepts and the quoted amount clears. This also applies to external
+software diagnosis, even when no repair follows. No unapproved charges will be incurred.
+
+External costs and operations
+LNDRY bears hosting, account subscriptions, traffic and capacity costs, provider charges and routine content or
+operational services. Support excludes failures caused by external outages, changed provider requirements,
+incorrect client data, expired credentials or unsupported configurations. Shotlin remains responsible for covered
+defects in its original integration logic.
+
+Scope of a quotation
+
+The quotation will identify the work, deliverables, price, applicable taxes, access requirements, payment terms
+and acceptance checks. No additional service charge arises without written approval. Payment for a diagnosis
+covers that investigation even when a repair is unnecessary. Further work requires approval if outside the paid
+scope.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+11 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+05 / APPLICATION PUBLICATION
+
+Initial Apple submission
+5.1 Two applications and no fixed expiry
+
+Once LNDRY provides its own active Apple Developer account, delegated access, content, declarations and
+approvals, Shotlin will prepare, sign, upload and submit both original apps without a submission service fee, even
+if requested years later. Shotlin will correct its own submission or implementation errors and resubmit as
+reasonably necessary. This promise survives the end of maintenance.
+Both applications means the customer app and the combined vendor and rider app. LNDRY has yet to provide its
+Apple Developer account. This is a publishing dependency outside the completed development phases and does
+not postpone payment, transfer or the support end date.
+
+5.2 Publication assistance and review
+Step
+
+Responsibility
+
+Account and access
+
+LNDRY owns the organisation membership and grants appropriate App Store
+Connect permissions securely.
+
+Listing and declarations
+
+LNDRY supplies business details, approved content, privacy declarations,
+policies and required approvals. Shotlin assists with the app records.
+
+Build and submission
+
+Shotlin prepares the covered iOS builds, signs and packages them,
+configures the listing using supplied materials, uploads and submits for
+review.
+
+Review and resubmission
+
+Shotlin addresses issues attributable to its covered implementation or
+submission and resubmits corrected builds as reasonably required. LNDRY
+handles business and account matters.
+
+5.3 Included service and future upgrades
+
+The commitment covers the delivered release and included Shotlin fixes. For later paid Shotlin upgrades, the
+quotation identifies the release and publishing work included. Shotlin will correct publishing defects it causes
+within that agreed scope. Shotlin is not responsible for third-party builds. Substantial SDK upgrades,
+compatibility redevelopment, store-policy migrations and later store updates require a separate prepaid quote,
+even if required before submission. Standard initial submission remains free.
+Android uploads are complete. LNDRY pays store memberships and provider fees. Apple and Google control
+review and approval. No publication date or approval is guaranteed.
+
+5.4 Technology lifecycle and future compatibility
+
+Assess compatibility against the agreed environment and supported dependencies at delivery. Later changes to
+operating systems, frameworks, SDKs, infrastructure, store rules, external APIs or security standards may require
+a separately approved and prepaid upgrade. Shotlin will explain the need before work starts. Standard initial
+Apple submission for the original apps remains included without expiry under clauses 5.1–5.3.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+12 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+06 / ACCOUNTS AND SECURITY
+
+Infrastructure and credentials
+6.1 Account ownership and administrative control
+LNDRY controls its business data and dedicated cloud, domain, store, payment, analytics, messaging and
+production accounts. Shotlin will assist with provider-permitted transfer or migration, private credential
+exchange and rotation. Shared agency accounts remain separate. LNDRY manages ongoing backups,
+subscriptions and access. Document all support access and limit it to approved tasks.
+LNDRY shall have ultimate administrative control over all dedicated project assets below. Shotlin shall
+transfer the applicable administrative rights through provider-supported procedures and record them in
+Schedule B.
+Service group
+
+Dedicated assets under LNDRY control, where applicable
+
+Infrastructure
+
+AWS and other project cloud services, server and deployment accounts,
+databases, storage, backups and production environments.
+
+Domains and certificates
+
+Domain registration including the LNDRY business domain, DNS, hosting,
+renewal contacts and SSL certificate management.
+
+Development and stores
+
+Final GitHub repository, Google Play Console, Apple Developer and App
+Store Connect accounts, Firebase and related app services.
+
+Transactions
+
+Configured payment gateways and associated business, settlement and
+account administration. LNDRY provides required verification.
+
+Communications
+
+SMS, OTP, email, notifications, analytics, tracking services and other
+production integrations.
+
+If a dedicated service is under Shotlin’s contact details, Shotlin will assist with provider-permitted
+reassignment. Where transfer is unavailable, the parties will identify a client-owned replacement, any
+provider requirements and any separately approved migration beyond scope. Shotlin will not retain
+exclusive control of critical LNDRY accounts.
+
+6.2 Secure access and rotation
+Use provider invitations and delegated roles wherever possible. Exchange any necessary secrets through
+an authenticated secure channel. Never place secrets in source files, documentation or unsecured
+messages. LNDRY may rotate credentials at its discretion. Shotlin will reasonably assist, confirm role
+changes and remove obsolete access. LNDRY will maintain recovery methods and review permissions
+after transfer.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+13 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+06 / ACCOUNTS AND SECURITY
+
+Business data and incidents
+6.3 Customer and business data
+LNDRY retains ownership and lawful control of business data collected, generated, stored or processed
+through its platform, subject to applicable law and third-party rights. No assignment of customer rights
+to Shotlin is implied.
+Category
+
+Examples of protected data
+
+Customers
+
+Names, contact details, pickup and delivery addresses, location data,
+communications and support records.
+
+Bookings and orders
+
+Service selections, order history, garment, shoe, bag and other service
+records, tracking events and fulfilment information.
+
+Finance and partners
+
+Transactions, payments, vendor and partner information, commissions,
+earnings and settlement records.
+
+Operations
+
+Rider and employee records, business reports, analytics and operational
+information.
+
+Shotlin may access only what is reasonably necessary for authorised delivery, maintenance, recovery or
+compliance. It shall not sell, independently exploit, disclose or transfer data for unrelated purposes. Use
+limited or masked examples for testing wherever practical.
+
+6.4 Security measures and incident notification
+Each party will apply reasonable technical and organisational safeguards for the systems and data
+within its responsibility, including controlled access, secure transmission and measures against
+unauthorised modification, destruction, disclosure or loss.
+Both parties must protect confidential information. For systems or data under its control, Shotlin will
+notify LNDRY without undue delay and within 24 hours of learning of a suspected or confirmed incident.
+It will share known facts and assist containment within its access and authority. Shotlin has no duty to
+monitor independently managed systems. All mandatory reporting duties and shorter legal deadlines
+remain unaffected. Neither party may use hidden access or deliberately disrupt authorised operations,
+including during disputes.
+Initial notice will describe the known event, affected systems, potential exposure and immediate
+corrective action. Give updates as facts become available. Preserve relevant evidence and cooperate in
+investigation, containment and remediation. Both parties remain responsible for applicable Indian data
+protection, IT and cybersecurity duties.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+14 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+06–07 / SECURITY AND ASSURANCES
+
+Access and accountability
+6.5 No unauthorised interference
+Shotlin shall not disable applications, interrupt live services intentionally, restrict authorised access,
+change administrator credentials or modify or delete production data without authority. It shall not
+interfere with publishing, payments or infrastructure. A dispute or suspension of support never
+authorises interference with LNDRY’s systems or data.
+
+6.6 Confidentiality and non-disclosure
+Both parties shall safeguard commercial, technical, financial and personal information received through
+the engagement. This includes customer records, credentials, architecture, vendor arrangements,
+commission models, pricing and internal workflows.
+Restrict disclosure to authorised persons with a genuine need and confidentiality duties, or disclosures
+required by law. The prior NDA continues. These duties survive termination, and closure follows clause
+8.4.
+
+6.7 Security after handover
+LNDRY manages credentials, staff permissions, backups and monitoring after transfer of control. Subject
+to clause 7.3, Shotlin bears no financial responsibility to the extent incidents result from phishing, shared
+passwords, third-party attacks, client misconfiguration or systems outside its control. Helping investigate
+or restore service does not admit fault. Covered original vulnerabilities remain subject to correction.
+Mandatory reporting and legal duties continue.
+
+7.1 Developer warranties
+Shotlin provides development and limited technical maintenance only. It does not supply managed
+hosting, ongoing cybersecurity monitoring, payment processing, insurance or commercial operations.
+Shotlin warrants conformity to the agreed development scope, subject to documented exceptions and
+exclusions, authority to grant the specified rights, and disclosure of known dependencies and licence
+restrictions. It has not knowingly introduced malicious code or undisclosed access. It will not knowingly
+misuse confidential or production data and will reasonably cooperate in handover.
+
+7.2 Responsibility for technical failures
+Responsibility follows the actual cause of failure. Shotlin covers reproducible defects in the delivered
+software during active maintenance, subject to section 4. LNDRY remains responsible for operations,
+third-party accounts, subscriptions, infrastructure expense and independent changes.
+Use the reported symptoms, version information and safely available logs to distinguish a fault in the
+covered software from a separate application or provider outage. Investigation of external systems
+beyond this check follows clause 4.5.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+15 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+07 / FINANCIAL RESPONSIBILITY
+
+Liability and IP claims
+7.3 One aggregate financial limit
+
+To the fullest extent permitted by law, each party’s total monetary liability to the other across the original
+agreement and this supplement is limited to the net development fees actually received by Shotlin for the
+original project, excluding GST, reimbursements and third-party charges, and shall in no event exceed ₹50,000
+for claims covered by this limit.
+This single aggregate includes ordinary confidentiality and data protection claims, IP indemnification, defence
+costs, settlements and awards. All amounts applied to qualifying claims reduce the remaining limit. It does not
+renew for each claim, component, incident or legal theory. No double recovery applies.
+The monetary limits and exclusions do not apply to payment obligations, fraud, wilful misconduct or any liability
+that cannot lawfully be limited or excluded. Nothing in this section waives mandatory legal duties or remedies.
+Ordinary software defects
+Clause 7.5 requires an opportunity to correct a verified defect first. The lower recovery formula in clause 7.7
+also applies. The ceiling is never a fixed payment or automatic refund.
+
+7.4 Third-party intellectual property claims
+
+Shotlin shall indemnify LNDRY only for third-party claims directly caused by unauthorised material supplied by
+Shotlin or lack of rights it promised. LNDRY must give prompt notice, cooperate and allow Shotlin to control the
+defence. The cap includes reasonable defence costs, final awards and approved settlements. Claims are
+excluded to the extent caused by client-supplied materials, changes by LNDRY or other developers, or
+combinations with external software outside the agreed scope. This exclusion does not excuse infringement
+present in Shotlin’s original work. No settlement may impose admissions or obligations on LNDRY without its
+written consent.
+Where reasonably practicable, Shotlin may secure permission, modify or replace the affected implementation.
+Excluded client materials include supplied logos, trademarks, business names, photographs, designs, content
+and instructions to the extent they caused the claim. LNDRY shall not admit liability, settle or incur costs on
+Shotlin’s behalf without written authorisation. Both parties shall reasonably mitigate loss.
+Mixed causes
+If a claim concerns both Shotlin’s original materials and another developer’s later work, responsibility
+under this clause is limited to the part attributable to the covered original materials. This clause does not
+create an additional liability cap.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+16 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+07 / DEFECTS AND REMEDIES
+
+Correction comes first
+7.5 Verification and opportunity to cure
+A software fault, temporary outage or missed service target alone does not trigger compensation, a
+refund, a penalty or a service credit. For an ordinary defect the primary remedy is diagnosis, repair,
+replacement, optimisation or an equivalent functional solution without extra charge for covered work.
+Step
+
+Procedure
+
+1 Document
+
+Identify the agreed function, material failure, affected component,
+circumstances and steps to reproduce. Supply available logs, safe test
+access, transaction references and evidence of the claimed direct loss.
+
+2 Investigate
+
+Shotlin may inspect, reproduce, review changes and test a remedy. Both
+parties will protect evidence and provide reasonable access and
+cooperation. Clause 4.2 governs initial response and resolution targets.
+
+3 Correct
+
+If a material defect remains at the end of the applicable resolution target,
+LNDRY shall allow 15 additional working days for correction. Shotlin will
+report findings, proposed action and expected completion. Documented
+blockers under clause 4.2 pause the affected period. At its end Shotlin
+shall report the outcome under clauses 7.9–7.12.
+
+4 Verify
+
+Test the corrected function against the agreed requirements. A temporary
+workaround requires mutual acceptance. Record any agreed additional
+time for complex work and the permanent remedy in writing.
+
+Ordinary financial recovery for a software defect requires a material, reproducible failure of an expressly
+agreed function directly and exclusively attributable to Shotlin’s original implementation or its authorised
+fixes. LNDRY must have provided the necessary access, evidence and opportunity to cure. A qualifying
+failure must persist without effective correction or a reasonable equivalent solution after that process.
+No unilateral assessment
+Liability and recoverable costs require written settlement or binding determination under section 9.
+This process does not prevent urgent protective action, compliance with law or preservation of
+legal rights.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+17 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+07 / ALLOCATION OF RISK
+
+Operational risk and recovery
+7.6 After handover and third-party services
+On assumption of control LNDRY manages its staff, credentials, backup schedules, security settings,
+services and infrastructure. Shotlin is not liable to the extent loss results from client actions, credential
+sharing, phishing, inadequate backups, external attacks, unauthorised changes or independently
+managed systems. Covered vulnerabilities in Shotlin’s own software remain subject to correction.
+External events include AWS outages, Cloudinary or Cloudflare disruption, DNS or SSL expiry,
+connectivity failures, bank, UPI, Razorpay, Cashfree or PhonePe outages, SMS, OTP or Firebase failures,
+mobile network failures, regional restrictions, provider suspensions, mapping service or Apple or Google
+store disruptions, external APIs and government measures beyond reasonable control. Provider changes
+to pricing, policies or availability are outside Shotlin’s control. Shotlin remains accountable for its own
+proven breach. External forensics, restoration and recovery follow clause 4.5, subject to mandatory
+duties.
+LNDRY manages laundry operations, lost or damaged goods, riders, delivery times, refunds, pricing,
+commissions, licences and customer promises. No sales, transaction volume, uptime or scalability is
+guaranteed. Capacity expansion requires a quote. No perpetual vulnerability patching is included after
+expiry, subject to timely covered reports and mandatory duties.
+Subject to clause 7.3, neither party may recover indirect, incidental, consequential, speculative or
+punitive losses. Shotlin excludes commercial losses including lost bookings, revenue, profit, customers,
+goodwill, opportunities, interruption, ordinary operating expenses and customer compensation.
+
+7.7 Maximum recovery for an ordinary defect
+Only after clause 7.5 is satisfied, recovery is limited to the lowest of the verified necessary and
+reasonable direct cost of correcting the affected function, its separately documented development fee if
+any, and the unused aggregate limit under clause 7.3. Recovery excludes upgrades or enlargement of
+scope.
+
+7.8 No unilateral deduction
+An allegation, open ticket or disputed claim does not authorise withholding, reversing, offsetting or
+deducting payments. Adjustments require mutual written settlement, binding determination or a legal
+requirement.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+18 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+07 / TECHNICAL OUTCOMES
+
+Written findings and closure
+7.9 Written inability letter
+If a verified material defect remains unresolved after the initial resolution target, the 15 additional
+working days under clause 7.5 and any agreed extension, Shotlin shall issue a written outcome. If Shotlin
+determines that neither correction nor a reasonable equivalent is feasible, its authorised representative
+shall sign and deliver a written inability letter to LNDRY.
+The letter must identify the affected function, supporting evidence, technical cause, corrective attempts,
+test results and remaining deficiency. Delay, interim assistance, a workaround or a request for
+information does not itself establish inability or liability.
+Financial settlement
+For ordinary software defects, the inability letter precedes any voluntary financial settlement. It
+does not set an amount or authorise deduction. Both parties must agree recoverable costs in
+writing under clauses 7.3 and 7.7. A disputed finding or absence of a letter may be referred under
+section 9 for binding determination. Mandatory remedies remain available.
+
+7.10 Material and minor issues
+An ordinary defect must substantially prevent an essential agreed function from serving its intended
+purpose to qualify for monetary recovery. Cosmetic issues, isolated display errors, minor performance
+variations, subjective preferences and refinements do not independently justify compensation, rejection
+of other work or withholding payment. Covered minor defects remain eligible for correction.
+
+7.11 Functional equivalence
+Shotlin may repair, replace, optimise or reconfigure an implementation. Successful verification requires
+the agreed business outcome, functionality and security in the supported environment. A different
+engineering preference alone does not establish failure. LNDRY shall identify any continuing functional
+shortfall with reasonable technical particulars. A temporary workaround is governed by clause 7.5.
+
+7.12 Resolution and reopening
+Record the test and result when a correction is demonstrated against the agreed requirements. A
+successful correction closes the ordinary defect claim without compensation. Reopen it on reasonable
+evidence of recurrence within coverage. New requests, later external modifications and unrelated
+incidents are assessed separately. Timely reported unresolved defects remain subject to clause 4.2.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+19 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+08 / EXIT AND CONTINUITY
+
+Changing technical providers
+8.1 Choice of replacement developer
+
+LNDRY may end its technical engagement and appoint an employee, consultant, partner or independent agency
+at any time. After transfer, LNDRY may share the assigned source, technical documents and project materials
+with authorised maintainers under confidentiality safeguards. Ending the engagement does not accelerate
+assignment or waive payment. Section 4 governs free support.
+
+8.2 Recorded knowledge transfer
+
+On written request, Shotlin includes one remote technical session of up to two hours for authorised attendees,
+including relevant questions. Record with all participants’ consent solely for LNDRY’s authorised internal
+technical use. If consent is unavailable, hold the session without recording. Do not expose credentials, live
+personal data or other clients’ information. LNDRY shall restrict and secure the recording.
+Topic
+
+Included explanation
+
+Architecture
+
+Applications, APIs, integration points, dependencies and responsible service
+providers.
+
+Operations
+
+App builds, backend and deployment process, environment requirements,
+database structures, migrations, backup and restoration.
+
+Open items
+
+Known outstanding defects, workarounds, agreed actions and responsibility
+for follow-up.
+
+Additional training, support for independently changed software, substantial migration, consulting or external
+investigation requires a written quotation, approval and payment. Included remedies remain subject to section 4.
+
+8.3 Business continuity
+Neither a dispute, outstanding balance nor termination permits deliberate interruption of authorised operations.
+The parties retain lawful recovery and dispute remedies. The right to withhold untransferred materials before
+clearance remains intact.
+
+8.4 Return and secure deletion
+
+Return LNDRY materials and remove unnecessary copies and access at completion or termination. Retain only
+legally required records and any narrowly defined, encrypted copy expressly authorised by LNDRY for support or
+deferred publication. Delete it when the authorised purpose ends. If no archive is authorised, LNDRY must
+preserve and supply the original delivered build when requesting assistance.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+20 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+09 / DISPUTE RESOLUTION
+
+Resolving disagreements
+9.1 Governing law
+Indian law governs this agreement, including applicable law on copyright assignment.
+
+9.2 Mutual resolution
+Give written notice describing the issue and remedy sought. The parties will first seek resolution through
+good-faith written discussions for 15 working days after notice.
+
+9.3 Arbitration and jurisdiction
+Unresolved disputes shall proceed under the Arbitration and Conciliation Act, 1996, as amended. Kolkata,
+West Bengal, is the seat. Hearings may be virtual. Proceedings will be in English before a sole arbitrator
+appointed jointly in writing or, failing agreement, through the applicable statutory procedure. Competent
+courts in Kolkata have jurisdiction where permitted by law.
+
+9.4 Continuing obligations
+Ending maintenance does not undo transferred ownership, source access, embedded licences,
+applicable third-party rights, accrued payments or the deferred first iOS submission.
+
+9.5 Technical dispute verification
+For software, infrastructure or security disputes, the parties will assess the affected component,
+documented changes, production conditions and available evidence together. A complaint or report
+prepared solely by LNDRY’s replacement developer is not conclusive proof of fault. Shotlin may inspect,
+reproduce and respond to the findings.
+Where disagreement persists, the parties may jointly appoint an independent technical expert. Agree the
+scope, confidentiality, access and costs in writing before appointment. Neither party may impose its own
+fault finding, penalty or compensation. Expert review does not prevent recourse to arbitration or urgent
+protective relief.
+
+9.6 Undisputed payments
+Undisputed obligations continue during technical review or arbitration. No unilateral deduction or charge
+applies except as permitted by clause 7.8. Existing service access must remain protected under clauses
+6.5 and 8.3.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+21 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+10 / EXECUTION AND PRIORITY
+
+Written changes and authority
+10.1 No unilateral amendment
+Any amendment, restriction or waiver requires written agreement signed by authorised representatives
+of both parties. A support request alone does not expand the scope.
+
+10.2 Authority and counterparts
+Each signatory confirms authority to bind the named party. Electronic counterparts may be used. The
+signature page forms part of this agreement.
+
+10.3 Document priority
+On execution, this agreement replaces earlier unsigned handover versions and prevails over inconsistent
+terms of the 12 June 2026 agreement, including the eight-month support term. Six months applies
+under clause 4.1. Subject to mandatory law, the liability limits, correction procedures, support boundaries,
+commercial exclusions and dispute provisions here prevail over conflicting earlier project terms between
+these parties, including those in related contracts or the NDA. Unaffected original terms and
+confidentiality duties continue.
+
+10.4 Survival and severability
+Accrued payments, assigned rights, retained licences, non-reuse, confidentiality, data protection, agreed
+liability limits, dispute provisions and deferred initial Apple submission survive expiry as applicable. If any
+provision is unenforceable, the remaining terms continue.
+
+10.5 Informal discussions and support communications
+Ordinary support reporting may use agreed written channels. WhatsApp messages, calls, voice notes,
+demonstrations, suggestions and feasibility discussions alone do not expand the scope or create a
+payment, deadline or free development obligation. An offer to check feasibility does not approve delivery.
+Any material change to scope, price, timeline, rights or complimentary work requires a clearly identified
+written amendment or change order signed by authorised representatives of both parties. Additional
+work also requires the agreed payment before commencement.
+
+10.6 Prior discussions and proposals
+Unsigned handover documents, amendment proposals and informal discussions are superseded on
+matters addressed here. Exchanged documents have no independent effect as additions to this scope
+unless incorporated by mutual signed agreement. The original development agreement continues as
+specified in clause 10.3.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+22 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+SCHEDULE A / 01 OF 02
+
+Applications and data
+The two parts of Schedule A define the delivered project. Tests check the agreed implementation using
+authorised accounts and safe test data. Record results in Schedule B. No live customer payment or production
+data change is required.
+Item
+
+Deliverable
+
+Joint verification
+
+A1 Customer
+application
+
+Complete Flutter source for Android and iOS,
+dependencies, build configuration,
+environment guide and signing instructions.
+
+Check build preparation, login, service
+choice, pickup scheduling, order tracking,
+payment flow, order history and reviews.
+
+A2 Vendor and rider
+
+One combined Flutter application with both
+roles for Android and iOS. Include release
+settings, packages and build instructions.
+
+Check order acceptance, processing,
+pickup and delivery updates, capacity,
+performance and earnings for authorised
+roles.
+
+A3 Website
+
+Next.js source, dependencies, environment
+variables, domain, hosting and deployment
+guidance.
+
+Check local build, marketing pages,
+booking, partner onboarding and
+applicable lead and waitlist forms.
+
+A4 Administration
+
+React source, dashboard configuration, role
+access, API connections and deployment
+instructions.
+
+Verify permitted access to customer,
+vendor and order administration, reporting
+and analytics.
+
+A5 Backend
+
+Complete project backend, server logic,
+APIs, authentication, permissions,
+background jobs, scheduled tasks and
+integration code.
+
+Run the documented setup and check
+representative authorised requests, error
+handling and job configuration.
+
+A6 Database
+
+Schema, project migrations, configuration
+guide, latest relevant usable backup or
+export and recovery steps.
+
+Check export readability and validate
+restoration in a safe environment with
+restricted access.
+
+Apple enrolment
+Record any test that needs LNDRY’s Apple membership as dependent on that account. Section 5 governs
+the no-expiry initial submission commitment.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+23 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+SCHEDULE A / 02 OF 02
+
+Integrations and operations
+These items apply to the implemented services and project-specific materials only. Mark services that were
+never part of the delivered project as inapplicable and give the reason.
+Item
+
+Deliverable
+
+Joint verification
+
+A7 APIs
+
+Interface notes covering authentication,
+endpoints, request and response formats,
+error states, supported usage and known
+dependencies.
+
+Use an authorised test request. Confirm
+the access method, expected response
+and usage limits for any linked
+application.
+
+A8 Design
+
+Project-specific Figma source where created,
+UI layouts, graphics, logos and icons, subject
+to third-party licences.
+
+Confirm access to project files and
+identify external assets with licence
+limitations.
+
+A9 Infrastructure
+
+Applicable AWS or cloud architecture, service
+dependencies, deployment configuration,
+DNS, SSL, hosting and CI/CD instructions.
+
+Check owner roles, renewal contacts,
+configuration guide and deployment
+path. Keep provider secrets private.
+
+A10 Integrations
+
+Implemented payment gateways, OTP, SMS,
+push notifications, Firebase, analytics and
+other configured APIs.
+
+Review enabled services, account
+owners, test settings and integration
+steps without contacting customers.
+
+A11 Security
+
+Inventory of dedicated accounts, privileges,
+access methods, credential rotation and
+recovery responsibilities.
+
+Verify delegated access, remove
+unnecessary permissions and record
+confirmation without disclosing secret
+values.
+
+A12 Documentation
+
+Architecture, build, deployment,
+troubleshooting, backup and recovery
+instructions. Include the dependency and
+licence register.
+
+Check the guide against the delivered
+software and confirm package names,
+versions, applicable notices and
+restrictions.
+
+Verification outcome
+Record a pass, an open item or a documented dependency for each applicable test. A new requirement
+identified during verification follows the separate quotation process in clause 4.5.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+24 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+SCHEDULE B / COMPLETE SEPARATELY AFTER VERIFICATION
+
+Final handover record
+
+Complete this record or a jointly signed equivalent at actual handover. Identify each item by the number
+below. Use an attached dated checklist for additional details. The agreement signatures on page 26 do
+not sign this record.
+Record
+
+Confirmation or reference
+
+B1 Payment
+
+₹26,020 final balance · Clearance date ___________________
+
+B2 Billing
+
+Tax invoice and payment reference ______________________
+
+B3 GitHub
+
+Ownership accepted by __________________ Date ________
+
+B4 Source
+
+Final source received and accessible ____________________
+
+B5 Backup
+
+Export received and recovery check _____________________
+
+B6 Documentation
+
+Technical and API documents received ____________________________
+
+B7 Access
+
+Dedicated accounts and roles verified ___________________
+
+B8 Licences
+
+Dependency and licence register received ________________
+
+B9 Open items
+
+Attach list of issues, responsible parties and due dates.
+
+B10 Apple
+
+Initial submission obligation acknowledged _______________
+
+B11 Rights
+
+Both signatures and full settlement confirmed _____________
+
+B12 Verification
+
+Attach results for A1–A12 and any agreed exceptions.
+
+Attach the maintenance start date and basis, verification date, outstanding defects, account access and
+session record. Confirm entries only when signing below. Exclude secrets.
+
+Shotlin handover confirmation / date
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+LNDRY receipt confirmation / date
+
+25 / 26
+
+LNDRY / 22 DEC 2026 · Final R7
+
+EXECUTION / FINAL R7
+
+Signatures and authority
+The signatories agree to sections 1–10 and both schedules on behalf of the parties identified on page 1.
+The client signature confirms the completed development and payment undertaking. Payment clearance
+and actual technical delivery are recorded separately.
+Shotlin Digital Product Studio
+Sayan Mondal · Proprietor / Assignor
+
+LNDRY Care Technologies Private Limited
+Anmol Kumar · Authorised signatory
+
+Signed on 22 December 2026
+
+Client signature · Date in signing record
+
+Effect of this execution
+Event
+
+Effect
+
+Client signature
+
+The agreed final balance of ₹26,020 is payable immediately.
+
+Both signatures and full
+clearance
+
+Ownership of the assigned work passes to LNDRY. The three and ten
+working day handover periods begin together.
+
+Actual handover
+
+Both parties verify Schedule A and confirm Schedule B separately.
+Existing service and security obligations continue as agreed.
+
+Document identification
+LNDRY Marketplace · Final R7 · 22 December 2026. The electronic signing record identifies the
+client signatory and signing time.
+
+Shotlin · CONFIDENTIAL · Final handover agreement
+
+26 / 26
+
+

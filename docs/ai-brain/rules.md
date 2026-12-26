@@ -21,7 +21,7 @@
 |---|---|---|
 | premium | Has a business, asks price/time/agreement, gives budget or city, wants a call | Alert admin now, book meeting |
 | interested | Has a need, asks real questions, or filled the FullMart estimate | Agent qualifies, offers meeting |
-| new | Only the ad's first message | One answer + one question. One reminder next day. Stop |
+| new | Only the ad's first message | One answer + one question. One reminder at most inside the 24-hour window. Stop |
 | learner / builder | Wants to build it himself, asks how to code | One polite reply, mark "not buyer" |
 | job / seller | Job, freelancing, marketing offer, co-founder with no money | One polite "no", mark "not buyer" |
 | bot / spam | Auto replies | No reply, mark "not buyer" |
@@ -30,7 +30,8 @@
 
 ## Hand over to admin (WhatsApp alert)
 Send: name, number, business, city, budget, what they asked, last message, chat link.
-The admin number is outside the 24-hour window most of the time, so the alert needs an approved template.
+A serious lead (asks for a person, a call or a meeting, is ready to start, or wants the agreement) goes to both founders at once, one message per lead per day. If a founder's 24-hour window is closed, the approved `shotlin_lead_alert` template carries it.
+Hold all other updates until the founder replies. Send one notice at most per unanswered period. Never use a template to reopen an ordinary sales conversation.
 
 ## Meetings
 - Agent offers 2 or 3 free times from the founder's calendar. **CONFIRM** hours and who takes calls.

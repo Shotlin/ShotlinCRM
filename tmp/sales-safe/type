@@ -1,0 +1,148 @@
+
+> shotlin-crm@0.2.0 typecheck
+> tsc --noEmit
+
+tmp/acadhire/publish.ts(1,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/acadhire/publish.ts(2,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/acadhire/publish.ts(3,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/acadhire/publish.ts(4,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/acadhire/publish.ts(5,31): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/acadhire/publish.ts(6,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/acadhire/verify.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/acadhire/verify.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/acadhire/verify.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/acadhire/verify.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/acadhire/verify.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/acadhire/verify.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/acadhire/verify.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/acadhire/verify.ts(9,31): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/acadhire/verify.ts(10,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/link.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/link.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/link.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/link.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/link.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/link.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/link.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/link.ts(9,31): error TS2307: Cannot find module './src/server/services/deals/signing' or its corresponding type declarations.
+tmp/digidab/link.ts(10,44): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/link.ts(11,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/link.ts(24,92): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/link.ts(30,134): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/link.ts(31,28): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/publish.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/publish.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/publish.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/publish.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/publish.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/publish.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/publish.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/publish.ts(9,31): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/publish.ts(10,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/replace.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/replace.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/replace.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/replace.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/replace.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/replace.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/replace.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/replace.ts(9,31): error TS2307: Cannot find module './src/server/services/deals/signing' or its corresponding type declarations.
+tmp/digidab/replace.ts(10,44): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/replace.ts(11,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/replace.ts(24,92): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/replace.ts(30,310): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/replace.ts(31,28): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/retire.ts(1,46): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/retire.ts(2,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/retire.ts(6,68): error TS7006: Parameter 'x' implicitly has an 'any' type.
+tmp/digidab/retire.ts(9,33): error TS7006: Parameter 'a' implicitly has an 'any' type.
+tmp/digidab/retire.ts(11,73): error TS7006: Parameter 'x' implicitly has an 'any' type.
+tmp/digidab/retire3.ts(1,46): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/retire3.ts(2,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/retire3.ts(6,68): error TS7006: Parameter 'x' implicitly has an 'any' type.
+tmp/digidab/retire3.ts(9,33): error TS7006: Parameter 'a' implicitly has an 'any' type.
+tmp/digidab/retire3.ts(11,70): error TS7006: Parameter 'x' implicitly has an 'any' type.
+tmp/digidab/router.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/router.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/router.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/router.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/router.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/router.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/router.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/router.ts(9,31): error TS2307: Cannot find module './src/server/services/deals/signing' or its corresponding type declarations.
+tmp/digidab/router.ts(10,44): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/router.ts(11,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/router.ts(24,92): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/router.ts(30,415): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/router.ts(31,28): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/service.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/service.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/service.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/service.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/service.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/service.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/service.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/service.ts(9,31): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/service.ts(10,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/service.ts(27,28): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/stage.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/stage.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/stage.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/stage.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/stage.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/stage.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/stage.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/stage.ts(9,31): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/stage.ts(10,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/update.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/update.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/update.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/update.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/update.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/update.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/update.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/update.ts(9,31): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/update.ts(10,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/update41.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/update41.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/update41.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/update41.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/update41.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/update41.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/update41.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/update41.ts(9,31): error TS2307: Cannot find module './src/server/services/deals/signing' or its corresponding type declarations.
+tmp/digidab/update41.ts(10,44): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/update41.ts(11,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/update41.ts(24,92): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/update41.ts(30,293): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/update41.ts(30,319): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/update41.ts(31,28): error TS7006: Parameter 'f' implicitly has an 'any' type.
+tmp/digidab/v3publish.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/v3publish.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/v3publish.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/v3publish.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/v3publish.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/v3publish.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/v3publish.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/v3publish.ts(9,31): error TS2307: Cannot find module './src/server/services/deals/signing' or its corresponding type declarations.
+tmp/digidab/v3publish.ts(10,44): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/v3publish.ts(11,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(9,31): error TS2307: Cannot find module './src/server/services/deals/signing' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(10,44): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/digidab/v4publish.ts(11,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/mobile-gallery/publish.ts(1,18): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/mobile-gallery/publish.ts(2,29): error TS2307: Cannot find module './src/server/db/schema' or its corresponding type declarations.
+tmp/mobile-gallery/publish.ts(4,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.
+tmp/mobile-gallery/publish.ts(5,20): error TS2307: Cannot find module './src/server/db/client' or its corresponding type declarations.
+tmp/mobile-gallery/publish.ts(6,30): error TS2307: Cannot find module './src/server/services/crm/mutations' or its corresponding type declarations.
+tmp/mobile-gallery/publish.ts(7,31): error TS2307: Cannot find module './src/server/services/crm/schemas' or its corresponding type declarations.
+tmp/mobile-gallery/publish.ts(8,72): error TS2307: Cannot find module './src/server/services/deals/store' or its corresponding type declarations.
+tmp/mobile-gallery/publish.ts(9,31): error TS2307: Cannot find module './src/server/services/share/store' or its corresponding type declarations.
+tmp/mobile-gallery/publish.ts(10,31): error TS2307: Cannot find module './src/server/storage' or its corresponding type declarations.

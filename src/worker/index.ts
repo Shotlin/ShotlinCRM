@@ -22,7 +22,7 @@ const start = async () => {
     IORedis,
     { and, eq },
     { db },
-    { conversations, messages, outboundJobs, replyDrafts, workspaces },
+    { conversations, messages, outboundJobs, replyDrafts, workspaces, leads },
     { loadOutboundPayload },
     { whatsappManager },
     { publishChange },
@@ -63,23 +63,32 @@ const start = async () => {
     async (job) => {
       const { workspaceId, messageId } = job.data as { workspaceId: string; messageId: string };
       const payload = await loadOutboundPayload(workspaceId, messageId);
-      const { cloudSendMedia, cloudSendTemplate, cloudSendText, usesCloudTransport, CloudSendError } = await import('../server/integrations/whatsapp/send');
+      if (payload.message.providerMessageId || payload.message.state !== 'queued') return;
+      const { canDispatch, WindowClosed } = await import('../server/services/messages/window-policy');
+      const preflight = async () => {
+        const [latest]=await db.select().from(leads).where(and(eq(leads.id,payload.lead.id),eq(leads.workspaceId,workspaceId))).limit(1);
+        if (!latest || latest.phone!==payload.lead.phone || !await canDispatch(workspaceId,latest,payload.message)) throw new WindowClosed();
+      };
+      const { cloudRequestCallPermission, cloudSendMedia, cloudSendTemplate, cloudSendText, usesCloudTransport, CloudSendError } = await import('../server/integrations/whatsapp/send');
       const { UnrecoverableError } = await import('bullmq');
       // Through Meta's official API when WHATSAPP_TRANSPORT_MODE=cloud, otherwise through the linked phone.
       let providerMessageId: string;
       try {
-        providerMessageId = usesCloudTransport()
+        await preflight();
+        if (payload.message.clientIdempotencyKey?.startsWith('agent:permission:')) {
+          providerMessageId = await cloudRequestCallPermission(payload.lead.phone, payload.message.body);
+        } else providerMessageId = usesCloudTransport()
           ? payload.message.waTemplate
             ? await cloudSendTemplate(payload.lead.phone, payload.message.waTemplate.name, payload.message.waTemplate.language, payload.message.waTemplate.variables)
             : payload.media
-              ? await cloudSendMedia(payload.lead.phone, payload.media)
+              ? await cloudSendMedia(payload.lead.phone, payload.media, preflight)
               : await cloudSendText(payload.lead.phone, payload.message.body)
           : payload.media
             ? await whatsappManager.sendMedia(workspaceId, payload.lead.phone, payload.media)
             : await whatsappManager.sendText(workspaceId, payload.lead.phone, payload.message.body);
       } catch (error) {
         // Meta's refusals (window closed, bad number, ...) will not change on a retry.
-        if (error instanceof CloudSendError) throw new UnrecoverableError(error.message);
+        if (error instanceof WindowClosed || error instanceof CloudSendError) throw new UnrecoverableError(error.message);
         throw error;
       }
 
@@ -186,28 +195,34 @@ const start = async () => {
   // Answers WhatsApp chats with the Claude CLI. AGENT_MODE decides whether anything is sent.
   const { runAgent } = await import('../server/agent/run');
   const agentWorker = new Worker('shotlin-agent', async (job) => runAgent(job.data), { connection, concurrency: 1, lockDuration: 180_000 });
-  agentWorker.on('failed', (job, error) => console.error('[agent] reply failed', job?.data?.leadId, error.message));
+  const { track } = await import('../server/costing/meter');
+  agentWorker.on('failed', (job, error) => {
+    if (job?.data?.workspaceId) void track(job.data.workspaceId, 'issue', { code: 'Agent job failed' });
+    console.error('[agent] reply failed', job?.data?.leadId, error.message);
+  });
+  const { syncCosts } = await import('../server/costing/schedule');
+  const refreshCosts = () => void syncCosts(connection).catch(() => console.warn('[costing] sync unavailable'));
+  refreshCosts();
+  const costsTimer = setInterval(refreshCosts, 5 * 60_000);
   // Catches anything the queue missed: a pause that ended, a restart, a lost webhook job.
   const { sweepUnanswered } = await import('../server/agent/sweep');
-  const { followUpSilent } = await import('../server/agent/followup');
+  const {followUpSilent}=await import('../server/agent/followup');
+  const { remindLinks } = await import('../server/agent/link-reminder');
   const { remindMeetings, callMeetingsNow } = await import('../server/agent/meetings');
-  const { nudgeSilent } = await import('../server/agent/nudge');
-  let nudging = false;
-  const nudgeTimer = setInterval(() => {
-    if (nudging) return;
-    nudging = true;
-    void nudgeSilent()
-      .catch((error) => console.error('[agent] nudge failed', error))
-      .finally(() => { nudging = false; });
-  }, 30_000);
+  // One quiet follow-up runs through the sweep. Never send a second two-minute nudge.
+  let dialling = false;
+  const meetingTimer = setInterval(() => {
+    if (dialling) return;
+    dialling = true;
+    void callMeetingsNow().catch((error) => console.error('[agent] meeting call failed', error))
+      .finally(() => { dialling = false; });
+  }, 5000);
   let reminding = false;
   const reminderTimer = setInterval(() => {
     if (reminding) return;
     reminding = true;
     void remindMeetings()
       .catch((error) => console.error('[agent] meeting reminder failed', error))
-      .then(() => callMeetingsNow())
-      .catch((error) => console.error('[agent] meeting call failed', error))
       .finally(() => { reminding = false; });
   }, 30_000);
   let sweeping = false;
@@ -215,7 +230,7 @@ const start = async () => {
     if (sweeping) return;
     sweeping = true;
     void sweepUnanswered()
-      .then(() => followUpSilent())
+      .then(()=>followUpSilent()).then(() => remindLinks())
       .catch((error) => console.error('[agent] sweep failed', error))
       .finally(() => { sweeping = false; });
   }, 120_000);
@@ -300,9 +315,11 @@ const start = async () => {
 
   const shutdown = async () => {
     clearInterval(heartbeatTimer);
+    clearInterval(costsTimer);
     clearInterval(reconcileTimer);
     clearInterval(sweepTimer);
-    clearInterval(reminderTimer); clearInterval(nudgeTimer);
+    clearInterval(meetingTimer);
+    clearInterval(reminderTimer);
     if (driveTimer) clearInterval(driveTimer);
     clearInterval(storageTimer);
     clearInterval(migrationTimer);

@@ -20,6 +20,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { RiCoinsLine, RiFilter3Line } from '@remixicon/react';
 import { signOut } from 'next-auth/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -42,6 +43,8 @@ const NAV_ITEMS = [
   { to: '/finance', label: 'Finance', icon: ChartNoAxesCombined },
   { to: '/gst', label: 'GST returns', icon: Landmark },
   { to: '/expenses', label: 'Expenses', icon: Wallet },
+  { to: '/sales-control', label: 'Sales control', icon: RiFilter3Line },
+  { to: '/costing', label: 'Costing', icon: RiCoinsLine },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
 ];
 

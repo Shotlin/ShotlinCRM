@@ -78,7 +78,7 @@ export async function loadCrmSnapshot(workspaceId: string): Promise<CrmSnapshot>
     db.select().from(payments).where(eq(payments.workspaceId, workspaceId)).orderBy(desc(payments.receivedAt)),
     db.select().from(leadNotes).where(eq(leadNotes.workspaceId, workspaceId)).orderBy(desc(leadNotes.createdAt)),
     db.select().from(calendarEvents).where(eq(calendarEvents.workspaceId, workspaceId)).orderBy(asc(calendarEvents.startsAt)),
-    db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).limit(1),
+    db.select({ name: workspaces.name, reportingCurrency: workspaces.reportingCurrency }).from(workspaces).where(eq(workspaces.id, workspaceId)).limit(1),
     db
       .select({
         leadId: conversations.leadId,

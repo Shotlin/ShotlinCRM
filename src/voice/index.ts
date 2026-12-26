@@ -11,7 +11,7 @@ import { lineFor, PhoneBridge } from '../server/voice/bridge';
 import { db } from '../server/db/client';
 import { leads, workspaces } from '../server/db/schema';
 import { and, eq } from 'drizzle-orm';
-import { sendManualMessage } from '../server/services/messages/send';
+import { queueOwnerUpdate } from '../server/agent/owner-updates';
 
 const digits = (value: string) => value.replace(/\D/g, '');
 const list = (value?: string) => (value ?? '').split(',').map(digits).filter(Boolean);
@@ -85,7 +85,7 @@ async function alertFounders(call: IncomingCall, why: string) {
   const reason = /credit|quota/i.test(why) ? 'Sarvam voice credits are finished' : why.slice(0, 120);
   for (const phone of adminPhones()) {
     const [founder] = await db.select({ id: leads.id }).from(leads).where(and(eq(leads.workspaceId, call.workspaceId), eq(leads.phone, phone))).limit(1);
-    if (founder) await sendManualMessage({ workspaceId: call.workspaceId, leadId: founder.id, body: `⚠️ AI call to ${call.name || call.phone} (${call.phone}) could not start: ${reason}. Please call them yourself now.`, clientIdempotencyKey: `agent:alert:callfail:${call.callId}:${phone}` }).catch(() => undefined);
+    if (founder) await queueOwnerUpdate({ workspaceId: call.workspaceId, leadId: founder.id, body: `⚠️ AI call to ${call.name || call.phone} (${call.phone}) could not start: ${reason}. Please call them yourself now.`, clientIdempotencyKey: `agent:alert:callfail:${call.callId}:${phone}` }).catch(() => undefined);
   }
 }
 

@@ -16,3 +16,10 @@ describe('meeting reminders', () => {
     expect(meetingDate('', now)).toBeNull();
   });
 });
+
+it('keeps the booked time even when Allow arrives one second before the meeting', async () => {
+  const { meetingPending } = await import('./reminder-time');
+  expect(meetingPending(now, +now - 1000)).toBe(true);
+  expect(meetingPending(now, +now)).toBe(false);
+  expect(meetingPending(null)).toBe(false);
+});

@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, isNull } from 'drizzle-orm';
 import { db } from '../db/client';
 import { agentPriceRequests, leads } from '../db/schema';
-import { sendManualMessage } from '../services/messages/send';
+import { queueOwnerUpdate } from './owner-updates';
 import { adminPhones, callingHours } from './alert';
 import { ringFounder } from './ring';
 
@@ -33,17 +33,8 @@ export async function askPrice(workspaceId: string, lead: Lead, requirement: str
   for (const phone of adminPhones()) {
     const [owner] = await db.select({ leadId: leads.id, name: leads.name, phone: leads.phone }).from(leads).where(and(eq(leads.workspaceId, workspaceId), eq(leads.phone, phone))).limit(1);
     if (!owner) continue;
-    const send = (extra: { body: string; waTemplate?: { name: string; language: string; variables: string[] } }) =>
-      sendManualMessage({ workspaceId, leadId: owner.leadId, clientIdempotencyKey: `agent:alert:price:${made.id}:${phone}`, ...extra });
-    try {
-      await send({ body });
-    } catch {
-      // Outside the 24-hour window only an approved template can reach the founder.
-      const one = (value: string) => value.replace(/\s+/g, ' ').trim().slice(0, 300);
-      const variables = [one(lead.name), lead.phone, one(`Price needed #${made.id}. ${requirement}`), `Reply #${made.id} with your price`];
-      await send({ body: `New lead needs you: ${variables[0]}, phone ${variables[1]}. Requirement: ${variables[2]} Last message: ${variables[3]}`, waTemplate: { name: 'shotlin_lead_alert', language: 'en', variables } })
-        .catch((error) => console.warn('[agent] price question not sent', phone, error instanceof Error ? error.message : error));
-    }
+    await queueOwnerUpdate({workspaceId,leadId:owner.leadId,clientIdempotencyKey:`agent:alert:price:${made.id}:${phone}`,body})
+      .catch(()=>console.warn('[agent] owner price notice pending'));
     // Not waited for: a ring takes a minute and other chats must not queue behind it.
     if (process.env.AGENT_PRICE_RING === 'on' && !recent && callingHours()) {
       void ringFounder(workspaceId, owner, 1).then((result) => console.log('[agent] price ring', phone, result)).catch((error) => console.warn('[agent] price ring failed', error instanceof Error ? error.message : error));

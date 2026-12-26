@@ -1,37 +1,53 @@
-import { streamSpeech } from './sarvam';
-import { forSpeech } from './speech-text';
+import { spokenFrames } from './voice-cache';
+import type { VoiceUsage } from './usage';
 
 type Play = (frames: Int16Array[], sent: () => void) => void;
 type Part = { line: string; queued: number; played: number; complete: boolean };
 
-// At most one phrase in flight ahead of playback. Fetching its first batch early
-// hides synthesis latency, but we only drain it once the previous stream ends.
+// Meter synthesis against actual playout, not the provider's download speed.
+// A second of queued audio hides synthesis latency without buying the entire
+// answer if the caller interrupts the first sentence.
 export class Playback {
   private tail = Promise.resolve();
-  private nextSlot = Promise.resolve();
+  private queuedFrames = 0;
+  private resume?: () => void;
+
+  private async waitForRoom() {
+    if (this.queuedFrames <= 55 || this.signal.aborted) return;
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        this.resume = undefined;
+        this.signal.removeEventListener('abort', done);
+        resolve();
+      };
+      this.resume = done;
+      this.signal.addEventListener('abort', done, { once: true });
+    });
+  }
   private parts: Part[] = [];
   private failed = false;
 
-  constructor(private signal: AbortSignal, private play: Play) {}
+  constructor(private signal: AbortSignal, private play: Play, private usage?: VoiceUsage) {}
 
   add(line: string) {
     const part = { line, queued: 0, played: 0, complete: false };
     this.parts.push(part);
-    const previous = this.tail;
-    const stream = streamSpeech(forSpeech(line), this.signal);
-    const first = this.nextSlot.then(() => {
-      this.signal.throwIfAborted();
-      return stream.next();
-    });
-    // A later request may fail before the preceding one finishes.
-    first.catch(() => undefined);
-    this.nextSlot = previous;
-    this.tail = previous.then(async () => {
+    this.tail = this.tail.then(async () => {
+      await this.waitForRoom();
+      if (this.failed || this.signal.aborted) {
+        if (this.usage) this.usage.avoidedPhrases++;
+        return;
+      }
+      const stream = spokenFrames(line, this.signal, this.usage);
       try {
-        let batch = await first;
+        let batch = await stream.next();
         while (!batch.done && !this.signal.aborted && !this.failed) {
           part.queued += batch.value.length;
-          this.play(batch.value, () => { part.played++; });
+          this.queuedFrames += batch.value.length;
+          this.play(batch.value, () => {
+            part.played++;
+            if (--this.queuedFrames <= 55) this.resume?.();
+          });
           batch = await stream.next();
         }
         part.complete = !!batch.done && part.queued > 0;

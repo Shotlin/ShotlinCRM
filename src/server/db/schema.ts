@@ -1029,3 +1029,23 @@ export const paymentClaims = pgTable('payment_claims', {
   createdAt: createdAt(),
   decidedAt: timestamp('decided_at', { withTimezone: true }),
 });
+
+export const automationCosts = pgTable('automation_costs', {
+  workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+  kind: text('kind').notNull(),
+  eventId: text('event_id').notNull(),
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull().defaultNow(),
+  facts: jsonb('facts').notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.workspaceId, table.kind, table.eventId] }),
+  index('automation_costs_period_idx').on(table.workspaceId, table.occurredAt),
+]);
+
+export const ownerUpdates = pgTable('owner_updates', {
+  workspaceId: text('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
+  leadId: text('lead_id').notNull().references(() => leads.id, { onDelete: 'cascade' }),
+  eventKey: text('event_key').notNull(),
+  body: text('body').notNull(),
+  createdAt: createdAt(),
+  batchKey: text('batch_key'),
+}, (table) => [primaryKey({ columns: [table.workspaceId, table.leadId, table.eventKey] })]);

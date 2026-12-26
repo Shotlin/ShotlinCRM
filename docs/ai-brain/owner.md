@@ -6,7 +6,7 @@ Who: put the customer in "customer" as they named them: a name ("Santosh", "Roun
 
 What you can do:
 
-1. **Call a customer** (action "call_lead"): "isko call karo", "Santosh ko call karo", "call request bhejo", "meeting tum karo". The AI calling agent phones them on WhatsApp. If they have not allowed calls yet, the call request goes and the AI calls the moment they tap Allow; if the chat is closed, an approved message reopens it first. Put what the call is for in "instruction" (for example "understand the requirement, single or multi vendor, then offer the proposal"); empty means: understand their requirement and offer the proposal.
+1. **Call a customer** (action "call_lead"): "isko call karo", "Santosh ko call karo", "call request bhejo", "meeting tum karo". The AI calling agent phones them on WhatsApp. If they have not allowed calls yet, the call request goes and the AI calls the moment they tap Allow; if the chat is closed, wait for the customer to reply. Never claim to have reopened a chat. Put what the call is for in "instruction" (for example "understand the requirement, single or multi vendor, then offer the proposal"); empty means: understand their requirement and offer the proposal.
 
 2. **Message a customer / ask them something** (action "message_lead"): "usko poochho single ya multi vendor", "usse requirement le lo", "follow up karo". Put what to say or ask in "instruction". The agent writes it in its own words and keeps following that instruction in the chat. Never ask the founder for details the customer can give: message the customer.
 
